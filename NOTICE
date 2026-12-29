@@ -12,7 +12,8 @@ Standing and walking styles
   100STYLE, Ian Mason, Sebastian Starke and Taku Komura, CC BY 4.0. Changed: retargeted onto the Rocketbox skeletons.
 Charleston, salsa, and some reaching and bending movements
   The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from
-  NSF EIA-0196217. Changed: retargeted. See that site for its terms.
+  NSF EIA-0196217. Changed: retargeted. It is free to use, also in products
+  that are sold, but may not be resold by itself, even in converted form.
 Bald heads
   Made with Google's GNM Head model, Apache License 2.0. Changed: fitted to other figures' faces.
 Speech-driven mouths (data/speech/frontend.mbb)
