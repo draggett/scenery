@@ -17,7 +17,7 @@ import numpy as np
 argv = sys.argv[sys.argv.index('--') + 1:]
 front_p, back_p, guide_dir, out_dir = argv[:4]
 NAME = 'Sports_Female_01'
-fbx = glob.glob(f'../head/data/avatars/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
+fbx = glob.glob(f'external/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
 TEX = 2048
 FREE = (630, 1478, 1418, 1594)          # the body texture's free corner (texels, rows top first)
 frame = json.load(open(os.path.join(guide_dir, f'{NAME.lower()}-frame.json')))

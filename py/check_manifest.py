@@ -10,7 +10,7 @@ problem. Allowed: CC0-1.0, PDDL-1.0, public-domain marks, and our own work ("our
 licences that need attribution (CC-BY-4.0, MIT, Apache-2.0) are allowed only for components whose
 "approved" field records Dave's agreement.
 
-Format 2 (notes/castle-plan.md, stage 1) adds "uses": the shared packages the world loads, each pinned by
+Format 2 (docs/castle-plan.md, stage 1) adds "uses": the shared packages the world loads, each pinned by
 its id ({"package": name, "id": sha256}); each must exist, be unchanged (py/packages.py) and match its
 pin. --update re-pins them to the current ids.
 """

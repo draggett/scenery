@@ -1,5 +1,5 @@
 // Packages: shared scenery generators (and later behaviours), loaded the same way by every world
-// (stage 1 of notes/castle-plan.md; the design is the scaling study's section 11.1).
+// (stage 1 of docs/castle-plan.md; the design is the scaling study's section 11.1).
 //
 // A package is a folder packages/<name>/ with a package.json (format scenery-package/1):
 //   { name, version, kind, runtime, entry, builds: [{ object, type, from?, order? }], files: [{ path, sha256 }],

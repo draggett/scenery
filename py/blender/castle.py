@@ -1,5 +1,5 @@
 """The castle's shell, modelled in Blender from scenes/castle/shell.json and the site's buildings
-(stages 3 and 4 of notes/castle-plan.md; Dave, 8 Dec: Blender for the masonry).
+(stages 3 and 4 of docs/castle-plan.md; Dave, 8 Dec: Blender for the masonry).
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python py/blender/castle.py -- scenes/castle/shell.json scenes/castle/site.json scenes/castle/castle-shell.glb
 

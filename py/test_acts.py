@@ -1,4 +1,4 @@
-"""Shared activity changes checked against what the sender saw (notes/chess-activity-plan.md 4.1; Dave, 19 Dec: "Start
+"""Shared activity changes checked against what the sender saw (docs/chess-activity-plan.md 4.1; Dave, 19 Dec: "Start
 stage 2"): starts py/serve.py in a scratch folder and talks to it as two pages would.
 
     python3 -B py/test_acts.py

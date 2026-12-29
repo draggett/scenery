@@ -4,15 +4,15 @@
 //
 //   node tools/bald-heads.mjs            -> data/bald-heads.json
 //
-// For each body: GNM's head (../head/data/gnm_head.bin, Google's GNM Head v3, Apache 2.0, read only)
-// is fitted to the body's face: its landmark vertices (../head/data/face-correspondence.json) onto the
+// For each body: GNM's head (data/gnm/gnm_head.bin, Google's GNM Head v3, Apache 2.0, read only)
+// is fitted to the body's face: its landmark vertices (data/gnm/face-correspondence.json) onto the
 // body's MediaPipe landmarks as exact surface points (data/head-anchors.json, step A), alternating a
 // similarity transform and GNM's identity coefficients (40, in SD units, a ridge). The fitted GNM skin
 // is hairless; every vertex of the body's head (the head material, welded) standing more than 3 mm
 // outside it is moved onto it (1 mm out). Saved: per body the moved vertices and their offsets (rest
 // frame, 0.1 mm), and the fit's error.
 //
-// decodeHead and identityShape are copied from ../head/js/head-format.js and ../head/js/texture-bake.js.
+// decodeHead and identityShape are from the head project, js/head-format.js and ../head/js/texture-bake.js.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodeMeshFile } from '../js/avatar.js';
@@ -20,15 +20,15 @@ import { graphOf } from '../js/head-warp.js';
 import { anchorPoint } from '../js/head-anchors.js';
 import { headFrame } from '../js/hair-colour.js';
 
-const HEAD = new URL('../../head/', import.meta.url).pathname;
+const HEAD = new URL('../', import.meta.url).pathname;
 const DTYPES = { float32: Float32Array, uint32: Uint32Array, int8: Int8Array, uint8: Uint8Array, uint16: Uint16Array, int32: Int32Array };
-function decodeHead(buf) {                                   // (copied from ../head/js/head-format.js)
+function decodeHead(buf) {                                   // (from the head project, js/head-format.js)
   const u8 = new Uint8Array(buf), dv = new DataView(buf), n = dv.getUint32(8, true);
   const { meta, sections } = JSON.parse(new TextDecoder().decode(u8.subarray(12, 12 + n))), sec = {};
   for (const s of sections) { const C = DTYPES[s.dtype]; sec[s.name] = { shape: s.shape, data: new C(buf, s.offset, s.byteLength / C.BYTES_PER_ELEMENT) }; }
   return { meta, sec };
 }
-function identityShape(head, beta) {                         // (copied from ../head/js/texture-bake.js)
+function identityShape(head, beta) {                         // (from the head project, js/texture-bake.js)
   const { meta, sec } = head, S = Float64Array.from(sec.template.data);
   for (const b of meta.blocks.identity) {
     const vs = sec[`identity.${b.name}.verts`].data, B = sec[`identity.${b.name}.basis`].data, sc = sec[`identity.${b.name}.scale`].data, n = b.numVertices;
@@ -69,7 +69,7 @@ function similarity(A, B) {
 }
 
 // ---- GNM
-const gnm = decodeHead(buf(HEAD + 'data/gnm_head.bin')), corr = JSON.parse(readFileSync(HEAD + 'data/face-correspondence.json', 'utf8'));
+const gnm = decodeHead(buf(HEAD + 'data/gnm/gnm_head.bin')), corr = JSON.parse(readFileSync(HEAD + 'data/gnm/face-correspondence.json', 'utf8'));
 const GV = gnm.meta.numVertices, blk = gnm.meta.blocks.identity.find((b) => b.name === 'head'), K = Math.min(120, blk.count);
 const T0 = identityShape(gnm, []);
 // each component's displacement (for the landmark vertices only)

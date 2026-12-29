@@ -25,7 +25,8 @@ Worlds that people visit together in a web browser, on a computer, tablet or pho
 | understand the figures, hair, faces and expressions | **`figures-and-faces.md`** |
 | keep it fast, or serve more people | **`speed-and-scale.md`** |
 | see where it could go, and where to help | **`looking-ahead.md`** |
-| understand the clothes as cloth | `cloth-physics-lessons.md` |
+| make a figure, clothes or a hat, or bring in a recorded movement | **`making-figures.md`**; `medieval-avatars.md`, `cloth-physics-lessons.md` |
+| see how the big parts were designed | `castle-plan.md`, `chess-activity-plan.md`; the files' layouts: `formats.md` |
 | run the server for others | `running-a-server.md` |
 
 ## The tools
@@ -56,7 +57,7 @@ Start the server (`python3 py/serve.py`), then open `http://localhost:8770/scene
 | `python3 py/packages.py --update` | new version numbers after a package's files change |
 | `sh tools/fake-peers.sh ws://127.0.0.1:<port>/ws 60 6 10 15 1 <server's pid>` | pretend visitors, to load a **throwaway** server |
 | `python3 py/frame_reports.py ../frame-reports.jsonl` | the speed reports visitors sent |
-| `node js/<name>.test.mjs`, `python3 py/test_<name>.py` | tests of the parts |
+| `sh tools/run-tests.sh [at once] [part of a name]` | every test, or some; about two minutes for all. One alone: `node js/<name>.test.mjs`, `python3 py/test_<name>.py` |
 
 ### For making figures (Blender, and pictures)
 

@@ -12,7 +12,7 @@
 //                        events: [..], verbs: { 'put back': { pattern, moves, instant } } } },
 //     clips: { 'light candle': { markers: ['touch'], variants: ['front', 'over', 'back'] } } }
 // Every kind also has the properties `shown` and `name`, and figures the verbs of FIGURE_VERBS.
-// A kind may also have a rules box (notes/chess-activity-plan.md 4.2): rules: { asks: { 'turn': { type }, 'allows {piece:
+// A kind may also have a rules box (docs/chess-activity-plan.md 4.2): rules: { asks: { 'turn': { type }, 'allows {piece:
 // piece} to {square: square}': { type, why? } }, verbs: { 'move {piece: piece} to {square: square}': { … } } }: a question
 // of one word is read as a property no script can set (board.turn); one with slots is said in words after the thing
 // (need board allows piece to square), its slots typed as a verb's are; a rules verb changes the shared game, so it can't

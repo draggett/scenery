@@ -3,12 +3,12 @@
 
     python3 -B py/retarget_walks.py          # from the scenery folder; -B: no .pyc files next door
 
-From each 100STYLE forward walk (CC BY 4.0; canonical clips in ../data/canonical/100style, made by
-../py/convert_all.py) take a straight stretch of two to four gait cycles whose last pose matches its
+From each 100STYLE forward walk (CC BY 4.0; canonical clips in external/canonical/100style, made by
+py/bring_bvh.py --style) take a straight stretch of two to four gait cycles whose last pose matches its
 first (so it loops without a jump), measure its speed, turn it to walk along +z and take the forward
 progress out (the walker is moved by the scene at that speed, so the feet do not slide), then put it
 on the women's and the men's Rocketbox armatures with the head project's retargeting
-(../head/py/retarget_bodies.py, imported read-only). Writes data/clips/{f,m}_walk_<style>.anim.bin
+(py/figures/retarget_bodies.py, imported read-only). Writes data/clips/{f,m}_walk_<style>.anim.bin
 and data/clips/walks.json (speeds) in this project; nothing is written next door.
 """
 import json
@@ -19,9 +19,9 @@ sys.dont_write_bytecode = True
 import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ANIM = os.path.normpath(os.path.join(HERE, '..', '..'))
-sys.path.insert(0, os.path.join(ANIM, 'head', 'py'))
-import retarget_bodies as RB  # noqa: E402  (adds ../py to the path)
+ANIM = os.path.join(os.path.dirname(HERE), 'external')
+sys.path.insert(0, os.path.join(HERE, 'figures'))
+import retarget_bodies as RB  # noqa: E402
 import quat as Q  # noqa: E402
 from anim_io import read_anim, write_anim  # noqa: E402
 from retarget import Rig, canonical_skeleton, CANON_NAMES, CANON_HIP_HEIGHT  # noqa: E402
@@ -96,7 +96,7 @@ def main():
     canon_sk = canonical_skeleton()
     meta = {'clips': [], 'credit': '100STYLE, Mason, Starke and Komura (CC BY 4.0), retargeted by py/retarget_walks.py'}
     for style, label in STYLES.items():
-        src = os.path.join(ANIM, 'data', 'canonical', '100style', style, f'{style}_FW.anim.bin')
+        src = os.path.join(ANIM, 'canonical', '100style', style, f'{style}_FW.anim.bin')
         if not os.path.exists(src):
             print(f'{style}: no forward walk'); continue
         c = resample(read_anim(src, canon_sk), 30.0)

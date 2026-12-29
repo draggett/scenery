@@ -1,4 +1,4 @@
-// The rules of chess for the chess activity (notes/chess-activity-plan.md, stage 1; Dave, 19 Dec: "Start stage 1"): modern
+// The rules of chess for the chess activity (docs/chess-activity-plan.md, stage 1; Dave, 19 Dec: "Start stage 1"): modern
 // chess, and the medieval game as Alfonso X's Libro de los juegos (1283) describes it, with options where practice varied.
 // Pure functions of a state that is plain data (JSON), so every page that replays the same moves agrees: no clock, no
 // random, no world. The activity's script asks these through the rules box (the plan's section 4.2).

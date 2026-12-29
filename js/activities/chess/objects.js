@@ -1,4 +1,4 @@
-// The things of the chess activity (chess.act; notes/chess-activity-plan.md), as the workshop will describe them later:
+// The things of the chess activity (chess.act; docs/chess-activity-plan.md), as the workshop will describe them later:
 // the board on a small table of its own in the alehouse (60 cm deep, so both players reach across it; Dave, 20 Dec), its 64
 // squares, its 32 pieces, and the two places to play from, a three-legged stool on each side (Dave, 19 Dec: "For the
 // kitchen and ale house, 3 legged wooden stools will suffice for chairs"). The board's rules box (box.js) answers the script's questions from its shared properties;

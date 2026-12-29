@@ -196,7 +196,7 @@ def skin_mask(name, T):
 if __name__ == '__main__':
     name = sys.argv[1]; F = FIGURES[name]; O = 'data/outfits/'; os.makedirs('data/templates', exist_ok=True)
     if F.get('own'):
-        f = next(q for q in (f'data/bodies/{name}_0.jpg', f'../head/data/bodies/{name}_0.jpg', f'../../../../head/data/bodies/{name}_0.jpg') if os.path.exists(q)); img = np.array(Image.open(f).convert('RGB'))
+        f = next(q for q in (f'data/bodies/{name}_0.jpg',) if os.path.exists(q)); img = np.array(Image.open(f).convert('RGB'))
         # (what is not picture: black, in broad patches)
         on = nd.binary_closing(nd.binary_opening(img.max(-1) > (1 if name == 'business_male_01' else 5), iterations=1), iterations=8 if name == 'business_male_01' else 3); print(name, img.shape)
         T = template(np.dstack([img, np.where(on, 255, 0).astype(np.uint8)]), F['body'], F['whole']['body'], F['only']['body'])

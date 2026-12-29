@@ -14,7 +14,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 BODY, TEX = a[0], a[1]; COL = np.array([float(x) for x in a[2:5]])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-f = glob.glob(f'../head/data/avatars/rocketbox/Assets/Avatars/*/{BODY}/Export/{BODY}.fbx')[0]
+f = glob.glob(f'external/rocketbox/Assets/Avatars/*/{BODY}/Export/{BODY}.fbx')[0]
 bpy.ops.import_scene.fbx(filepath=f, use_anim=False, automatic_bone_orientation=False)
 ob = next(o for o in bpy.data.objects if o.type == 'MESH')
 me = ob.data; me.calc_loop_triangles(); me.calc_normals_split()

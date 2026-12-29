@@ -5,11 +5,11 @@
     python3 -B py/retarget_actions.py --survey   # each take, every 0.25 s: hips and hands (to choose the cuts)
 
 Dave, 14 Dec: "Now try the CMU pick-up and reach clips" (notes/mocap-clips-shortlist.md). Takes downloaded from
-mocap.cs.cmu.edu into ../data/cmu (outside this project, as the dances'); CMU: "may be copied, modified, or
+mocap.cs.cmu.edu into external/cmu; CMU: "may be copied, modified, or
 redistributed without permission". Each clip: a stretch of one take (no loop: played once, js/avatar.js
 ACTIONS), facing +z at its start, its hips kept over the start (any steps taken out across the floor, as the
 activity places the visitor), the lowest foot on the floor, the wrists within a body's reach; then onto the
-women's and the men's Rocketbox armatures (../head/py/retarget_bodies.py, read-only), as py/retarget_dances.py.
+women's and the men's Rocketbox armatures (py/figures/retarget_bodies.py, read-only), as py/retarget_dances.py.
 Writes data/clips/{f,m}_cmu_<id>.anim.bin and data/clips/actions.json (credits) here.
 """
 import argparse

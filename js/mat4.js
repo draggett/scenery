@@ -1,5 +1,5 @@
 // Small 4×4 matrix helpers. Column-major Float32Array(16) acting on column vectors (element (r, c)
-// at c*4 + r), as in ../FORMATS.md. Projections use GL clip conventions (z in [-1, 1]), as
+// at c*4 + r), as in docs/formats.md. Projections use GL clip conventions (z in [-1, 1]), as
 // ../js/splat-gpu.js expects; the shaders map z to WebGPU's [0, 1].
 
 export const identity = () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; };

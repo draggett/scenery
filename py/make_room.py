@@ -6,7 +6,7 @@
 Writes <out>/room.glb and <out>/scene.json. numpy and the standard library only; no downloads.
 Everything here is generated, so the scene is ours (CC0).
 
-Frame: y up, metres, floor at y = 0 (as ../FORMATS.md's display frame). The room spans
+Frame: y up, metres, floor at y = 0 (as docs/formats.md's display frame). The room spans
 x in [-3.5, 3.5], z in [-3, 3], 2.7 m high. Walls and ceiling are single-sided, facing inward,
 so an orbit camera outside sees in (a doll's house); furniture is closed boxes.
 

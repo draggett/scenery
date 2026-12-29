@@ -1,5 +1,5 @@
 // Package "hedges" (scenery-package/1): hedges swept along polylines, clipped or informal (PLAN.md S0p
-// step 4). Moved from js/site.js unchanged (stage 1 of notes/castle-plan.md). Builds the site's
+// step 4). Moved from js/site.js unchanged (stage 1 of docs/castle-plan.md). Builds the site's
 // "hedges" list: one primitive (procedural material 2, leafy shading) and capsules for the walker.
 import { smooth, noise3, srgb, Mesh, plain } from '../../js/site-kit.js';
 

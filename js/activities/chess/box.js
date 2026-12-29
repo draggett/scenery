@@ -1,4 +1,4 @@
-// The chess rules box (notes/chess-activity-plan.md 4.2; Dave, 19 Dec: "Start stage 2"): what an activity script may
+// The chess rules box (docs/chess-activity-plan.md 4.2; Dave, 19 Dec: "Start stage 2"): what an activity script may
 // ask of the board, and the one change it may make, worked out by chess-rules.js from the board's shared properties.
 // Nothing here keeps state of its own, reads a clock or draws at random, so every page answers alike.
 //

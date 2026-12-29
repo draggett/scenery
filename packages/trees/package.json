@@ -17,7 +17,7 @@
   "files": [
     {
       "path": "packages/trees/index.js",
-      "sha256": "00275db75efe6a69be26d5f587aac05ec66b3534431b0dc93c2fee250200c54a"
+      "sha256": "46765ef64bf5b198fd95f0f3ac01a7134cc97a85a04549c52b5ae47ff8e48ebb"
     },
     {
       "path": "js/trees.js",

@@ -17,7 +17,7 @@
 // this page. A `set` carries the versions of the shared properties its run tested: if one changed meanwhile, the set
 // is refused, here and by the server (py/serve.py "if"), and the step waits for the server's answer, so of two visitors
 // changing it at once one gets the else line. A kind's rules box (objects.js kinds.<kind>.rules: asks and verbs) answers
-// questions from the thing's properties, and its verbs make their changes as sets do (notes/chess-activity-plan.md 4.2).
+// questions from the thing's properties, and its verbs make their changes as sets do (docs/chess-activity-plan.md 4.2).
 
 import { POUR, FILL, DOWN, UP, turnFor, takeBy, handOf, putOff, handleWay } from './carry.js';
 import { place } from '../activities/props.js';
@@ -71,7 +71,7 @@ export async function makePackage(manifest, base) {
     /** The server's stamp of a shared property's value (0: never set), as a change to it is judged on. */
     const stamp = (thing, p) => { const e = ctx.state()?.p?.[`${thing.id}.${p}`]; return e ? e.st ?? e.t : 0; };
     const start = (thing, p) => { const d = decl(thing, p); return d?.start ?? (p === 'shown' ? true : p === 'name' ? thing.name ?? '' : null); };
-    // a kind's rules box (notes/chess-activity-plan.md 4.2): its questions read the thing's properties through this view,
+    // a kind's rules box (docs/chess-activity-plan.md 4.2): its questions read the thing's properties through this view,
     // so a run's reads are noted as any others, and a change it makes is judged on them
     const box = (thing) => objects.kinds[thing.kind]?.rules ?? null;
     const view = (thing, run) => ({ thing, get: (p) => host.prop(thing, p, run), prop: (t, p) => host.prop(t, p, run), things: (k) => host.objects(k) });
@@ -103,11 +103,11 @@ export async function makePackage(manifest, base) {
           return null;
         }
         // (only if unchanged since the run tested it: here, and on the server, which refuses it if the value it was judged
-        // on has changed since, so two quick visitors can't both have it; notes/chess-activity-plan.md 4.1)
+        // on has changed since, so two quick visitors can't both have it; docs/chess-activity-plan.md 4.1)
         const seen = run?.reads.has(key) ? run.reads.get(key) : stamp(thing, p);
         if (run?.reads.has(key) && stamp(thing, p) !== seen) return 'changed';
         const val = reset ? null : { v: freeze(v), until: ms ? ctx.now() + ms : null };
-        // (held: mine while I am here, cleared by the server when I leave, as a seat at a game; notes/chess-activity-plan.md 4.5)
+        // (held: mine while I am here, cleared by the server when I leave, as a seat at a game; docs/chess-activity-plan.md 4.5)
         const lease = !!decl(thing, p)?.held;
         if (!ctx.sendIf) return ctx.send(key, val, { lease });
         return ctx.sendIf(key, val, { seen, lease }).then((why) => { if (!why && run) run.reads.set(key, stamp(thing, p)); return why; });

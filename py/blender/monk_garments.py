@@ -17,7 +17,7 @@ import numpy as np
 argv = sys.argv[sys.argv.index('--') + 1:]
 front_p, out_dir = argv[:2]
 NAME = 'Sports_Male_01'
-fbx = glob.glob(f'../head/data/avatars/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
+fbx = glob.glob(f'external/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
 TEX = 2048
 # the free corner of the body texture (texels, rows top first; found by rasterising the body's UV islands)
 FREE = (600, 36, 1450, 220)

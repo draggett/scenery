@@ -15,7 +15,8 @@ Charleston, salsa, and some reaching and bending movements
   NSF EIA-0196217. Changed: retargeted. It is free to use, also in products
   that are sold, but may not be resold by itself, even in converted form.
 Bald heads
-  Made with Google's GNM Head model, Apache License 2.0. Changed: fitted to other figures' faces.
+  Made with Google's GNM Head model, Apache License 2.0. Changed: fitted to other figures' faces. The model itself, for the tools that
+  make them: data/gnm/ (its licence and what was changed are there), with a correspondence from Google's XR Blocks, Apache License 2.0.
 Speech-driven mouths (data/speech/frontend.mbb)
   Our own model, trained on LibriSpeech (Panayotov et al. 2015) and VCTK (Yamagishi et al., CSTR Edinburgh), both CC BY 4.0.
 LiveKit JavaScript client (js/vendor/livekit)

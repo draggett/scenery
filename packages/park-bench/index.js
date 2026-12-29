@@ -1,6 +1,6 @@
 // Package "park-bench" (scenery-package/1): the park's bench, wooden slats on iron frames, two seats
 // each (OMI_seat-like: back, knee and foot points). Moved from js/site.js unchanged (stage 1 of
-// notes/castle-plan.md). Type furniture.seating.bench in the taxonomy (scaling study 11.3).
+// docs/castle-plan.md). Type furniture.seating.bench in the taxonomy (scaling study 11.3).
 import { matYaw, yawToward, xf, composeTRS, multiply, srgb } from '../../js/site-kit.js';
 
 const WOOD = srgb('#7a5434'), IRON = srgb('#26282b');

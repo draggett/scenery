@@ -1,5 +1,5 @@
 """
-Dress a Rocketbox body from Gemini's pictures (Dave, 10 Dec: "Yes, start the lord"; notes/medieval-avatars.md):
+Dress a Rocketbox body from Gemini's pictures (Dave, 10 Dec: "Yes, start the lord"; docs/medieval-avatars.md):
 the dressed front and back pictures, drawn over the guides of py/blender/avatar_guides.py (same frame), projected
 onto the body's texture.
 
@@ -65,7 +65,7 @@ FEET = np.array([float(q) for q in argv[argv.index('--feet') + 1].split(',')]) i
 # squarely and applied to every kept skin texel, head and hands.
 SKIN_TONE = '--skin-tone' in argv
 TONE = None
-RB = '../head/data/avatars/rocketbox/Assets/Avatars'
+RB = 'external/rocketbox/Assets/Avatars'
 fbx = next(os.path.join(RB, g, name, 'Export', f'{name}.fbx') for g in ('Adults', 'Professions') if os.path.exists(os.path.join(RB, g, name, 'Export', f'{name}.fbx')))
 frame = json.load(open(os.path.join(guide_dir, f'{name.lower()}-frame.json')))
 C, SCALE = np.array(frame['centre']), frame['ortho_scale']

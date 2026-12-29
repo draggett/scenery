@@ -1,5 +1,5 @@
 // Package "dance-floor" (scenery-package/1): iron bollards round a paved circle where a group dances
-// (Dave, 4 Dec). Moved from js/site.js unchanged (stage 1 of notes/castle-plan.md). The dancing itself
+// (Dave, 4 Dec). Moved from js/site.js unchanged (stage 1 of docs/castle-plan.md). The dancing itself
 // is scenes/park/parts/dance.js (a behaviour, in the runtime for now); this package gives the place: the model's
 // danceFloors and the bollards as obstacles.
 import { matYaw, srgb, DEG } from '../../js/site-kit.js';

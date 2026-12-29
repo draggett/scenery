@@ -1,6 +1,6 @@
 // Package "buildings" (scenery-package/1): procedural buildings from a spec in the site plan (js/buildings.js:
 // storeys, rooms, doors, stairs, windows, roof, furniture, lamps; PLAN.md S0q). The same steps as
-// js/site.js buildSite (stage 1 of notes/castle-plan.md):
+// js/site.js buildSite (stage 1 of docs/castle-plan.md):
 //   regions: each building's footprint with its gravel surround, before the material map is drawn;
 //   build:   the building's primitives, lamps as room lights, mirrors, doors (swinging leaves), seats (chairs
 //            as their own draws), openings, and a nav zone (walls, floors, stairs, closed doors);

@@ -1,5 +1,5 @@
 """
-Guide pictures for dressing a Rocketbox body with Gemini (Dave, 10 Dec: "Yes, render guides"; notes/medieval-avatars.md):
+Guide pictures for dressing a Rocketbox body with Gemini (Dave, 10 Dec: "Yes, render guides"; docs/medieval-avatars.md):
 the body in its rest pose (an A-pose), front and back, orthographic, on pure white, lit flat and evenly, the
 whole figure in frame with the same scale and placement in both views, so what Gemini draws over them can be
 projected back onto the body.
@@ -15,7 +15,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index('--') + 1:]
 name, out = argv[0], argv[1]
 px = int(argv[argv.index('--px') + 1]) if '--px' in argv else 2048
-RB = '../head/data/avatars/rocketbox/Assets/Avatars'
+RB = 'external/rocketbox/Assets/Avatars'
 fbx = next(os.path.join(RB, g, name, 'Export', f'{name}.fbx') for g in ('Adults', 'Professions') if os.path.exists(os.path.join(RB, g, name, 'Export', f'{name}.fbx')))
 tex_dir = os.path.join(os.path.dirname(os.path.dirname(fbx)), 'Textures')
 

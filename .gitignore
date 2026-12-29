@@ -4,3 +4,5 @@ scenes/external/
 captures/
 data/clips/local/
 previews/
+# what others made and the tools read: Rocketbox, recordings (docs/making-figures.md)
+/external/

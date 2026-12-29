@@ -3,7 +3,7 @@
   "api": "1.2",
   "version": "0.8.0",
   "title": "Chess",
-  "describe": "A game of chess in the alehouse, at a small table for two, by modern rules or the medieval ones of Alfonso X's Book of Games (1283), as an activity script (notes/chess-activity-plan.md). Two visitors take a side each (or one plays both), from the stool or the bench; tap a piece, then its square. The board's card offers the rules, resigning, a draw and a new game.",
+  "describe": "A game of chess in the alehouse, at a small table for two, by modern rules or the medieval ones of Alfonso X's Book of Games (1283), as an activity script (docs/chess-activity-plan.md). Two visitors take a side each (or one plays both), from the stool or the bench; tap a piece, then its square. The board's card offers the rules, resigning, a draw and a new game.",
   "where": "place:alehouse",
   "reach": 8,
   "roles": {

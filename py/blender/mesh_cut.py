@@ -1,6 +1,6 @@
 """
 Cutting a figure's mesh along a line and joining a new piece to the cut (Dave, 23 Dec: "Would it make sense to develop a specialist tool for
-cutting and joining meshes"; notes/medieval-avatars.md). Works on the game's own mesh (data/bodies/*.mesh.bin), numpy only, so its
+cutting and joining meshes"; docs/medieval-avatars.md). Works on the game's own mesh (data/bodies/*.mesh.bin), numpy only, so its
 triangles can be named by number: js/avatar.js applyGarments leaves out those in the garments file's `drop`.
 
 The line is where a function of place is nought. A vertex that lies near it is slid along an edge to it (Dave: "it is okay to move back the

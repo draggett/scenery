@@ -1,5 +1,5 @@
 // Package "castle-shell" (scenery-package/1): a castle's masonry, modelled in Blender (stage 3 of
-// notes/castle-plan.md; Dave, 8 Dec: Blender for the shell). Taxonomy: structure.castle.shell.
+// docs/castle-plan.md; Dave, 8 Dec: Blender for the shell). Taxonomy: structure.castle.shell.
 //
 // A site object { type: "castle-shell", shell: "shell.json", model: "castle-shell.glb" } names, in the
 // scene's folder, the shell's description (format castle-shell/1: the curtain wall's centreline,

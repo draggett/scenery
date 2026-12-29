@@ -173,7 +173,7 @@ function subtract(rect, holes) {
 export function buildBuilding(spec) {
   const [W, D] = spec.size;
   // a building inside a masonry shell made elsewhere (the castle's, modelled in Blender; stage 4 of
-  // notes/castle-plan.md): its walls as thick as the shell's, which draws their outside, so only their
+  // docs/castle-plan.md): its walls as thick as the shell's, which draws their outside, so only their
   // inner lining is drawn here (the whole thickness still blocks the walker); no roof of its own. Taller
   // storeys and a different floor level may be set for any building. Without these, as before.
   const shell = !!spec.shell;
@@ -1243,7 +1243,7 @@ export const FURNITURE = {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box('oak', [sx * (w / 2 - 0.06) - 0.05, 0, sz * (d / 2 - 0.05) - 0.05], [sx * (w / 2 - 0.06) + 0.05, 0.05, sz * (d / 2 - 0.05) + 0.05], C.white, fr);
     return { block: [w / 2 + 0.03, d / 2 + 0.03, h + 0.1], seats: f.seat ? [{ at: [0, 0.05], yaw: 0, h: h + 0.08, front: 0.29, solid: { hw: w / 2 + 0.02, front: d / 2 - 0.03, back: -d / 2 - 0.07, top: 0 } }] : [] };
   },
-  // ------------------------------------------------ the alehouse (Dave, 20 Dec: "start on the alehouse"; notes/chess-activity-plan.md)
+  // ------------------------------------------------ the alehouse (Dave, 20 Dec: "start on the alehouse"; docs/chess-activity-plan.md)
   aleTable: (B, f, fr, { R }) => {
     // a small table for two on a central post and cross feet (as the chess package's own), a three-legged stool each
     // side along x (or z: `along`), a jug and a cup or two on it (bare: none, where an activity sets out jugs and cups that can be taken: 28 Dec)

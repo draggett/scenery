@@ -16,7 +16,7 @@ import bpy, sys, glob, json, math
 import numpy as np
 argv = sys.argv[sys.argv.index('--') + 1:]; OUT, BODIES = argv[0], argv[1:]
 NA, PER = 48, 8                                                # (angles; slices between one landmark and the next)
-RB = '../head/data/avatars/rocketbox/Assets/Avatars'
+RB = 'external/rocketbox/Assets/Avatars'
 ARM = ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Finger', 'UpArm', 'ForeTwist')
 def slices(body):
     bpy.ops.wm.read_factory_settings(use_empty=True)

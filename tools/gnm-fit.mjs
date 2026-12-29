@@ -1,23 +1,23 @@
-// The hairless GNM head (../head/data/gnm_head.bin, Apache 2.0) fitted to a Rocketbox head's face (its
+// The hairless GNM head (data/gnm/gnm_head.bin, Apache 2.0) fitted to a Rocketbox head's face (its
 // step A anchors), as a shared module for the bald-clone tools. Moved here from tools/bald-heads.mjs
 // (3 Dec): a similarity alternated with the first 120 identity components, MAP with 1.5 mm landmark
 // noise; rigid landmarks (skull-fixed) at full weight, the rest at 0.4.
 import { existsSync, readFileSync } from 'node:fs';
 import { anchorPoint } from '../js/head-anchors.js';
 
-export const HEAD = new URL('../../head/', import.meta.url).pathname;
+export const HEAD = new URL('../', import.meta.url).pathname;
 /** A body's mesh file: here (tools/body_export.py) or next door. */
 export const bodyFile = (body) => { const here = new URL(`../data/bodies/${body}.mesh.bin`, import.meta.url).pathname; return existsSync(here) ? here : HEAD + `data/bodies/${body}.mesh.bin`; };
 const DTYPES = { float32: Float32Array, uint32: Uint32Array, int8: Int8Array, uint8: Uint8Array, uint16: Uint16Array, int32: Int32Array };
 export const buf = (p) => { const b = readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 
-function decodeHead(b) {                                     // (copied from ../head/js/head-format.js)
+function decodeHead(b) {                                     // (from the head project, js/head-format.js)
   const u8 = new Uint8Array(b), dv = new DataView(b), n = dv.getUint32(8, true);
   const { meta, sections } = JSON.parse(new TextDecoder().decode(u8.subarray(12, 12 + n))), sec = {};
   for (const s of sections) { const C = DTYPES[s.dtype]; sec[s.name] = { shape: s.shape, data: new C(b, s.offset, s.byteLength / C.BYTES_PER_ELEMENT) }; }
   return { meta, sec };
 }
-function identityShape(head, beta) {                         // (copied from ../head/js/texture-bake.js)
+function identityShape(head, beta) {                         // (from the head project, js/texture-bake.js)
   const { meta, sec } = head, S = Float64Array.from(sec.template.data);
   for (const b of meta.blocks.identity) {
     const vs = sec[`identity.${b.name}.verts`].data, B = sec[`identity.${b.name}.basis`].data, sc = sec[`identity.${b.name}.scale`].data, n = b.numVertices;
@@ -66,7 +66,7 @@ export function nearestOnTri(p, t) {                         // closest point on
 
 /** GNM's data, its identity basis at the face landmarks and its outer skin triangles. */
 export function loadGNM() {
-  const gnm = decodeHead(buf(HEAD + 'data/gnm_head.bin')), corr = JSON.parse(readFileSync(HEAD + 'data/face-correspondence.json', 'utf8'));
+  const gnm = decodeHead(buf(HEAD + 'data/gnm/gnm_head.bin')), corr = JSON.parse(readFileSync(HEAD + 'data/gnm/face-correspondence.json', 'utf8'));
   const GV = gnm.meta.numVertices, blk = gnm.meta.blocks.identity.find((b) => b.name === 'head'), K = Math.min(120, blk.count);
   const T0 = identityShape(gnm, []);
   const lmIdx = [...corr.landmarks.keys()].filter((r) => corr.vertices[r] != null);

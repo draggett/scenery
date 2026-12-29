@@ -46,7 +46,7 @@ const TOPICS = {
     ['What’s next on the agenda?', 'The open day in the park.', 'We’ll need more benches by the ring.', 'And someone to run the café stall.'],
     ['Any other business?', 'Just one thing. The hedge by the north gate needs cutting.', 'I’ll ask the gardener.', 'Then I think we’re done. Thank you all.']
   ],
-  // the castle in the mountains (notes/castle-plan.md)
+  // the castle in the mountains (docs/castle-plan.md)
   castle: [
     ['What a view from up here.', 'You can see right down the valley.', 'And the waterfalls. I could watch them all day.', 'Wait till you see it from the battlements.'],
     ['Are you going to try the archery?', 'I might. I’ve never held a bow.', 'Nor have I. We can be hopeless together.', 'Deal. After the jugglers.'],

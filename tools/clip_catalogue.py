@@ -44,6 +44,8 @@ WORDS = {'femalestressed': 'stressed', 'self assured': 'self-assured', 'finger n
 OWN = [('crouch_in', 'Crouching down', 'Crouching and reaching'), ('crouch_idle', 'Crouching', 'Crouching and reaching'), ('crouch_gestic', 'Crouching, a hand busy', 'Crouching and reaching'), ('crouch_out', 'Getting up from a crouch', 'Crouching and reaching'),
        ('work_table', 'Working at a table', 'At work'), ('work_mid', 'Working at chest height', 'At work'), ('documents_take', 'Paper: taking one offered', 'At work'), ('knock_door', 'Knocking at a door', 'At work'),
        ('try_door_inwards', 'Trying a door, inwards', 'At work'), ('try_door_outwards', 'Trying a door, outwards', 'At work'), ('drink_drinking', 'Drinking', 'Holding and carrying'), ('drink_idle', 'Holding a drink', 'Holding and carrying')]
+# recordings brought in from elsewhere (py/bring_bvh.py --id NAME): NAME: (title, group, its key in SOURCES)
+OTHERS = {}
 STYLES = {'neutral': ('Standing: at ease', 'Standing'), 'akimbo': ('Standing: hands on hips', 'Standing'), 'armsfolded': ('Standing: arms folded', 'Standing'), 'handsinpockets': ('Standing: hands in pockets', 'Standing'), 'waving': ('Waving, standing', 'Greetings and manners'),
           'proud': ('Standing: proud', 'Standing'), 'elated': ('Elated', 'Moods and gestures'), 'onphoneleft': ('Phone: at the left ear', 'Phone, paper and camera'), 'old': ('Standing: old', 'Standing'), 'wigglehips': ('Wiggling the hips', 'Dancing'), 'robot': ('As a robot', 'Dancing'), 'zombie': ('As a zombie', 'Moods and gestures')}
 WALKS = {'bentforward': 'bent forward', 'bigsteps': 'big steps', 'cat': 'like a cat', 'gracefularms': 'graceful arms', 'highknees': 'high knees', 'inthedark': 'feeling the way in the dark', 'limpleft': 'limping', 'march': 'marching', 'monk': 'as a monk', 'skip': 'skipping', 'sweep': 'sweeping the floor',
@@ -103,11 +105,10 @@ def main():
     two = lambda folder, n: {k: os.path.join(folder, f'{k}_{n}.anim.bin') for k in 'fm'}
     for n in sorted({os.path.basename(p)[2:-9] for p in glob.glob(os.path.join(L, '*.anim.bin'))}):
         if n.startswith('style_walk_'): s = n[11:]; add('lib_' + n, two(L, n), 'Walking: ' + WALKS.get(s, s), 'Walking', '100style')
+        elif n in OTHERS: add('lib_' + n, two(L, n), *OTHERS[n])
         else: add('lib_' + n, two(L, n), *title(n), 'rocketbox')
     for n, t, g in OWN: add(n, two(C, n), t, g, 'rocketbox')
-    ANIM = os.path.dirname(HERE)
-    while not os.path.exists(os.path.join(ANIM, 'head', 'data', 'bodies')) and os.path.dirname(ANIM) != ANIM: ANIM = os.path.dirname(ANIM)
-    for s, (t, g) in STYLES.items(): add('style_' + s, two(os.path.join(ANIM, 'head', 'data', 'bodies', 'clips'), 'style_' + s), t, g, '100style')
+    for s, (t, g) in STYLES.items(): add('style_' + s, two(os.path.join(HERE, 'data', 'bodies', 'clips'), 'style_' + s), t, g, '100style')
     for c in json.load(open(os.path.join(C, 'walks.json')))['clips']: add(c['id'], two(C, c['id']), 'Walking: ' + c['label'].split(': ')[1], 'Walking', '100style', about=f'In place; {sum(c["speed"].values()) / 2:.1f} metres a second.')
     for c in json.load(open(os.path.join(C, 'dances.json')))['clips']:
         if '_cmu_' in c['id']: add(c['id'], two(C, c['id']), 'Dancing: ' + re.sub(r' \(.*', '', c['label'].split(': ')[1]), 'Dancing', 'cmu', **({'url': c['url']} if '_cmu_' in c['id'] else {}))

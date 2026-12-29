@@ -1,6 +1,6 @@
 // Package "flower-beds" (scenery-package/1): beds planted with crossed plant cards from one atlas
 // (js/flowers.js), in drifts, only where the material map still shows soil. The same steps as
-// js/site.js buildSite (stage 1 of notes/castle-plan.md); builds the site's regions of type "bed".
+// js/site.js buildSite (stage 1 of docs/castle-plan.md); builds the site's regions of type "bed".
 import { flowerAtlas, plantBed } from '../../js/flowers.js';
 import { outline, Merged, plain } from '../../js/site-kit.js';
 

@@ -1,5 +1,5 @@
 // Package "mountain-terrain" (scenery-package/1): the ground of a world in the mountains, from the
-// site's "terrain" (stage 3 of notes/castle-plan.md; the castle's first own package). Taxonomy:
+// site's "terrain" (stage 3 of docs/castle-plan.md; the castle's first own package). Taxonomy:
 // nature.terrain.mountain.
 //
 // The height is made from a few hand-placed features, shaped after Dave's topographic map:

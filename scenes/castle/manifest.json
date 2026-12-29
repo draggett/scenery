@@ -4,15 +4,15 @@
   "uses": [
     {
       "package": "mountain-terrain",
-      "id": "5a14064ff1496d217cf8c1202da032dab5a896501719648d131c9111ff757286"
+      "id": "c49b872d6bdc1d507b3798b6cf3a003eaa85ec5b49cf32a53e442337c844468b"
     },
     {
       "package": "castle-shell",
-      "id": "8df26744bb13970530cc276b67ca4a8fb957f9c177de2b4999568643b3fa30e5"
+      "id": "8ecbef097e3594b3a13ac67e1d77f4218b5fb782b1fdc537fc8837ea10e4f50b"
     },
     {
       "package": "buildings",
-      "id": "01be7ccb8a2bc1db49932597d178f4277d891cafd0e19a5b46e6ec6df547eb3d"
+      "id": "f2df6215cf722391968fdaeb843824e5eb1925d39061cca5db4c4a4a4bb498dc"
     },
     {
       "package": "minstrels-gallery",
@@ -20,11 +20,11 @@
     },
     {
       "package": "trees",
-      "id": "8b190f4b4520a03f8e4f9fc8562218d441312c9209d9d62b4000dbd498fd070d"
+      "id": "615ed0d2dd493cd3274aaa697329bb56de895c3b3cc0db8c4da6b8c0570c5f4c"
     },
     {
       "package": "park-bench",
-      "id": "6fd3418fc65e0cab530900d3b479413e43b57c76d80174cfdfa322a730347fb3"
+      "id": "ced7751b87581cd02f360bdb7d9a74538e5ef89ba92e77ef035b70a531c990cf"
     }
   ],
   "components": [
@@ -75,7 +75,7 @@
       "author": "this project, traced from Dave's sketch",
       "licence": "ours",
       "title": "the shell's description: curtain, towers, blocks",
-      "sha256": "f9f09bffdad5d86fe47441945a5231adf25f58d2f4f5240e48e5abe3fe015b0d"
+      "sha256": "66edc5feeb0b417ef222133119520bec2069b860062af5b7a5d0d4910d3cab36"
     },
     {
       "id": "castle-shell-maker",
@@ -1270,7 +1270,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "the players in the hall's gallery",
-      "sha256": "3898f699550164d039b06e67e1d1cef8281e53f73cf6e49d6c82b199402e88fd"
+      "sha256": "51053db257278298286707fce347a2ca1bcbc55e201c41f7c4e41dff10f53a16"
     },
     {
       "id": "part-minstrel",

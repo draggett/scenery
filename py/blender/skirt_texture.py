@@ -78,7 +78,7 @@ if APRON: TW, TH = 2048, int(1024 * APRON[1])
 if SIDES: TW, TH = 2048, 1024                                      # (the fur's edges: smooth)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-f = glob.glob(f'../head/data/avatars/rocketbox/Assets/Avatars/*/{BODY}/Export/{BODY}.fbx')[0]
+f = glob.glob(f'external/rocketbox/Assets/Avatars/*/{BODY}/Export/{BODY}.fbx')[0]
 bpy.ops.import_scene.fbx(filepath=f, use_anim=False, automatic_bone_orientation=False)
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 ob = next(o for o in bpy.data.objects if o.type == 'MESH')

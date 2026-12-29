@@ -51,7 +51,7 @@ docs/shared-scene.md). Per scene (its name in the page's ?scene=), the server ke
     nothing of an activity's rules. lease: the key is the sender's while they are here, removed when they leave
     (a role they hold), and dropped on a restart. if (optional): the stamp t of the key's value the sender judged
     the change on (0: none): if the key has changed since, the change is refused, {"type": "act-refused", "stale":
-    true, "entry": what is there now, "ref"}, so two quick players can't both move (notes/chess-activity-plan.md
+    true, "entry": what is there now, "ref"}, so two quick players can't both move (docs/chess-activity-plan.md
     4.1; it needs no knowledge of the rules, only the stamps, which rise for each key). ref (optional, a number):
     given back in the refusal and in the change sent to everyone, so the sender knows which of theirs it was.
   v: a count of the changes.

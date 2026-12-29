@@ -172,7 +172,7 @@ export class ActivityHost {
         return null;
       },
       /** A move judged on what this page has seen (seen: the stamp of the value it was judged on, 0 for none): shown at
-       * once, and refused by the server if someone changed it since (notes/chess-activity-plan.md 4.1). A promise of
+       * once, and refused by the server if someone changed it since (docs/chess-activity-plan.md 4.1). A promise of
        * null (kept), or why not ("someone got there first": what is there now is put back). Without the server: kept. */
       sendIf(key, val, { seen = 0, lease = false } = {}) {
         const who = { id: page.presence.id, name: page.presence.name || 'me', now: page.now() };

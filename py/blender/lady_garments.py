@@ -1,5 +1,5 @@
 """
-The lady's loose pieces (Dave, 10 Dec: "Start the lady"; notes/medieval-avatars.md), round Rocketbox's
+The lady's loose pieces (Dave, 10 Dec: "Start the lady"; docs/medieval-avatars.md), round Rocketbox's
 Sports_Female_01 in its rest pose: a veil over the head falling behind the shoulders, a gold circlet, gold cauls
 over the hair at the ears; and the body's hair bun flattened onto the skull, under the veil. (The surcoat below the
 waist is the gown's own picture now: py/blender/skirt_texture.py; its hem had been a band here, 11 Dec.)
@@ -14,7 +14,7 @@ import numpy as np
 argv = sys.argv[sys.argv.index('--') + 1:]
 front_p, back_p, guide_dir, out_dir = argv[:4]
 NAME = 'Sports_Female_01'
-fbx = glob.glob(f'../head/data/avatars/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
+fbx = glob.glob(f'external/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
 TEX = 2048
 FREE = (630, 1478, 1418, 1594)          # the body texture's free corner (texels, rows top first)
 frame = json.load(open(os.path.join(guide_dir, f'{NAME.lower()}-frame.json')))

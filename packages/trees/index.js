@@ -1,7 +1,7 @@
 // Package "trees" (scenery-package/1): procedural trees, species as parameter sets (js/trees.js, after
 // Weber & Penn), deterministic by seed. One bark and one foliage primitive per species. A trunk that
 // falls on a path or gravel is dropped and reported. The same steps as js/site.js buildSite (stage 1 of
-// notes/castle-plan.md). Taxonomy: nature.tree, with the species as a sub-type (nature.tree.pine...).
+// docs/castle-plan.md). Taxonomy: nature.tree, with the species as a sub-type (nature.tree.pine...).
 import { buildTree, leafTexture, SPECIES, rng } from '../../js/trees.js';
 import { matYaw, Merged, plain } from '../../js/site-kit.js';
 

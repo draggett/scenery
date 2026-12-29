@@ -1,4 +1,4 @@
-// Stage 2 of notes/chess-activity-plan.md (Dave, 19 Dec: "Start stage 2"): the chess package's script, its rules box and
+// Stage 2 of docs/chess-activity-plan.md (Dave, 19 Dec: "Start stage 2"): the chess package's script, its rules box and
 // two pages moving at once, through the real activity host (js/activities.js) and package (js/ascript/package.js), with a
 // stand-in for the server's act messages that keeps py/serve.py's rule: a change judged on a value that has changed since
 // is refused (py/test_acts.py checks the server itself).

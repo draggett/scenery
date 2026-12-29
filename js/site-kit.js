@@ -1,5 +1,5 @@
 // Shared helpers for building scenery from a site plan (the runtime's kit, not a package): shapes,
-// deterministic noise, mesh builders, materials. Moved out of js/site.js (stage 1 of notes/castle-plan.md)
+// deterministic noise, mesh builders, materials. Moved out of js/site.js (stage 1 of docs/castle-plan.md)
 // so that the generator packages (packages/*/) and the core site builder use the same code.
 import { composeTRS, identity, multiply } from './mat4.js';
 

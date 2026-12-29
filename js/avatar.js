@@ -1,5 +1,5 @@
 // An avatar in the scene (PLAN.md S1): a Rocketbox skinned mesh body (`.mesh.bin`, format in
-// ../FORMATS.md, written by ../head/py/body_export.py) playing a clip (`.anim.bin`). The files are
+// docs/formats.md, written by py/figures/body_export.py) playing a clip (`.anim.bin`). The files are
 // in data/bodies. Skinning runs on the GPU
 // (js/mesh-gpu.js); this module decodes, samples the clip, computes skin matrices on the CPU and
 // keeps the avatar's placement (feet on the floor at `pos`, facing `yaw`, 0 = +z).
@@ -33,7 +33,7 @@ export const BODIES = [
   ['female_adult_04', 'woman: leather jacket'],
   // dancers (Dave, 5 Dec: "female figures in dance outfits with swirling dresses or skirts"): OUTFITS below
   ['dancer_red', 'woman: dancer, red circle skirt'], ['dancer_blue', 'woman: dancer, blue half-circle skirt'], ['dancer_gold', 'woman: dancer, long gold skirt'],
-  // medieval (Dave, 10 Dec: "a suite of avatars in medieval clothing"; notes/medieval-avatars.md): OUTFITS below
+  // medieval (Dave, 10 Dec: "a suite of avatars in medieval clothing"; docs/medieval-avatars.md): OUTFITS below
   ['lord', 'man: medieval lord'], ['lady', 'woman: medieval lady'], ['monk', 'man: medieval monk'], ['nun', 'woman: medieval nun'], ['groom', 'man: medieval groom'], ['rider', 'man: medieval rider'], ['guard', 'man: medieval guard'], ['lutenist', 'man: medieval lute player'], ['drummer', 'man: medieval drummer'], ['flutist', 'woman: medieval flute player'], ['harpist', 'woman: medieval harp player'], ['miniskirt', 'woman: jumper and miniskirt'], ['alewife', 'woman: medieval alewife'],
   ['business_male_01', 'man: business suit'],
   ['male_adult_04', 'man: jacket and hoodie'], ['male_adult_08', 'man: shirt and trousers'],
@@ -130,7 +130,7 @@ export const OUTFITS = {
 const LOCAL_BODIES = new Set(['sports_female_01', 'sports_male_01', 'female_adult_04', 'female_adult_11', 'sports_female_02', 'female_party_02', 'business_female_02',
   'male_adult_12', 'male_adult_09', 'male_adult_03', 'business_male_07', 'male_adult_07']);
 // Clips: Rocketbox's own (MIT) and 100STYLE standing styles (CC BY 4.0) retargeted by
-// ../head/py/retarget_bodies.py.
+// py/figures/retarget_bodies.py.
 /** Openly licensed dances (py/retarget_dances.py): CMU mocap, and Rocketbox's own (MIT); the dance floor's choices. */
 export const DANCES = [
   { id: 'lib_dancing_cool', label: 'dancing: cool (Rocketbox)', short: 'cool' },
@@ -853,7 +853,7 @@ export class Avatar {
     }
     const url = `${bodyDir(body)}${body}.mesh.bin`;
     const r = await fetch(url);
-    if (!r.ok) throw new Error(`${url}: HTTP ${r.status} (the bodies are made by ../head/py/body_export.py, or tools/body_export.py)`);
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status} (the bodies are made by py/figures/body_export.py, or tools/body_export.py)`);
     let mesh = decodeMeshFile(await r.arrayBuffer());
     mesh.dir = bodyDir(body);
     // a figure's own glasses (woman: red blazer's) left out: ours are offered instead (js/glasses.js)

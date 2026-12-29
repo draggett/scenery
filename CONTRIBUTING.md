@@ -12,11 +12,11 @@ Something visitors do together. Follow [the tutorial](docs/activity-tutorial.md)
 
 ## A world, a movement, a figure
 
-[Making a world](docs/world-guide.md) · [the pose tool](docs/pose-tool-guide.md) · [figures and faces](docs/figures-and-faces.md)
+[Making a world](docs/world-guide.md) · [the pose tool](docs/pose-tool-guide.md) · [making a figure](docs/making-figures.md)
 
 ## Code
 
-Start with [the developers' guide](docs/developer-guide.md). Keep to plain modules, with no build step and no new dependencies unless there is no other way. The tests are the files named `*.test.mjs` (run with `node`) and `py/test_*.py` (run with `python3`); run those near what you changed. Everything must work by a tap, on a phone too, and look the same to everyone in the world.
+Start with [the developers' guide](docs/developer-guide.md). Keep to plain modules, with no build step and no new dependencies unless there is no other way. An AI starts with [AGENTS.md](AGENTS.md). `sh tools/run-tests.sh` runs all the tests, in about two minutes. Everything must work by a tap, on a phone too, and look the same to everyone in the world.
 
 ## Licences
 

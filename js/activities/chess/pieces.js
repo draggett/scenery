@@ -1,4 +1,4 @@
-// The chess set, board and rules scroll for the chess activity (notes/chess-activity-plan.md; Dave, 19 Dec: "better looking
+// The chess set, board and rules scroll for the chess activity (docs/chess-activity-plan.md; Dave, 19 Dec: "better looking
 // 3D chess pieces suitable for the medieval period"; "We also need a way to present the medieval rules, e.g. as a scroll
 // that avatars can unroll"). Made here, as the other props are (js/activities/props.js), so nothing is taken from scans.
 //

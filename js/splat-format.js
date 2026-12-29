@@ -1,5 +1,5 @@
 // Copied unchanged (apart from this note) from ../js/splat-format.js on 1 Dec 2026 (the splat avatar
-// project next door; spec in ../FORMATS.md): skeleton, clip decoding, pose sampling, forward kinematics
+// project next door; spec in docs/formats.md): skeleton, clip decoding, pose sampling, forward kinematics
 // and skin matrices, shared by the splat dancer and the Rocketbox mesh bodies.
 
 // Binary formats for skinned Gaussian splat avatars and their animation clips.

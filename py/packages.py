@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packages: shared scenery generators (and later behaviours), stage 1 of notes/castle-plan.md.
+"""Packages: shared scenery generators (and later behaviours), stage 1 of docs/castle-plan.md.
 
     python3 py/packages.py            # check every packages/*/package.json: files' sha256, ids; and the catalogue
     python3 py/packages.py --update   # fill in the files' sha256, write packages/index.json (the catalogue)

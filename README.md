@@ -41,13 +41,17 @@ Click or tap the ground to walk there, a door to open it, a seat to sit down. A 
 
 ## Guides
 
+**Working with an AI that writes code?** It should read [AGENTS.md](AGENTS.md) first; many find it by themselves.
+
 | I want to… | read |
 | --- | --- |
 | make an activity with an AI's help | [the tutorial](docs/activity-tutorial.md). The AI reads [the coach](docs/activity-coach.md), [the full guide](docs/activity-guide.md) and [the scripting language](docs/activity-scripts.md) |
 | make a world | [making a world](docs/world-guide.md) |
 | make or mend a movement | [the pose tool](docs/pose-tool-guide.md), and [poses from written steps](docs/pose-steps.md) |
-| understand the figures, hair and faces | [figures and faces](docs/figures-and-faces.md); [lessons from the cloth](docs/cloth-physics-lessons.md) |
+| make a figure, clothes or a hat | [making a figure](docs/making-figures.md); [what we learned from the medieval ones](docs/medieval-avatars.md); [lessons from the cloth](docs/cloth-physics-lessons.md) |
+| understand the figures, hair and faces | [figures and faces](docs/figures-and-faces.md) |
 | know how it stays fast, and shared | [speed and scale](docs/speed-and-scale.md); [how everyone sees the same world](docs/shared-scene.md) |
+| see how the big parts were designed | [the castle](docs/castle-plan.md); [chess](docs/chess-activity-plan.md) |
 | run it for others | [running the server](docs/running-a-server.md) |
 | see all the tools | [the developers' guide](docs/developer-guide.md) |
 | **see where it could go, and where to help** | **[looking ahead](docs/looking-ahead.md)** |

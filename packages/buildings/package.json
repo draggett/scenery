@@ -19,11 +19,11 @@
   "files": [
     {
       "path": "packages/buildings/index.js",
-      "sha256": "151ec9cb789d569d03c592c083228e3479d71e95c546d814c3bf8e64436b5e90"
+      "sha256": "a26333e68bdc2b9740488df483288ba30dd68c981613135316fff8c0376ddbe4"
     },
     {
       "path": "js/buildings.js",
-      "sha256": "d447760a1cdc80b228f8fb67c808ae6cd32af7aca21581dc9dc98d8038a8aaf7"
+      "sha256": "36a726005c445916e2956693ed4aaf455ebc6855ff3f3c6bfd2b9ee75a360ce0"
     }
   ],
   "licence": "ours",

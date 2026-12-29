@@ -98,7 +98,7 @@ CANDIDATES = {
     ],
 }
 
-# The castle in the mountains (Dave, 8 Dec; notes/castle-plan.md): a second set, written to
+# The castle in the mountains (Dave, 8 Dec; docs/castle-plan.md): a second set, written to
 # docs/castle-asset-survey.json with --castle, shown by docs/asset-survey.html?set=castle.
 CASTLE = {
     'Stone walls (curtain wall, towers, keep)': [

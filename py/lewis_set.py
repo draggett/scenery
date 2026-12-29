@@ -1,7 +1,7 @@
 """The Lewis-style chess set (Dave, 20 Dec: "I've attached a picture of the Lewis chess pieces as imagined by Gemini …
 Please extract each piece and use TripoSG to generate the corresponding 3D low-poly models for use in the chess
 activity"): each piece's shape is TripoSG's, made from its cut-out picture on the server and reduced there by quadric
-decimation (notes/chess-activity-plan.md); here each is turned to the board's frame (foot at y = 0, front toward +z),
+decimation (docs/chess-activity-plan.md); here each is turned to the board's frame (foot at y = 0, front toward +z),
 sized for 5 cm squares, and painted by its own pictures: the front picture projected from the front onto the triangles
 that face forward, the back picture (Dave, 20 Dec: "Here are the pieces shown from behind") from behind onto the rest.
 

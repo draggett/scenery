@@ -1,5 +1,5 @@
 """
-The lord's loose garments (Dave, 10 Dec: "Yes, build them"; notes/medieval-avatars.md): a chaperon (a padded
+The lord's loose garments (Dave, 10 Dec: "Yes, build them"; docs/medieval-avatars.md): a chaperon (a padded
 roll, a crown and a hanging tail), a standing fur collar and wide bagged sleeves with fur cuffs, built round
 Rocketbox's Sports_Male_01 in its rest pose and textured from swatches of Dave's Gemini picture.
 
@@ -17,7 +17,7 @@ import numpy as np
 argv = sys.argv[sys.argv.index('--') + 1:]
 front_p, out_dir = argv[:2]
 NAME = 'Sports_Male_01'
-fbx = glob.glob(f'../head/data/avatars/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
+fbx = glob.glob(f'external/rocketbox/Assets/Avatars/*/{NAME}/Export/{NAME}.fbx')[0]
 TEX = 2048
 # the free corner of the body texture (texels, rows top first; found by rasterising the body's UV islands)
 FREE = (600, 36, 1450, 220)

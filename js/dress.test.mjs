@@ -10,7 +10,7 @@ globalThis.ImageData ??= class { constructor(d, w, h) { if (typeof d === 'number
 globalThis.createImageBitmap ??= async (im) => ({ width: im.width, height: im.height });
 let n = 0, bad = 0; const t = (what, ok, got) => { n++; if (!ok) { bad++; console.log('FAIL', what, got ?? ''); } };
 
-const DIRS = ['../data/bodies/', '../../../../../head/data/bodies/', '../../head/data/bodies/'].map((p) => new URL(p, import.meta.url));
+const DIRS = ['../data/bodies/', '../../../../data/bodies/', '../data/bodies/'].map((p) => new URL(p, import.meta.url));
 const mesh = (b) => { const d = DIRS.find((q) => existsSync(new URL(`${b}.mesh.bin`, q))); if (!d) return null; const u = readFileSync(new URL(`${b}.mesh.bin`, d)); return decodeMeshFile(u.buffer.slice(u.byteOffset, u.byteOffset + u.length)); };
 const S = 128, plain = (r, g, b) => { const im = new ImageData(S, S); for (let i = 0; i < S * S; i++) im.data.set([r, g, b, 255], 4 * i); return im; };
 const figure = (b, rgb) => { const m = mesh(b); return m && { body: b, mesh: m, images: m.materials.map(() => ({})), skinPixels: m.materials.map(() => plain(...rgb)), skinRef: {} }; };

@@ -1,6 +1,6 @@
 """Rocketbox's animations for the pose tool's clip library (Dave, 16 Dec: "I would like to include a broad range of
 clips"; "What about the RocketBox clips?"), all but the 12 the castle already has in data/clips (MIT, data/clips/LICENSE-rocketbox.md).
-Two steps: the FBX files read in Blender (../head/py/body_export.py, not changed) into a folder aside, part by part so
+Two steps: the FBX files read in Blender (py/figures/body_export.py, not changed) into a folder aside, part by part so
 several can run at once; then made small and put in data/clips/library by plain Python:
 
     /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/export_library.py -- RAW PART OF
@@ -13,9 +13,8 @@ at 30 frames a second, or 15 when over 6 s long.  Root: in place where Rocketbox
 """
 import glob, json, os, re, sys
 sys.dont_write_bytecode = True
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ANIM = os.path.dirname(HERE)
-while not os.path.exists(os.path.join(ANIM, 'head', 'py', 'body_export.py')) and os.path.dirname(ANIM) != ANIM: ANIM = os.path.dirname(ANIM)
-SETS = [os.path.join(ANIM, 'head', 'data', 'avatars', 'rocketbox', 'Assets', 'Animations', 'all_animations_max_motextr_' + k) for k in ('static', 'xy', 'xyz')]
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETS = [os.path.join(HERE, 'external', 'rocketbox', 'Assets', 'Animations', 'all_animations_max_motextr_' + k) for k in ('static', 'xy', 'xyz')]
 HAVE = re.compile(r'[fm]_(crouch_(in|idle|gestic|out)|work_(table|mid)|drink_(drinking|idle)|documents_take|knock_door|try_door_(in|out)wards)$')
 BODY = re.compile(r'Bip01 (Pelvis|Spine\d?|Neck|Head|[LR] (Clavicle|UpperArm|Forearm|Hand|Thigh|Calf|Foot|Toe0|Finger\d+))$')
 SKIP = re.compile(r'sexy|extremefemale')
@@ -33,7 +32,7 @@ def wanted():
 
 
 def read(raw, part, of):
-    sys.path.insert(0, os.path.join(ANIM, 'head', 'py'))
+    sys.path.insert(0, os.path.join(HERE, 'py', 'figures'))
     import body_export
     body_export.OUT = raw
     for n, d in wanted()[part::of]:
@@ -46,7 +45,7 @@ def read(raw, part, of):
 def rests(raw, part, of):
     """What a joint that never moves stands at: the reader leaves out what stays at the file's own rest pose, and that is not
     the figures' (a seated clip's is seated). RAW/rests/NAME.json: { bone: [x, y, z, w] }, in its parent's frame as the clips are."""
-    sys.path.insert(0, os.path.join(ANIM, 'head', 'py'))
+    sys.path.insert(0, os.path.join(HERE, 'py', 'figures'))
     import body_export as X
     os.makedirs(os.path.join(raw, 'rests'), exist_ok=True)
     for n, d in wanted()[part::of]:
@@ -60,7 +59,7 @@ def rests(raw, part, of):
 
 
 def small(raw):
-    sys.path.insert(0, os.path.join(ANIM, 'py'))
+    sys.path.insert(0, os.path.join(HERE, 'py', 'figures'))
     import numpy as np
     from anim_io import read_anim, write_anim
     out = os.path.join(HERE, 'data', 'clips', 'library'); os.makedirs(out, exist_ok=True); total, speeds = 0, {}

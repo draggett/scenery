@@ -1,4 +1,4 @@
-# Chess (notes/chess-activity-plan.md), at a small table in the alehouse. Two visitors take a side each, from a stool
+# Chess (docs/chess-activity-plan.md), at a small table in the alehouse. Two visitors take a side each, from a stool
 # either side (or one plays both); the one whose side is to move taps a piece, then the square to move it to. The board's
 # rules box (box.js) says what a piece may do, and why not; the board's moves are shared, and the server keeps them in
 # order, so of two quick moves one is kept. The board's card offers the rules, resigning, a draw and a new game.

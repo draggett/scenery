@@ -88,4 +88,4 @@ Then, live, the page finds the mix of the four nearest to what the camera sees, 
 
 ## Not Rocketbox's own
 
-The castle's people are Rocketbox bodies in clothes built round them from front, back and side pictures, cut and joined at neck and wrists so that no gap opens. Gowns are simulated cloth. See `cloth-physics-lessons.md`.
+The castle's people are Rocketbox bodies in clothes built round them from front, back and side pictures, cut and joined at neck and wrists so that no gap opens. Gowns are simulated cloth. How: `making-figures.md`. What we learned: `medieval-avatars.md`, `cloth-physics-lessons.md`.

@@ -1,4 +1,4 @@
-// A world from its site plan and the packages it uses (stage 1 of notes/castle-plan.md). The castle is
+// A world from its site plan and the packages it uses (stage 1 of docs/castle-plan.md). The castle is
 // built this way. The park still uses js/site.js buildSite (Dave, 8 Dec: the park demo stays as it is
 // until the scaling work); ?world=1 builds the park through here too, to check that the packages give
 // the same park.

@@ -1,5 +1,5 @@
 /**
- * The minstrels in the great hall's gallery (Dave, 26 Dec: "We could then work on adding minstrels with their instruments"; notes/castle-plan.md).
+ * The minstrels in the great hall's gallery (Dave, 26 Dec: "We could then work on adding minstrels with their instruments"; docs/castle-plan.md).
  * scene.json world.parts "minstrels": { building, level, players: [{ body, instrument, at: [x, y, z], yaw }], still: [{ instrument, at, yaw, tilt }] }, in the
  * building's own frame (y above its floor), yaw in degrees.
  * - Each player is a figure drawn in every page (scene-player.html actFigure), first loaded when someone comes into the room; its arms, hands and fingers

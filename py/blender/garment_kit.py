@@ -12,7 +12,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mesh_cut import Mesh
 from cuff_line import Cuff, INSIDE
 
-RB = '../head/data/avatars/rocketbox/Assets/Avatars'
+RB = 'external/rocketbox/Assets/Avatars'
 
 class Kit:
     def __init__(self, body, pictures, guide_dir, free, tex=2048, parti=None):
