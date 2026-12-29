@@ -1,0 +1,38 @@
+{
+  "about": "Metres; x to the right, y up, z toward whoever stands in front. The thing's own floor is y = 0.",
+  "kinds": {
+    "lantern": {
+      "count": "one",
+      "props": { "lit": { "type": "yes/no", "start": false, "seen": "everyone" } },
+      "points": ["wick", "stand-here"]
+    }
+  },
+  "clips": {
+    "reach out": { "markers": { "touch": "reach" }, "variants": [{ "tag": "only", "stand": [0, 0.55], "face": [0, -1] }] }
+  },
+  "things": [
+    {
+      "id": "lantern", "kind": "lantern", "name": "the lantern", "place": "post",
+      "centre": [0, 1.2, 0],
+      "points": { "wick": [0, 1.2, 0], "stand-here": [0, 0, 0.55] },
+      "tap": { "r": 0.4, "near": 2.5, "label": "A lantern on a post", "verb": "Light it" },
+      "parts": [
+        { "shape": "cylinder", "at": [0, 0, 0], "radius": 0.16, "height": 0.06, "colour": "#6b6458", "look": "stone" },
+        { "shape": "cylinder", "at": [0, 0.06, 0], "radius": 0.045, "height": 0.98, "colour": "#6b4a2b", "look": "wood" },
+        { "shape": "box", "from": [-0.12, 1.04, -0.12], "to": [0.12, 1.07, 0.12], "colour": "#3a3a3c" },
+        { "shape": "box", "from": [-0.12, 1.07, -0.12], "to": [-0.1, 1.33, -0.1], "colour": "#3a3a3c" },
+        { "shape": "box", "from": [0.1, 1.07, -0.12], "to": [0.12, 1.33, -0.1], "colour": "#3a3a3c" },
+        { "shape": "box", "from": [-0.12, 1.07, 0.1], "to": [-0.1, 1.33, 0.12], "colour": "#3a3a3c" },
+        { "shape": "box", "from": [0.1, 1.07, 0.1], "to": [0.12, 1.33, 0.12], "colour": "#3a3a3c" },
+        { "shape": "box", "from": [-0.14, 1.33, -0.14], "to": [0.14, 1.36, 0.14], "colour": "#3a3a3c" },
+        { "shape": "cylinder", "at": [0, 1.07, 0], "radius": 0.035, "height": 0.08, "colour": "#e8dcc0" },
+        { "shape": "flame", "at": [0, 1.15, 0], "width": 0.06, "height": 0.14, "shown": "lit" }
+      ],
+      "card": [
+        { "when": "lit", "say": "The lantern is burning", "verb": "Put it out" },
+        { "say": "A lantern, not lit", "verb": "Light it" }
+      ]
+    }
+  ],
+  "status": [{ "when": "lantern.lit", "say": "burning" }, { "say": "not lit" }]
+}

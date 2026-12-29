@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess rules: a flat board to try them</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #1b1d22; color: #e6e6e6; display: flex; flex-wrap: wrap; gap: 24px; padding: 20px; }
+  h1 { font-size: 17px; margin: 0 0 8px; }
+  #board { display: grid; grid-template-columns: repeat(8, 64px); grid-template-rows: repeat(8, 64px); border: 6px solid #5a3b22; border-radius: 3px; width: max-content; }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; font-size: 44px; cursor: pointer; user-select: none; }
+  .sq.l { background: #e9d6b0; } .sq.d { background: #a87b4f; }
+  .sq.from { box-shadow: inset 0 0 0 4px #ffcf33; }
+  .sq.last { background-image: linear-gradient(rgba(255, 230, 90, 0.35), rgba(255, 230, 90, 0.35)); }
+  .sq.to::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: rgba(30, 90, 30, 0.55); }
+  .sq.to.take::after { width: 54px; height: 54px; background: none; border: 4px solid rgba(30, 90, 30, 0.6); }
+  .sq.check { background-image: radial-gradient(rgba(220, 30, 30, 0.75), transparent 70%); }
+  .sq .pc { line-height: 1; } .sq .pc.w { color: #fff; text-shadow: 0 0 2px #000, 0 0 1px #000; } .sq .pc.b { color: #111; }
+  .sq .tag { position: absolute; bottom: 2px; font-size: 10px; color: #333; font-weight: 600; letter-spacing: 0.02em; }
+  .sq .co { position: absolute; left: 3px; top: 1px; font-size: 10px; color: rgba(0, 0, 0, 0.45); }
+  #side { width: 360px; }
+  fieldset { border: 1px solid #444; border-radius: 6px; margin: 0 0 12px; padding: 8px 10px; }
+  legend { color: #aaa; font-size: 12px; }
+  label { display: block; margin: 3px 0; }
+  button { font: inherit; padding: 4px 10px; margin: 2px 4px 2px 0; border-radius: 4px; border: 1px solid #666; background: #2d3038; color: #eee; cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #say { min-height: 42px; padding: 8px 10px; border-radius: 6px; background: #262931; margin-bottom: 10px; }
+  #say.warn { background: #4a2f1a; } #say.end { background: #1e4227; font-weight: 600; }
+  #list { font-family: ui-monospace, monospace; font-size: 13px; max-height: 260px; overflow: auto; background: #22252c; padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; }
+  #promo button { font-size: 26px; }
+  .hint { color: #999; font-size: 12px; }
+</style>
+</head>
+<body>
+<div>
+  <h1>Chess rules, on a flat board</h1>
+  <div id="board" aria-label="the board"></div>
+  <p class="hint">Click a piece of the side to move, then a square. The rules are <code>chess-rules.js</code> (notes/chess-activity-plan.md, stage 1).</p>
+</div>
+<div id="side">
+  <fieldset><legend>the rules</legend>
+    <label><input type="radio" name="set" value="modern" checked> modern</label>
+    <label><input type="radio" name="set" value="medieval"> medieval: Alfonso X's (1283)</label>
+    <div id="medOpts" hidden>
+      <label><input type="checkbox" id="oFers"> the fers may leap on its first move</label>
+      <label><input type="checkbox" id="oOnly"> a pawn becomes a fers only once its side has lost its fers</label>
+      <label><input type="checkbox" id="oKing"> the king may leap on its first move (later Spanish custom, Lucena c. 1497)</label>
+      <label><input type="checkbox" id="oDouble"> a pawn may step two at first, until a piece is taken ("some are accustomed")</label>
+      <label><input type="checkbox" id="oBare"> a bare king loses</label>
+      <label>stalemate: <select id="oStale"><option value="draw">a draw</option><option value="win">a win for the side that stalemates</option><option value="loss">a loss for the side that stalemates</option></select></label>
+    </div>
+    <button id="new">new game with these rules</button>
+  </fieldset>
+  <div id="say"></div>
+  <div id="promo" hidden>Becomes: </div>
+  <div><button id="undo">undo</button><button id="flip">turn the board</button><button id="copy">copy the moves</button></div>
+  <fieldset><legend>the moves</legend><div id="list"></div></fieldset>
+  <div class="hint" id="rulesText"></div>
+</div>
+<script type="module">
+import * as C from './chess-rules.js';
+const $ = (i) => document.getElementById(i);
+const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+let opts = C.optionsOf('modern'), st = C.initial(opts), sans = [], history = [], from = -1, flipped = false, waiting = null;
+
+function readOpts() {
+  const set = document.querySelector('input[name=set]:checked').value;
+  return set === 'modern' ? C.optionsOf('modern') : C.optionsOf({ set, fersLeap: $('oFers').checked, kingLeap: $('oKing').checked, onlyWithoutFers: $('oOnly').checked, doubleStep: $('oDouble').checked, bareKing: $('oBare').checked, stalemate: $('oStale').value });
+}
+function showOpts(o) {
+  const m = o.set === 'medieval' ? o : C.PRESETS.medieval;
+  $('oFers').checked = m.fersLeap; $('oKing').checked = m.kingLeap; $('oOnly').checked = m.onlyWithoutFers; $('oDouble').checked = m.doubleStep; $('oBare').checked = m.bareKing; $('oStale').value = m.stalemate;
+  $('medOpts').hidden = document.querySelector('input[name=set]:checked').value !== 'medieval';
+}
+document.querySelectorAll('input[name=set]').forEach((r) => (r.onchange = () => showOpts(C.PRESETS.medieval)));
+
+function say(t, kind = '') { $('say').textContent = t; $('say').className = kind; }
+function draw() {
+  const B = $('board'); B.innerHTML = '';
+  const legal = from >= 0 ? C.moves(st, from) : [], last = st.moves.at(-1), lf = last ? C.sqOf(last.slice(0, 2)) : -1, lt = last ? C.sqOf(last.slice(2, 4)) : -1;
+  const king = C.inCheck(st) ? st.board.indexOf(st.turn + 'K') : -1;
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const r = flipped ? row : 7 - row, f = flipped ? 7 - col : col, s = r * 8 + f, p = st.board[s];
+    const d = document.createElement('div'); d.className = `sq ${(r + f) % 2 ? 'l' : 'd'}`; d.dataset.s = s;
+    if (s === from) d.classList.add('from'); if (s === lf || s === lt) d.classList.add('last'); if (s === king) d.classList.add('check');
+    const m = legal.find((x) => x.to === s); if (m) { d.classList.add('to'); if (p || m.kind === 'ep') d.classList.add('take'); }
+    if (p) {
+      d.innerHTML = `<span class="pc ${p[0]}">${GLYPH[p[1]]}</span>`;
+      if (opts.set === 'medieval' && (p[1] === 'Q' || p[1] === 'B')) d.insertAdjacentHTML('beforeend', `<span class="tag">${C.nameOf(p[1], opts)}</span>`);
+      d.title = `${p[0] === 'w' ? 'white' : 'black'} ${C.nameOf(p[1], opts)} on ${C.sqName(s)}`;
+    }
+    if (col === 0) d.insertAdjacentHTML('beforeend', `<span class="co">${r + 1}</span>`);
+    B.append(d);
+  }
+  let txt = ''; sans.forEach((x, i) => { if (i % 2 === 0) txt += `${i / 2 + 1}. `; txt += x + (i % 2 ? '\n' : ' '); });
+  $('list').textContent = txt || '(none yet)'; $('undo').disabled = !history.length;
+  $('rulesText').textContent = opts.set === 'medieval' ? ['K', 'Q', 'R', 'B', 'N', 'P'].map((t) => C.describe(t, opts)).join(' ') : '';
+  const end = C.outcome(st);
+  if (end) say(`${end.why} (${end.result})`, 'end');
+}
+function move(m) {
+  const s = C.san(st, m); history.push({ st, sans: sans.slice() }); st = C.apply(st, m); sans.push(s); from = -1;
+  const end = C.outcome(st); if (!end) say(`${s}. ${st.turn === 'w' ? 'White' : 'Black'} to move${C.inCheck(st) ? ': check' : ''}.`);
+  draw();
+}
+$('board').onclick = (e) => {
+  const d = e.target.closest('.sq'); if (!d || waiting || C.outcome(st)) return; const s = +d.dataset.s, p = st.board[s];
+  if (from < 0 || (p && p[0] === st.turn && s !== from)) {
+    if (!p) return;
+    if (p[0] !== st.turn) { say(C.explain(st, s, s), 'warn'); return; }
+    from = s; say(`${C.describe(p[1], opts)}${C.moves(st, s).length ? '' : ' It has no move now.'}`); draw(); return;
+  }
+  if (s === from) { from = -1; say(''); draw(); return; }
+  const ms = C.moves(st, from).filter((m) => m.to === s);
+  if (!ms.length) { say(C.explain(st, from, s), 'warn'); return; }
+  if (ms.length > 1) {                                   // (a promotion with a choice)
+    waiting = ms; $('promo').hidden = false; $('promo').innerHTML = 'Becomes: ';
+    for (const m of ms) { const b = document.createElement('button'); b.textContent = GLYPH[m.promo.toUpperCase()]; b.title = C.nameOf(m.promo.toUpperCase(), opts); b.onclick = () => { waiting = null; $('promo').hidden = true; move(m); }; $('promo').append(b); }
+    return;
+  }
+  move(ms[0]);
+};
+$('new').onclick = () => { opts = readOpts(); st = C.initial(opts); sans = []; history = []; from = -1; say(`A new game: ${opts.set === 'medieval' ? "Alfonso's medieval rules" : 'modern rules'}. White to move.`); draw(); };
+$('undo').onclick = () => { const h = history.pop(); if (!h) return; ({ st, sans } = h); from = -1; say('Taken back.'); draw(); };
+$('flip').onclick = () => { flipped = !flipped; draw(); };
+$('copy').onclick = () => { navigator.clipboard?.writeText(JSON.stringify({ options: opts, moves: st.moves })); say('The rules and moves are copied, as the activity would share them.'); };
+window.__chess = { C, get st() { return st; } };
+showOpts(opts); say('White to move.'); draw();
+</script>
+</body>
+</html>

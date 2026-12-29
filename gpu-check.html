@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Graphics check</title>
+<style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;background:#1b1d22;color:#ddd;margin:16px;max-width:760px}h1{font-size:19px}.r{padding:5px 0;border-top:1px solid #3a3e47}.ok::before{content:'✓ ';color:#4ade80}.bad::before{content:'✗ ';color:#f87171}.info::before{content:'· '}button{font:inherit;padding:8px 14px;margin:8px 8px 8px 0}textarea{width:100%;height:130px;background:#111;color:#ddd}</style></head>
+<body><h1>Graphics check</h1>
+<p>Tries, one by one, the steps that put a figure's clothes and skin on the screen, and says which work in this browser. Nothing is sent anywhere.</p>
+<div id="out"></div><p id="sum"><b>Checking…</b></p><button id="copy">Copy the results</button><textarea id="text" readonly aria-label="the results"></textarea>
+<script type="module">
+// For a device where the figures come out black (Dave, 23 Dec: "On a 9th gen iPad, the figures were black, and I am wondering if this is a bad
+// cached texture file, or a bug with the iPad WebGPU implementation"). A figure's texture has its skin's mask in alpha, 0 over the clothes: a browser
+// that multiplies the colours by it on the way to the graphics card turns the clothes black.
+const lines = [], out = document.getElementById('out'); let bad = 0;
+const say = (kind, t) => { if (kind === 'bad') bad++; lines.push(`${{ ok: 'OK ', bad: 'BAD', info: '-  ' }[kind]} ${t}`); const d = document.createElement('div'); d.className = `r ${kind}`; d.textContent = t; out.append(d); };
+const COL = [200, 120, 60], close = (a, b) => a.every((v, k) => Math.abs(v - b[k]) <= 3);
+const px = (d, x, w) => [...d.slice((x + w * 2) * 4, (x + w * 2) * 4 + 4)];
+async function run() {
+  say('info', navigator.userAgent);
+  say('info', `screen ${screen.width}×${screen.height}, pixel ratio ${devicePixelRatio}, memory ${navigator.deviceMemory ?? 'not told'}`);
+  if (!navigator.gpu) { say('bad', 'No WebGPU in this browser'); return; }
+  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!ad) { say('bad', 'WebGPU gives no adapter'); return; }
+  const L = ad.limits; say('info', `graphics: ${ad.info?.vendor || '?'} ${ad.info?.architecture || ''} ${ad.info?.description || ''}; largest texture ${L.maxTextureDimension2D}, largest buffer ${Math.round(L.maxBufferSize / 1048576)} MB`);
+  const dev = await ad.requestDevice(), errs = []; dev.onuncapturederror = (e) => errs.push(e.error.message);
+  dev.lost.then((i) => { if (i.reason !== 'destroyed') say('bad', `the graphics device was lost: ${i.message}`); });
+  const W = 8, H = 8, make = () => { const d = new ImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.data.set([...COL, x < 4 ? 0 : x < 6 ? 128 : 255], (y * W + x) * 4); return d; };
+  const read = async (tex) => { const b = dev.createBuffer({ size: 256 * H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), e = dev.createCommandEncoder(); e.copyTextureToBuffer({ texture: tex }, { buffer: b, bytesPerRow: 256 }, [W, H]); dev.queue.submit([e.finish()]); await b.mapAsync(GPUMapMode.READ); const a = new Uint8Array(b.getMappedRange()), o = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) o.set(a.slice(y * 256, y * 256 + W * 4), y * W * 4); b.unmap(); return o; };
+  const tex = () => dev.createTexture({ size: [W, H], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT });
+  const judge = (what, d) => { const at = [[1, 'clothes (alpha 0)'], [5, 'edge (alpha 128)'], [7, 'skin (alpha 255)']].map(([x, n]) => [n, px(d, x, W)]), wrong = at.filter(([, p]) => !close(p.slice(0, 3), COL)); say(wrong.length ? 'bad' : 'ok', `${what}${wrong.length ? `: ${wrong.map(([n, p]) => `${n} came out ${p.join(',')}, not ${COL.join(',')}`).join('; ')}` : ''}`); };
+  const step = async (what, f) => { try { await f(); } catch (e) { say('bad', `${what}: ${e.message}`); } };
+  await step('pixels written straight', async () => { const t = tex(); dev.queue.writeTexture({ texture: t }, make().data, { bytesPerRow: W * 4 }, [W, H]); judge('pixels written straight to the graphics card', await read(t)); });
+  await step('pixels by way of a bitmap', async () => { const t = tex(), b = await createImageBitmap(make(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); dev.queue.copyExternalImageToTexture({ source: b }, { texture: t }, [W, H]); judge('pixels by way of a bitmap (as the figures were until 23 Dec 2026)', await read(t)); });
+  await step('a photo', async () => { const c = new OffscreenCanvas(W, H), x = c.getContext('2d'); x.fillStyle = `rgb(${COL})`; x.fillRect(0, 0, W, H); const b = await createImageBitmap(await c.convertToBlob({ type: 'image/png' }), { colorSpaceConversion: 'none' }), t = tex(); dev.queue.copyExternalImageToTexture({ source: b }, { texture: t }, [W, H]); judge('a picture file by way of a bitmap (as walls and floors)', await read(t)); });
+  await step('a large canvas', async () => { const held = []; let n = 0; for (; n < 12; n++) { const c = new OffscreenCanvas(2048, 2048), x = c.getContext('2d', { willReadFrequently: true }); if (!x) break; x.fillStyle = `rgb(${COL})`; x.fillRect(0, 0, 2048, 2048); if (!close([...x.getImageData(2000, 2000, 1, 1).data].slice(0, 3), COL)) break; held.push(c); } say(n < 12 ? 'bad' : 'ok', `${n} of 12 large canvases (2048 across) held at once and read back${n < 12 ? ': the browser runs out of room for them, and the rest come out black' : ''}`); });
+  await step('a figure\'s picture', async () => { const m = await import('./js/avatar.js'), t0 = performance.now(), av = await m.Avatar.load('monk'), dark = (d) => { let n = 0, k = 0; for (let i = 0; i < d.length; i += 64) { k++; if (d[i] + d[i + 1] + d[i + 2] < 6) n++; } return n / k; }; const i = av.mesh.materials.findIndex((q) => /head/i.test(q.name) && av.skinPixels[q ? av.mesh.materials.indexOf(q) : 0]), D = av.skinPixels[i]; const part = dark(D.data); say(part > 0.9 ? 'bad' : 'ok', `the monk's head picture read from its file: ${D.width}×${D.height}, ${Math.round(part * 100)}% black, in ${((performance.now() - t0) / 1000).toFixed(1)} s`); });
+  if (errs.length) say('bad', `graphics errors: ${errs.join(' | ')}`); else say('ok', 'no graphics errors');
+}
+await run().catch((e) => say('bad', e.message));
+document.getElementById('sum').innerHTML = `<b>${bad ? `${bad} of these did not work` : 'All of these work'}.</b>`;
+const T = document.getElementById('text'); T.value = lines.join('\n'); window.__done = T.value;
+document.getElementById('copy').onclick = async () => { try { await navigator.clipboard.writeText(T.value); } catch { T.select(); document.execCommand('copy'); } document.getElementById('copy').textContent = 'Copied'; };
+</script></body></html>

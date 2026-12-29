@@ -1,0 +1,3692 @@
+{
+  "about": "Metres, y up. Everything stands in the castle's alehouse. A jug or a mug has its near side, where it is held or drunk from, at -z; the mug's handle is at -x, by the drinker's right hand and on the side the server pours from.",
+  "kinds": {
+    "jug": {
+      "count": "many",
+      "props": {
+        "ale": {
+          "type": "number",
+          "start": 0,
+          "seen": "everyone"
+        }
+      },
+      "points": [
+        "grip"
+      ]
+    },
+    "mug": {
+      "count": "many",
+      "props": {
+        "ale": {
+          "type": "number",
+          "start": 0,
+          "seen": "everyone"
+        }
+      },
+      "points": [
+        "mouth",
+        "grip"
+      ]
+    },
+    "cask": {
+      "count": "many",
+      "points": [
+        "spout"
+      ]
+    },
+    "board": {
+      "count": "one",
+      "points": []
+    }
+  },
+  "clips": {
+    "take jug": {
+      "markers": {
+        "touch": "reach"
+      },
+      "variants": [
+        {
+          "stand": [
+            0,
+            -0.5
+          ],
+          "face": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "take mug": {
+      "markers": {
+        "touch": "reach"
+      },
+      "variants": [
+        {
+          "stand": [
+            -0.5,
+            0
+          ],
+          "face": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    "pour": {
+      "markers": {
+        "flow": "reach"
+      },
+      "variants": [
+        {
+          "stand": [
+            -0.52,
+            0
+          ],
+          "face": [
+            1,
+            0
+          ],
+          "use": "pour"
+        }
+      ]
+    },
+    "fill": {
+      "markers": {
+        "flow": "reach"
+      },
+      "variants": [
+        {
+          "stand": [
+            -0.18,
+            0.56
+          ],
+          "face": [
+            0,
+            -1
+          ],
+          "use": "fill"
+        }
+      ]
+    }
+  },
+  "things": [
+    {
+      "id": "jug-1",
+      "kind": "jug",
+      "name": "the jug",
+      "place": "jug-1",
+      "centre": [
+        0,
+        0.12,
+        0
+      ],
+      "points": {
+        "grip": [
+          0,
+          0.134,
+          -0.121
+        ]
+      },
+      "held": {
+        "at": [
+          0,
+          0.134,
+          -0.121
+        ],
+        "bar": 0.009,
+        "pours": {
+          "from": [
+            0,
+            0.235,
+            0.085
+          ],
+          "colour": "#8a5428"
+        },
+        "stands": "Set the jug down",
+        "asks": "Ask for the jug"
+      },
+      "parts": [
+        {
+          "shape": "turned",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "profile": [
+            [
+              0.066,
+              0
+            ],
+            [
+              0.077,
+              0.035
+            ],
+            [
+              0.084,
+              0.085
+            ],
+            [
+              0.081,
+              0.13
+            ],
+            [
+              0.066,
+              0.168
+            ],
+            [
+              0.055,
+              0.19
+            ],
+            [
+              0.054,
+              0.205
+            ],
+            [
+              0.062,
+              0.235
+            ]
+          ],
+          "open": 0.007,
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.012,
+            0.212,
+            0.052
+          ],
+          "to": [
+            0.012,
+            0.235,
+            0.085
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.062,
+            -0.121
+          ],
+          "radius": 0.009,
+          "height": 0.136,
+          "colour": "#ab9270",
+          "sides": 12
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.182,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.2,
+            -0.05
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.06,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.078,
+            -0.07
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.008,
+            0
+          ],
+          "radius": 0.064,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0095,
+            0
+          ],
+          "radius": 0.058,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        }
+      ],
+      "tap": {
+        "r": 0.2,
+        "near": 1.5,
+        "label": "A jug for ale",
+        "verb": "Take the jug"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "The jug you are carrying goes here",
+          "verb": "Put it back"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is serving with this jug",
+          "verb": null
+        },
+        {
+          "when": [
+            "away",
+            "ale"
+          ],
+          "say": "A jug of ale, set down here",
+          "verb": "Take it up"
+        },
+        {
+          "when": "away",
+          "say": "An empty jug: take it up, and fill it at a cask",
+          "verb": "Take it up"
+        },
+        {
+          "say": "An empty jug: take it to a cask to fill it",
+          "verb": "Take the jug"
+        }
+      ]
+    },
+    {
+      "id": "jug-2",
+      "kind": "jug",
+      "name": "the jug",
+      "place": "jug-2",
+      "centre": [
+        0,
+        0.12,
+        0
+      ],
+      "points": {
+        "grip": [
+          0,
+          0.134,
+          -0.121
+        ]
+      },
+      "held": {
+        "at": [
+          0,
+          0.134,
+          -0.121
+        ],
+        "bar": 0.009,
+        "pours": {
+          "from": [
+            0,
+            0.235,
+            0.085
+          ],
+          "colour": "#8a5428"
+        },
+        "stands": "Set the jug down",
+        "asks": "Ask for the jug"
+      },
+      "parts": [
+        {
+          "shape": "turned",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "profile": [
+            [
+              0.066,
+              0
+            ],
+            [
+              0.077,
+              0.035
+            ],
+            [
+              0.084,
+              0.085
+            ],
+            [
+              0.081,
+              0.13
+            ],
+            [
+              0.066,
+              0.168
+            ],
+            [
+              0.055,
+              0.19
+            ],
+            [
+              0.054,
+              0.205
+            ],
+            [
+              0.062,
+              0.235
+            ]
+          ],
+          "open": 0.007,
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.012,
+            0.212,
+            0.052
+          ],
+          "to": [
+            0.012,
+            0.235,
+            0.085
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.062,
+            -0.121
+          ],
+          "radius": 0.009,
+          "height": 0.136,
+          "colour": "#ab9270",
+          "sides": 12
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.182,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.2,
+            -0.05
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.06,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.078,
+            -0.07
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.008,
+            0
+          ],
+          "radius": 0.064,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0095,
+            0
+          ],
+          "radius": 0.058,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        }
+      ],
+      "tap": {
+        "r": 0.2,
+        "near": 1.5,
+        "label": "A jug for ale",
+        "verb": "Take the jug"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "The jug you are carrying goes here",
+          "verb": "Put it back"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is serving with this jug",
+          "verb": null
+        },
+        {
+          "when": [
+            "away",
+            "ale"
+          ],
+          "say": "A jug of ale, set down here",
+          "verb": "Take it up"
+        },
+        {
+          "when": "away",
+          "say": "An empty jug: take it up, and fill it at a cask",
+          "verb": "Take it up"
+        },
+        {
+          "say": "An empty jug: take it to a cask to fill it",
+          "verb": "Take the jug"
+        }
+      ]
+    },
+    {
+      "id": "jug-3",
+      "kind": "jug",
+      "name": "the jug",
+      "place": "jug-3",
+      "centre": [
+        0,
+        0.12,
+        0
+      ],
+      "points": {
+        "grip": [
+          0,
+          0.134,
+          -0.121
+        ]
+      },
+      "held": {
+        "at": [
+          0,
+          0.134,
+          -0.121
+        ],
+        "bar": 0.009,
+        "pours": {
+          "from": [
+            0,
+            0.235,
+            0.085
+          ],
+          "colour": "#8a5428"
+        },
+        "stands": "Set the jug down",
+        "asks": "Ask for the jug"
+      },
+      "parts": [
+        {
+          "shape": "turned",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "profile": [
+            [
+              0.066,
+              0
+            ],
+            [
+              0.077,
+              0.035
+            ],
+            [
+              0.084,
+              0.085
+            ],
+            [
+              0.081,
+              0.13
+            ],
+            [
+              0.066,
+              0.168
+            ],
+            [
+              0.055,
+              0.19
+            ],
+            [
+              0.054,
+              0.205
+            ],
+            [
+              0.062,
+              0.235
+            ]
+          ],
+          "open": 0.007,
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.012,
+            0.212,
+            0.052
+          ],
+          "to": [
+            0.012,
+            0.235,
+            0.085
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.062,
+            -0.121
+          ],
+          "radius": 0.009,
+          "height": 0.136,
+          "colour": "#ab9270",
+          "sides": 12
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.182,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.2,
+            -0.05
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.06,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.078,
+            -0.07
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.008,
+            0
+          ],
+          "radius": 0.064,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0095,
+            0
+          ],
+          "radius": 0.058,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        }
+      ],
+      "tap": {
+        "r": 0.2,
+        "near": 1.5,
+        "label": "A jug for ale",
+        "verb": "Take the jug"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "The jug you are carrying goes here",
+          "verb": "Put it back"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is serving with this jug",
+          "verb": null
+        },
+        {
+          "when": [
+            "away",
+            "ale"
+          ],
+          "say": "A jug of ale, set down here",
+          "verb": "Take it up"
+        },
+        {
+          "when": "away",
+          "say": "An empty jug: take it up, and fill it at a cask",
+          "verb": "Take it up"
+        },
+        {
+          "say": "An empty jug: take it to a cask to fill it",
+          "verb": "Take the jug"
+        }
+      ]
+    },
+    {
+      "id": "jug-4",
+      "kind": "jug",
+      "name": "the jug",
+      "place": "jug-4",
+      "centre": [
+        0,
+        0.12,
+        0
+      ],
+      "points": {
+        "grip": [
+          0,
+          0.134,
+          -0.121
+        ]
+      },
+      "held": {
+        "at": [
+          0,
+          0.134,
+          -0.121
+        ],
+        "bar": 0.009,
+        "pours": {
+          "from": [
+            0,
+            0.235,
+            0.085
+          ],
+          "colour": "#8a5428"
+        },
+        "stands": "Set the jug down",
+        "asks": "Ask for the jug"
+      },
+      "parts": [
+        {
+          "shape": "turned",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "profile": [
+            [
+              0.066,
+              0
+            ],
+            [
+              0.077,
+              0.035
+            ],
+            [
+              0.084,
+              0.085
+            ],
+            [
+              0.081,
+              0.13
+            ],
+            [
+              0.066,
+              0.168
+            ],
+            [
+              0.055,
+              0.19
+            ],
+            [
+              0.054,
+              0.205
+            ],
+            [
+              0.062,
+              0.235
+            ]
+          ],
+          "open": 0.007,
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.012,
+            0.212,
+            0.052
+          ],
+          "to": [
+            0.012,
+            0.235,
+            0.085
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.062,
+            -0.121
+          ],
+          "radius": 0.009,
+          "height": 0.136,
+          "colour": "#ab9270",
+          "sides": 12
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.182,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.2,
+            -0.05
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.009,
+            0.06,
+            -0.121
+          ],
+          "to": [
+            0.009,
+            0.078,
+            -0.07
+          ],
+          "colour": "#ab9270"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.008,
+            0
+          ],
+          "radius": 0.064,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0095,
+            0
+          ],
+          "radius": 0.058,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 4,
+            "by": [
+              0,
+              0.15,
+              0
+            ],
+            "seconds": 2.5
+          },
+          "shown": "away"
+        }
+      ],
+      "tap": {
+        "r": 0.2,
+        "near": 1.5,
+        "label": "A jug for ale",
+        "verb": "Take the jug"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "The jug you are carrying goes here",
+          "verb": "Put it back"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is serving with this jug",
+          "verb": null
+        },
+        {
+          "when": [
+            "away",
+            "ale"
+          ],
+          "say": "A jug of ale, set down here",
+          "verb": "Take it up"
+        },
+        {
+          "when": "away",
+          "say": "An empty jug: take it up, and fill it at a cask",
+          "verb": "Take it up"
+        },
+        {
+          "say": "An empty jug: take it to a cask to fill it",
+          "verb": "Take the jug"
+        }
+      ]
+    },
+    {
+      "id": "mug-1",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "mug-1",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ],
+      "tap": {
+        "r": 0.14,
+        "near": 1.5,
+        "label": "A mug on the table",
+        "verb": "Drink"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "Your mug of ale: you sip from it now and then",
+          "verb": "Put it down"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is drinking from this mug",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": "ale",
+          "say": "A mug of ale",
+          "verb": "Drink"
+        },
+        {
+          "say": "An empty mug, to be filled from a jug",
+          "verb": "Fill it"
+        }
+      ]
+    },
+    {
+      "id": "mug-2",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "mug-2",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ],
+      "tap": {
+        "r": 0.14,
+        "near": 1.5,
+        "label": "A mug on the table",
+        "verb": "Drink"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "Your mug of ale: you sip from it now and then",
+          "verb": "Put it down"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is drinking from this mug",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": "ale",
+          "say": "A mug of ale",
+          "verb": "Drink"
+        },
+        {
+          "say": "An empty mug, to be filled from a jug",
+          "verb": "Fill it"
+        }
+      ]
+    },
+    {
+      "id": "mug-3",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "mug-3",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ],
+      "tap": {
+        "r": 0.14,
+        "near": 1.5,
+        "label": "A mug on the table",
+        "verb": "Drink"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "Your mug of ale: you sip from it now and then",
+          "verb": "Put it down"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is drinking from this mug",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": "ale",
+          "say": "A mug of ale",
+          "verb": "Drink"
+        },
+        {
+          "say": "An empty mug, to be filled from a jug",
+          "verb": "Fill it"
+        }
+      ]
+    },
+    {
+      "id": "mug-4",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "mug-4",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ],
+      "tap": {
+        "r": 0.14,
+        "near": 1.5,
+        "label": "A mug on the table",
+        "verb": "Drink"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "Your mug of ale: you sip from it now and then",
+          "verb": "Put it down"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is drinking from this mug",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": "ale",
+          "say": "A mug of ale",
+          "verb": "Drink"
+        },
+        {
+          "say": "An empty mug, to be filled from a jug",
+          "verb": "Fill it"
+        }
+      ]
+    },
+    {
+      "id": "mug-5",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "mug-5",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ],
+      "tap": {
+        "r": 0.14,
+        "near": 1.5,
+        "label": "A mug on the table",
+        "verb": "Drink"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "Your mug of ale: you sip from it now and then",
+          "verb": "Put it down"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is drinking from this mug",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": "ale",
+          "say": "A mug of ale",
+          "verb": "Drink"
+        },
+        {
+          "say": "An empty mug, to be filled from a jug",
+          "verb": "Fill it"
+        }
+      ]
+    },
+    {
+      "id": "mug-6",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "mug-6",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ],
+      "tap": {
+        "r": 0.14,
+        "near": 1.5,
+        "label": "A mug on the table",
+        "verb": "Drink"
+      },
+      "card": [
+        {
+          "when": "mine",
+          "say": "Your mug of ale: you sip from it now and then",
+          "verb": "Put it down"
+        },
+        {
+          "when": "taken",
+          "say": "Someone is drinking from this mug",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "ale is 6"
+          ],
+          "say": "A full mug of ale: your jug can fill another",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale"
+          ],
+          "say": "A mug on the table: your jug can fill it",
+          "verb": "Pour ale"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A mug on the table, but your jug is empty: fill it at a cask",
+          "verb": null
+        },
+        {
+          "when": "ale",
+          "say": "A mug of ale",
+          "verb": "Drink"
+        },
+        {
+          "say": "An empty mug, to be filled from a jug",
+          "verb": "Fill it"
+        }
+      ]
+    },
+    {
+      "id": "cask-1",
+      "kind": "cask",
+      "name": "the cask",
+      "place": "cask-1",
+      "centre": [
+        0,
+        1.06,
+        0.3
+      ],
+      "points": {
+        "spout": [
+          0,
+          0.92,
+          0.44
+        ]
+      },
+      "parts": [
+        {
+          "shape": "box",
+          "from": [
+            -0.014,
+            0.925,
+            0.38
+          ],
+          "to": [
+            0.014,
+            0.953,
+            0.455
+          ],
+          "colour": "#6b4a2e",
+          "look": "wood"
+        }
+      ],
+      "tap": {
+        "r": 0.33,
+        "near": 1.4,
+        "label": "A cask of ale",
+        "verb": "Fill the jug"
+      },
+      "card": [
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "say": "A cask of ale. Take a jug from the serving board to fill",
+          "verb": null
+        }
+      ]
+    },
+    {
+      "id": "cask-2",
+      "kind": "cask",
+      "name": "the cask",
+      "place": "cask-2",
+      "centre": [
+        0,
+        1.06,
+        0.3
+      ],
+      "points": {
+        "spout": [
+          0,
+          0.92,
+          0.44
+        ]
+      },
+      "parts": [
+        {
+          "shape": "box",
+          "from": [
+            -0.014,
+            0.925,
+            0.38
+          ],
+          "to": [
+            0.014,
+            0.953,
+            0.455
+          ],
+          "colour": "#6b4a2e",
+          "look": "wood"
+        }
+      ],
+      "tap": {
+        "r": 0.33,
+        "near": 1.4,
+        "label": "A cask of ale",
+        "verb": "Fill the jug"
+      },
+      "card": [
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "say": "A cask of ale. Take a jug from the serving board to fill",
+          "verb": null
+        }
+      ]
+    },
+    {
+      "id": "cask-3",
+      "kind": "cask",
+      "name": "the cask",
+      "place": "cask-3",
+      "centre": [
+        0,
+        1.06,
+        0.3
+      ],
+      "points": {
+        "spout": [
+          0,
+          0.92,
+          0.44
+        ]
+      },
+      "parts": [
+        {
+          "shape": "box",
+          "from": [
+            -0.014,
+            0.925,
+            0.38
+          ],
+          "to": [
+            0.014,
+            0.953,
+            0.455
+          ],
+          "colour": "#6b4a2e",
+          "look": "wood"
+        }
+      ],
+      "tap": {
+        "r": 0.33,
+        "near": 1.4,
+        "label": "A cask of ale",
+        "verb": "Fill the jug"
+      },
+      "card": [
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "say": "A cask of ale. Take a jug from the serving board to fill",
+          "verb": null
+        }
+      ]
+    },
+    {
+      "id": "cask-4",
+      "kind": "cask",
+      "name": "the cask",
+      "place": "cask-4",
+      "centre": [
+        0,
+        1.06,
+        0.3
+      ],
+      "points": {
+        "spout": [
+          0,
+          0.92,
+          0.44
+        ]
+      },
+      "parts": [
+        {
+          "shape": "box",
+          "from": [
+            -0.014,
+            0.925,
+            0.38
+          ],
+          "to": [
+            0.014,
+            0.953,
+            0.455
+          ],
+          "colour": "#6b4a2e",
+          "look": "wood"
+        }
+      ],
+      "tap": {
+        "r": 0.33,
+        "near": 1.4,
+        "label": "A cask of ale",
+        "verb": "Fill the jug"
+      },
+      "card": [
+        {
+          "when": [
+            "jug-1.mine",
+            "jug-1.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-1.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-2.mine",
+            "jug-2.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-3.mine",
+            "jug-3.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "when": [
+            "jug-4.mine",
+            "jug-4.ale is 4"
+          ],
+          "say": "Your jug is full: tap a mug to pour",
+          "verb": null
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "A cask of ale",
+          "verb": "Fill the jug"
+        },
+        {
+          "say": "A cask of ale. Take a jug from the serving board to fill",
+          "verb": null
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "kind": "board",
+      "name": "the serving board",
+      "place": "board",
+      "centre": [
+        0,
+        0.55,
+        0.25
+      ],
+      "points": {},
+      "tap": {
+        "r": 0.45,
+        "near": 1.2,
+        "label": "The serving board",
+        "verb": "Put the jug back"
+      },
+      "card": [
+        {
+          "when": "jug-1.mine",
+          "say": "The serving board",
+          "verb": "Put the jug back"
+        },
+        {
+          "when": "jug-2.mine",
+          "say": "The serving board",
+          "verb": "Put the jug back"
+        },
+        {
+          "when": "jug-3.mine",
+          "say": "The serving board",
+          "verb": "Put the jug back"
+        },
+        {
+          "when": "jug-4.mine",
+          "say": "The serving board",
+          "verb": "Put the jug back"
+        },
+        {
+          "say": "The serving board: take a jug to serve ale",
+          "verb": null
+        }
+      ]
+    },
+    {
+      "id": "mug-farmer",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "own-farmer",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ]
+    },
+    {
+      "id": "mug-maid",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "own-maid",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ]
+    },
+    {
+      "id": "mug-rider",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "own-rider",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ]
+    },
+    {
+      "id": "mug-alewife",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "own-alewife",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ]
+    },
+    {
+      "id": "mug-groom",
+      "kind": "mug",
+      "name": "the mug",
+      "place": "own-groom",
+      "centre": [
+        0,
+        0.05,
+        0
+      ],
+      "points": {
+        "mouth": [
+          0,
+          0.1,
+          0
+        ],
+        "grip": [
+          -0.081,
+          0.055,
+          0
+        ]
+      },
+      "held": {
+        "at": [
+          -0.081,
+          0.055,
+          0
+        ],
+        "bar": 0.006,
+        "sips": {
+          "from": [
+            0,
+            0.1,
+            -0.04
+          ],
+          "every": 25,
+          "of": "ale"
+        }
+      },
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.044,
+          "height": 0.1,
+          "colour": "#b8a284",
+          "open": 0.005,
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            -0.081,
+            0.007,
+            0
+          ],
+          "radius": 0.006,
+          "height": 0.088,
+          "colour": "#b8a284",
+          "sides": 10
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.087,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.096,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "box",
+          "from": [
+            -0.081,
+            0.005,
+            -0.006
+          ],
+          "to": [
+            -0.042,
+            0.014,
+            0.006
+          ],
+          "colour": "#b8a284"
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.006,
+            0
+          ],
+          "radius": 0.0385,
+          "height": 0.003,
+          "colour": "#ecdcb4",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        },
+        {
+          "shape": "cylinder",
+          "at": [
+            0,
+            0.0075,
+            0
+          ],
+          "radius": 0.034,
+          "height": 0.003,
+          "colour": "#8a5428",
+          "level": {
+            "of": "ale",
+            "full": 6,
+            "by": [
+              0,
+              0.078,
+              0
+            ],
+            "seconds": 1.6
+          },
+          "sides": 20
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "place": "table-1",
+      "size": [
+        0.7,
+        0.7
+      ]
+    },
+    {
+      "place": "table-2",
+      "size": [
+        3,
+        0.6
+      ]
+    }
+  ],
+  "figures": {
+    "within": 9,
+    "who": [
+      {
+        "id": "farmer",
+        "body": "farmer",
+        "place": "seat-1",
+        "seat": true,
+        "holds": "mug-farmer",
+        "with": "maid"
+      },
+      {
+        "id": "maid",
+        "body": "maid",
+        "place": "seat-2",
+        "seat": true,
+        "holds": "mug-maid",
+        "with": "farmer"
+      },
+      {
+        "id": "rider",
+        "body": "rider",
+        "place": "seat-4",
+        "holds": "mug-rider",
+        "with": "alewife",
+        "seat": true
+      },
+      {
+        "id": "alewife",
+        "body": "alewife",
+        "place": "seat-5",
+        "holds": "mug-alewife",
+        "with": "rider",
+        "seat": true
+      },
+      {
+        "id": "groom",
+        "body": "groom",
+        "place": "seat-3",
+        "seat": true,
+        "holds": "mug-groom"
+      }
+    ]
+  },
+  "status": [
+    {
+      "when": "jug-1.taken",
+      "say": "ale is being served"
+    },
+    {
+      "when": "jug-2.taken",
+      "say": "ale is being served"
+    },
+    {
+      "when": "jug-3.taken",
+      "say": "ale is being served"
+    },
+    {
+      "when": "jug-4.taken",
+      "say": "ale is being served"
+    },
+    {
+      "say": "jugs and casks are ready"
+    }
+  ]
+}

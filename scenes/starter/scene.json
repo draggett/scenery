@@ -1,0 +1,19 @@
+{
+  "name": "Starter green",
+  "credit": "This project: a small world to copy",
+  "licence": "CC0-1.0",
+  "site": "site.json",
+  "packages": "manifest.json",
+  "world": {
+    "noun": "green",
+    "title": "Green",
+    "sample": true,
+    "wear": "modern",
+    "lobby": { "at": [0, 0, 11] },
+    "parts": [{ "part": "windmill", "at": [-9, -5], "height": 7, "turn": 14, "door": [0, 8] },
+      { "part": "signpost", "at": [1.9, 9.6], "face": [0, 15], "title": "A sample world", "lines": ["Copy me to make your own:", "notes/world-guide.md"] }]
+  },
+  "lights": { "sun": { "colour": [1.0, 0.96, 0.88], "intensity": 2.0 }, "sky": [0.32, 0.4, 0.55], "ground": [0.1, 0.11, 0.06] },
+  "sky": { "zenith": [0.06, 0.2, 0.58], "horizon": [0.52, 0.64, 0.82], "haze": 0.0012 },
+  "camera": { "orbit": { "target": [0, 1, 0], "distance": 42, "yaw": 0.4, "pitch": 0.5 }, "walk": { "spawn": "gate", "eyeHeight": 1.6 } }
+}

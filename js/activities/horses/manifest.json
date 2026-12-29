@@ -1,0 +1,27 @@
+{
+  "id": "horses",
+  "api": "1.2",
+  "version": "1.1.0",
+  "title": "Feed the horses",
+  "describe": "Take a scoop of oats from the bin in the stables' tack room and give it to a horse. It eats for a minute and a half, in everyone's view, and won't be hungry again for five minutes.",
+  "where": "place:stable",
+  "reach": 18,
+  "roles": {
+    "feeder": { "count": [0, 32], "cast": ["visitor"], "skills": ["walkTo", "carry", "face", "reach", "shot", "step", "play"] },
+    "horse": { "count": [0, 8], "cast": ["animal"], "skills": ["clip:eating", "clip:idle_headlow"] }
+  },
+  "scenery": {
+    "stables": { "find": { "building": "stables" } },
+    "horses": { "find": { "animals": "horse", "in": "stables" } },
+    "bin": { "prop": "oat-bin", "in": "stables", "at": [2.2, 1.15], "yaw": 0 }
+  },
+  "scripts": "horses.js",
+  "precedence": {
+    "priority": 20,
+    "channels": { "feeder": ["legs", "hands"], "horse": ["body"] },
+    "yieldsTo": ["safety", "visitor-command"],
+    "preempts": ["ambient"],
+    "onVacate": { "feeder": "release" }
+  },
+  "licence": "Code and props: this project's own (procedural). The horses' clips: Quaternius (CC0), as the site's."
+}

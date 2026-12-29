@@ -1,0 +1,25 @@
+{
+  "format": "scenery-site/1", "name": "Green", "notes": "Metres; +x east, +z south. A building's rooms are counted from its corner.",
+  "bounds": [[-22, -18], [22, 18]], "sun": { "azimuth": 200, "elevation": 42 }, "sky": { "clouds": 0.35, "seed": 7 },
+  "regions": [
+    { "id": "path", "type": "path", "line": [[0, 17], [0, 6], [2, 0], [6, -3.4]], "width": 1.8, "surface": "gravel" },
+    { "id": "bed", "type": "bed", "ellipse": [-5, 5, 3, 1.6, 15], "flowers": ["mixed"], "seed": 1 }
+  ],
+  "hedges": [{ "id": "boundary", "line": [[2, 17], [21, 17], [21, -17], [-21, -17], [-21, 17], [-2, 17]], "height": 1.5, "width": 0.9, "style": "clipped", "species": "yew" }],
+  "objects": [
+    { "id": "oak", "type": "tree", "species": "oak", "at": [-14, 8], "height": 11, "seed": 3 },
+    { "id": "birch", "type": "tree", "species": "birch", "at": [15, 7], "height": 9, "seed": 5 },
+    { "id": "bench", "type": "bench", "at": [-3.2, 1], "faceToward": [2, -2] },
+    { "id": "hut", "type": "building", "at": [8, -8], "yaw": 0, "size": [6, 5], "seed": 2, "surround": { "surface": "gravel", "width": 1 },
+      "walls": { "material": "render", "colour": "#e6dcc4", "inside": "#f0ebe0" }, "roof": { "pitch": 38, "ridge": "x", "colour": "#6a4a3a", "overhang": 0.3 }, "doorColour": "#3f6b5c",
+      "storeys": [{
+        "rooms": [{ "id": "living", "rect": [0, 0, 6, 5], "floor": "wood" }],
+        "doors": [{ "at": [2, 5], "width": 1.0, "hinge": "left" }],
+        "furniture": [
+          { "type": "diningSet", "at": [4, 2.2], "yaw": 0, "w": 1.4, "d": 0.8 }, { "type": "bookshelf", "at": [0.5, 1.5], "yaw": 90, "w": 1.2 },
+          { "type": "pendant", "at": [3, 2.5] }, { "type": "rug", "at": [2, 2.6], "w": 1.8, "d": 1.2, "colour": "#3a4f7a" }
+        ]
+      }] }
+  ],
+  "spawns": [{ "id": "gate", "at": [0, 15], "yaw": 180 }, { "id": "hut", "at": [6.5, -3.8], "yaw": 180 }]
+}

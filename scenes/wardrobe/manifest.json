@@ -1,0 +1,24 @@
+{
+  "format": "scenery-manifest/1",
+  "scene": "wardrobe",
+  "components": [
+    {
+      "id": "room",
+      "kind": "model",
+      "file": "room.glb",
+      "title": "The wardrobe's room (procedural)",
+      "author": "this project",
+      "licence": "ours",
+      "generator": "room-gen",
+      "modified": "generated",
+      "sha256": "2fbba3b94cb2fe34c5743bf4fab4117f1fc87a81383a22894f868ddab9325c13"
+    },
+    {
+      "id": "room-gen",
+      "kind": "generator",
+      "file": "py/make_wardrobe.py",
+      "author": "this project",
+      "licence": "ours"
+    }
+  ]
+}

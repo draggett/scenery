@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Credits</title>
+<style>
+  body { margin: 0; background: #0f172a; color: #e2e8f0; font: 14px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 28px 0 4px; color: #f8fafc; }
+  p { margin: 6px 0; color: #cbd5e1; }
+  a { color: #7dd3fc; }
+  .lic { font-size: 12px; color: #94a3b8; }
+  pre { white-space: pre-wrap; font-size: 11.5px; line-height: 1.45; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 12px 14px; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<main>
+<h1>Credits</h1>
+<p>This is a research project, not a product. It is built on the following work by others, with thanks.
+Everything else (the park, café and cottage, the trees and flowers, the hair styles, glasses and the
+meeting server) is made by this project.</p>
+
+<h2>Avatar figures: Microsoft Rocketbox Avatar Library</h2>
+<p>The men's and women's figures, their textures and skeletons, the listening and talking motions, and the motions
+used in the castle's activities (crouching, leaning over a table or a bin, drinking, taking a paper, knocking and
+trying a door) are
+from the <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox Avatar Library</a>,
+© 2020 Microsoft, used under the MIT licence. We have changed them: their own hair and glasses can be
+taken off, their heads made bald, and your face picture, skin tone and hair choices applied.</p>
+<p class="lic">Gonzalez-Franco, M. et al. (2020). The Rocketbox Library and the Utility of Freely Available
+Rigged Avatars. <i>Frontiers in Virtual Reality</i> 1.</p>
+<pre>MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+
+<h2>Standing and walking styles: 100STYLE</h2>
+<p>The standing poses (neutral, waving, hands in pockets, arms folded, hands on hips, proud, elated) and
+the walks are from the <a href="https://www.ianxmason.com/100style/" target="_blank" rel="noopener">100STYLE dataset</a>
+by Ian Mason, Sebastian Starke and Taku Komura, used under
+<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+We have retargeted them onto the Rocketbox skeletons.</p>
+<p>The pose tool's library has more of both: most of Rocketbox's own animations (MIT), and a further set of 100STYLE's
+walks. Each clip there names its owner and its licence, with links (<code>data/clips/catalogue.json</code>).</p>
+
+<h2>Dances: Rocketbox and the CMU Graphics Lab Motion Capture Database</h2>
+<p>The dances on the park's dance floor (and in the avatar's Motion menu) are motion capture we have
+retargeted onto the Rocketbox skeletons:</p>
+<ul>
+<li>Cool, easy-going, silly and wild: from the Microsoft Rocketbox Avatar Library (above; MIT).</li>
+<li>Charleston and salsa steps: the data used in this project was obtained from
+<a href="http://mocap.cs.cmu.edu/" target="_blank" rel="noopener">mocap.cs.cmu.edu</a> (subject 93, trials 4, 5, 8 and 3
+joined into one Charleston; subject 60, trial 1). The database was created with funding from NSF EIA-0196217.</li>
+</ul>
+<p>In the castle's activities, bending to pick up the scoop, filling it at the oat bin, reaching to light a candle and
+reaching out over a stall door use data obtained from <a href="http://mocap.cs.cmu.edu/" target="_blank" rel="noopener">mocap.cs.cmu.edu</a>
+(subject 26, trial 9; subject 80, trial 8; subject 144, trial 24), retargeted onto the Rocketbox skeletons
+(<code>py/retarget_actions.py</code>; the list in <code>data/clips/actions.json</code>).</p>
+
+<h2>Live face: MediaPipe Face Landmarker</h2>
+<p>With your camera on, your head and expression are followed by Google's
+<a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker" target="_blank" rel="noopener">MediaPipe Face Landmarker</a>
+(Apache License 2.0). It runs in your browser, loaded from jsDelivr and Google's model store; the camera
+picture never leaves your browser.</p>
+
+<h2>Voices: LiveKit</h2>
+<p>When voices go by our media server, the page uses
+<a href="https://github.com/livekit/client-sdk-js" target="_blank" rel="noopener">LiveKit's JavaScript client</a>
+(Apache License 2.0), and the server is <a href="https://github.com/livekit/livekit" target="_blank" rel="noopener">LiveKit</a>
+(Apache License 2.0), run on this project's own machine.</p>
+
+<h2>Bald heads: GNM</h2>
+<p>The bald versions of the figures were made with the help of Google's
+<a href="https://github.com/google/gnm" target="_blank" rel="noopener">GNM head model</a>
+(Apache License 2.0), fitted to each figure's face to carry a scalp across from one figure to another.
+This was done once, ahead of time; GNM itself is not loaded by the page.</p>
+
+<h2>Chant in the castle's chapel</h2>
+<p>The Gregorian chant heard in the castle's chapel was recorded by Membeth and shared on Wikimedia Commons, in the public domain
+(the Lamentation under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>):
+<a href="https://commons.wikimedia.org/wiki/File:Rorate.ogg" target="_blank" rel="noopener">Rorate caeli</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Puer.natus.est.ogg" target="_blank" rel="noopener">Puer natus est</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Veni.sancte.spiritus.ogg" target="_blank" rel="noopener">Veni sancte spiritus</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Ostersequenz.ogg" target="_blank" rel="noopener">the Easter sequence</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Ecce.lignum.Crucis.ogg" target="_blank" rel="noopener">Ecce lignum Crucis</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Lamentation.III.Karsamstag.ogg" target="_blank" rel="noopener">the third Lamentation of Holy Saturday</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Dies.irae.ogg" target="_blank" rel="noopener">Dies irae</a> and
+<a href="https://commons.wikimedia.org/wiki/File:Improperia.ogg" target="_blank" rel="noopener">the Improperia</a>.
+The music button at the bottom left turns it off.</p>
+
+<h2>Birdsong round the castle</h2>
+<p>The birds heard out of doors at the castle are from two public-domain recordings on Wikimedia Commons:
+<a href="https://commons.wikimedia.org/wiki/File:Dawnchorus-uk.ogg" target="_blank" rel="noopener">a dawn chorus at Shipton Gorge, West Dorset</a> by Silas S. Brown, and
+<a href="https://commons.wikimedia.org/wiki/File:Reggelirig%C3%B3k.ogg" target="_blank" rel="noopener">morning blackbirds</a> by Ödönke.
+The music button at the bottom left turns them off.</p>
+
+<h2>The minstrel in the castle's alehouse</h2>
+<p>The tunes the minstrel plays in the alehouse are medieval melodies, long out of copyright: <i>Angelus ad virginem</i>,
+<i>Ce fut en mai</i> (Moniot d'Arras), <i>Mirie it is while sumer ilast</i>, <i>Resonet in laudibus</i> and <i>In dulci jubilo</i>,
+written out note by note from the scores in their Wikipedia articles. The instruments (alto and soprano recorders, a plucked psaltery,
+a folk harp, a frame drum and a tambourine) are recorded notes from the
+<a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> by Versilian Studios,
+under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>, played by this project's
+own code in the page. The music button at the bottom left turns it off.</p>
+
+<h2>The castle in the mountains</h2>
+<p>The castle's plan, the mountain panorama round it (and Gemini's upscales of its mountains), the map its terrain is shaped after, and its textures
+(wall, door, cobbles, flagstones, stone roof tiles, timber ceiling, rough plaster, capstones, alpine meadow, rock face, door, oak boards, limewash) and its rug, tapestry, banner, the chapel's stained-glass window, its triptych and its St Christopher were generated with Google's Gemini for this project (December 2026). They are listed with their licence in <code>scenes/castle/manifest.json</code>.
+Everything else in the castle is made by this project: the terrain, the masonry (modelled in Blender), the
+trees and the benches.</p>
+
+<h2>Shapes of the medieval clothes: TripoSG</h2>
+<p>The shapes of some medieval figures' clothes were checked against, and may be shaped on, 3D shapes made from their
+pictures by <a href="https://github.com/VAST-AI-Research/TripoSG" target="_blank" rel="noopener">TripoSG</a>
+(© 2025 VAST-AI-Research and contributors, MIT licence), run on this project's own server.
+This is done once, ahead of time; TripoSG itself is not loaded by the page.</p>
+
+<h2>The castle's horses: Quaternius and TripoSG</h2>
+<p>The horses' shapes were made by TripoSG (above) from pictures drawn for this project. Their skeleton and movements
+(walking, galloping, standing, grazing) come from the horse in Quaternius's
+<a href="https://quaternius.com/packs/ultimateanimatedanimals.html" target="_blank" rel="noopener">Ultimate Animated Animal Pack</a>
+(<a href="https://poly.pizza/m/qvTrSG9pZF" target="_blank" rel="noopener">via Poly Pizza</a>), released under
+<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>; its bones were
+moved to fit inside each horse.</p>
+
+<h2>Licence texts</h2>
+<p>The Apache License 2.0 is at <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">apache.org/licenses/LICENSE-2.0</a>
+and CC BY 4.0 at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0/legalcode</a>.
+A copy of the Rocketbox licence is also kept with the figure files (LICENSE.md in each bodies folder) and with the activities' motions (data/clips/LICENSE-rocketbox.md).</p>
+</main>
+</body>
+</html>

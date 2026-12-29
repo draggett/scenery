@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wardrobe trial</title>
+<style>
+[hidden] { display: none !important; }
+  :root { color-scheme: dark; } body { margin: 0; background: #1d2126; color: #e5e7eb; font: 15px/1.4 system-ui, sans-serif; display: flex; height: 100vh; }
+  #panel { width: 300px; padding: 16px; box-sizing: border-box; overflow: auto; background: #14181d; flex: none; } h1 { font-size: 18px; margin: 0 0 8px; } p { color: #9ca3af; font-size: 13px; }
+  label { display: block; margin: 10px 0; } select, input[type=color] { width: 100%; margin-top: 3px; font: inherit; } .cols { gap: 6px; } #stage { flex: 1; position: relative; min-width: 0; } canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; left: 12px; top: 10px; color: #cbd5e1; }
+  @media (max-width: 700px) { body { flex-direction: column-reverse; } #panel { width: 100%; height: 45vh; } }
+</style></head><body>
+<div id="panel"><h1>Wardrobe trial</h1>
+<p>One figure's head on another's clothes. Drag to turn, scroll to come closer.</p>
+<label>Clothes <select id="template"></select></label>
+<label>Head <select id="head"></select></label>
+<div id="cloths"></div>
+<label>Hat <select id="hat"></select></label>
+<label>Face <select id="face"><option value="">the figure's</option><option value="mine">mine, as captured in the game</option></select></label>
+<label id="open" hidden>No capture kept at this address. Open a saved one: <input type="file" id="file" accept=".json" multiple></label>
+<label>Skin tone <select id="skin"><option value="">its own</option><option value="#f2d6c4">fair</option><option value="#c98f6b">olive</option><option value="#8a5a3c">brown</option><option value="#4a2e20">dark</option></select></label>
+<label>Hair <select id="style"><option value="own">the figure's own</option><option value="bald">bald</option></select></label>
+<label>Hair colour <select id="hair"></select></label>
+<label>Hair lighter or darker <input type="range" id="light" min="-1" max="1" step="0.05" value="0" style="width:100%"></label>
+<label>Knees when bending <select id="knees"><option value="in">at most 30 cm apart (new)</option><option value="">as filmed</option></select></label>
+<label>Skirt made of <select id="cloth"><option value="sheet">a sheet of cloth (new)</option><option value="verlet">hanging strands (as in the castle)</option></select></label>
+<label>Moving <select id="clip"><option value="style_neutral">standing</option><option value="walk_neutral">walking</option><option value="crouch_idle">crouching</option><option value="style_proud">proud</option><option value="style_waving">waving</option><option value="cmu_bend_pickup">bending down</option><option value="lib_sit_chair_idle_look_around">sitting</option><option value="lib_idle_look_around_01">looking round</option><option value="crouch_in">getting down</option><option value="">rest</option></select></label>
+</div>
+<div id="stage"><canvas id="gpu"></canvas><div id="status"></div></div>
+<script type="module">
+import { MeshRenderer } from './js/mesh-gpu.js';
+import { BODIES, DANCES, OUTFITS, skinTint } from './js/avatar.js';
+import { dress } from './js/dress.js';
+import { FABRICS, WARDROBE, isWoman } from './js/wardrobe.js';
+import { reconstruct } from './js/face-3d.js';
+import { captureFromFiles, focalAt, paintFace, photos3FromStore, pointsFromPhotos, skinFromPhotos, skinTone } from './js/my-face.js';
+import { warpToFace } from './js/head-warp.js';
+import { HATS, loadHat, fitHat } from './js/hats.js';
+import { HAIR_COLOURS, hairOffSkin, hairTarget, recolourHair } from './js/hair-colour.js';
+import { HAIR_STYLES, StrandHair, drapeCover, drapeStreaks } from './js/hair-head.js';
+import { lookAt, perspective, multiply } from './js/mat4.js';
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+const TEMPLATES = WARDROBE;
+const group = (label, options) => { const g = document.createElement('optgroup'); g.label = label; g.append(...options); return g; };
+for (const [label, women, modern] of [["Women's, medieval", 1, 0], ["Women's, modern", 1, 1], ["Men's, medieval", 0, 0], ["Men's, modern", 0, 1]])
+  $('template').add(group(label, Object.entries(TEMPLATES).filter(([, t]) => !!t.women === !!women && !!t.modern === !!modern).map(([k, t]) => new Option(t.label, k))));
+function heads(want) {
+  const w = TEMPLATES[$('template').value].women; $('head').replaceChildren(new Option('as it comes', ''));
+  for (const women of [w, !w]) $('head').add(group(women ? 'Women' : 'Men', BODIES.filter(([k]) => !OUTFITS[k] && isWoman(k) === !!women).map(([k, n]) => new Option(n, k))));
+  $('head').value = want ?? (w ? 'female_adult_01' : 'business_male_01');
+}
+$('template').value = q.get('clothes') ?? 'groom'; heads(q.get('head')); if (q.has('cloth')) $('cloth').value = q.get('cloth'); if (q.has('knees')) $('knees').value = q.get('knees');
+
+// a row for each part of the clothes: a fabric and its colours
+const ROWS = Object.fromEntries(Object.entries(WARDROBE).map(([k, o]) => [k, o.rows]));
+const cloths = () => Object.fromEntries(Object.keys(ROWS[$('template').value]).filter((k) => $(`f-${k}`).value).map((k) => [k, { fabric: $(`f-${k}`).value, colour: $(`c-${k}`).value, colour2: $(`d-${k}`).value }]));
+function rows() {
+  $('cloths').replaceChildren(); let later;
+  for (const [k, [name, col]] of Object.entries(ROWS[$('template').value])) {
+    const l = document.createElement('label'); l.innerHTML = `${name} <select id="f-${k}"><option value="">as it comes</option></select><span class="cols"><input type="color" id="c-${k}" value="${col}" title="its colour"><input type="color" id="d-${k}" value="#efe9dc" title="the second colour"></span>`; $('cloths').append(l);
+    for (const [f, F] of Object.entries(FABRICS)) $(`f-${k}`).add(new Option(F.name, f));
+    const show = () => { l.querySelector('.cols').style.display = $(`f-${k}`).value ? 'flex' : 'none'; $(`d-${k}`).style.display = FABRICS[$(`f-${k}`).value]?.two ? '' : 'none'; };
+    $(`f-${k}`).onchange = () => { show(); make(); }; $(`c-${k}`).oninput = $(`d-${k}`).oninput = () => { clearTimeout(later); later = setTimeout(make, 250); }; show();
+  }
+}
+rows();
+
+const canvas = $('gpu'), R = await MeshRenderer.create(canvas); R.noShadows = true; R.clearColor = { r: 0.62, g: 0.66, b: 0.7, a: 1 };
+const V = { yaw: 0.4, pitch: 0.08, dist: 3.2, at: [0, 1.05, 0] }; let S = null, job = 0;
+const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+function look() { if (S) S.h.tint = $('skin').value ? skinTint(S.av.skinRef, lin($('skin').value)) : S.av.tone ? skinTint(S.av.skinRef, S.av.tone) : null; }
+// --- your face, as the game shows it: the head shaped to it and the photos painted on, then the skin of the neck and hands in its tone
+const measures = Promise.all(['data/head-landmarks.json', 'data/head-anchors.json'].map((u) => fetch(u).then((r) => r.json()).then((d) => d.bodies)));
+let cap = null;
+async function capture() {
+  if (cap) return cap; let kept = null; try { kept = JSON.parse(localStorage.getItem('scenery.facePhoto3')); } catch { /* none */ }
+  return kept ? keep(await photos3FromStore(kept)) : null;
+}
+function keep(views) { const f = views[0].f || focalAt(views, 50); views.forEach((v) => { v.f = f; }); return (cap = { views, rec: reconstruct(views.map((v) => ({ lm: v.lm, W: v.W, H: v.H })), { focal: f }), tone: skinFromPhotos(views) }); }
+const anchorsOf = async (av) => { const N = (await measures)[1], own = !av.headFrom && N[av.body], b = own || N[av.base]; return own || !av.headShift || !b ? b?.anchors : b.anchors.map((a) => a && [a[0] + av.headShift, ...a.slice(1)]); };
+for (const [k, h] of Object.entries(HATS)) $('hat').add(new Option(h.label, k));
+async function putHat() {
+  const s = S, name = $('hat').value; if (!s) return; if (!name || name === 'none') { R.setHat(s.h, null); await putStrands(s); return; }
+  try { const hat = await loadHat(name), a = await anchorsOf(s.av); if (S === s && a) { const fit = fitHat(s.av, a, s.av.ownPositions || s.av.mesh.position, name, hat); R.setHat(s.h, fit, hat.image); await putStrands(s, fit && ((p) => fit.above(p) > 0)); } } catch (e) { console.warn('hat', e); }
+}
+$('hat').onchange = putHat;
+async function putFace(av) {
+  const c = await capture(); $('open').hidden = !!c; if (!c) return;
+  const L = (await measures)[0], d = L[av.headFrom ?? av.body] ?? L[av.base], an = { anchors: await anchorsOf(av) }; if (!d || !an.anchors) return;
+  av.tone = skinTone({ measured: c.tone, light: 0, warm: 0, sat: 0 }, av.skinRef);
+  av.ownPositions = warpToFace(av.mesh, an.anchors, c.rec.X, 1) ?? undefined;
+  av.ownImages = await paintFace(av, d, an, c.rec, c.views, skinTint(av.skinRef, av.tone), { detail: 1.5 });
+}
+$('file').onchange = async (e) => { try { const v = await photos3FromStore((await captureFromFiles([...e.target.files])).views); if (!v.every((q) => q.still)) { $('status').textContent = 'finding your face in the photos…'; if (await pointsFromPhotos(v).catch(() => null)) v[0].f = null; } keep(v); make(); } catch (err) { $('status').textContent = err.message; } };
+// --- the hair (Dave, 25 Dec: "You may want to add hair options to the wardobe"): the figure's own in any colour, none, or strands in one of the game's styles
+for (const [k, s] of Object.entries(HAIR_STYLES)) $('style').add(new Option(s.label, k));
+for (const [n] of HAIR_COLOURS) $('hair').add(new Option(n === 'own' ? 'its own' : n, n));
+const strands = new StrandHair(R), styleOf = () => ($('style').value === 'own' ? null : $('style').value), LINE = 1.25;   // (LINE: where strands start on the forehead, as in the game)
+const strandColour = (s) => hairTarget($('hair').value, +$('light').value) ?? HAIR_STYLES[s].colour ?? [0.07, 0.04, 0.02];
+const bitmap = (im) => createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+async function putHair(av) {
+  const a = await anchorsOf(av); if (!a) return; const style = styleOf(), col = hairTarget($('hair').value, +$('light').value), face = av.ownImages?.info?.image, next = { ...(av.ownImages ?? {}) };
+  const copy = (im) => new ImageData(new Uint8ClampedArray(im.data), im.width, im.height), P = av.ownPositions || av.mesh.position;
+  if (av.bald) {
+    const hi = av.mesh.materials.findIndex((m, i) => /head/i.test(m.name) && !(m.flags & 2) && av.skinPixels?.[i]); if (hi < 0) return;
+    const im = recolourHair(av, a, null, copy(face ?? av.skinPixels[hi]), { bald: true, movedVerts: av.mesh.baldSeam?.length ? new Set(av.mesh.baldSeam) : null }).head?.[1] ?? copy(face ?? av.skinPixels[hi]);
+    if (HAIR_STYLES[style]) {
+      const cover = drapeCover(av, a, P, LINE, im.width, im.height), m = drapeStreaks(av, a, P, LINE, im.width, im.height, style);
+      if (cover) recolourHair(av, a, strandColour(style).map((x) => x * 0.5), im, { cover, hairline: LINE, coverOnly: true });
+      if (cover && m) for (let i = 0; i < m.length; i++) { const f = 1 + (m[i] - 1) * Math.max(0, Math.min(1, cover[i])); for (let c = 0; c < 3; c++) im.data[4 * i + c] = Math.min(255, im.data[4 * i + c] * f); }
+    }
+    next[hi] = await bitmap(im);
+  } else if (col && (!av.base || av.headFrom)) {
+    const r = recolourHair(av, a, col, face ? copy(face) : null, {}); if (r.cards) next[r.cards[0]] = await bitmap(r.cards[1]); if (r.head) next[r.head[0]] = await bitmap(r.head[1]);
+  } else { const r = hairOffSkin(av, a, face ? copy(face) : null); if (r) next[r[0]] = await bitmap(r[1]); }
+  av.ownImages = next;
+}
+async function putStrands(s, cap = null) {
+  const style = styleOf(), a = s.av.bald && HAIR_STYLES[style] ? await anchorsOf(s.av) : null; if (S !== s) return; s.h.hideCards = s.av.bald;
+  if (a) strands.add(s.av, s.h, style, strandColour(style), { anchors: a, positions: s.av.ownPositions, hairline: LINE, cap }); else strands.remove(s.av);
+}
+{ let later; $('style').onchange = () => make(); $('hair').onchange = () => make(); $('light').oninput = () => { clearTimeout(later); later = setTimeout(make, 250); }; }
+let busy = false;   // (dressing: the clip chosen meanwhile is put on at the end, not on the figure about to go)
+async function make() {
+  menOnly(); busy = true;
+  const mine = ++job, t = $('template').value, head = $('head').value; $('status').textContent = 'dressing…'; const t0 = performance.now();
+  try {
+    const av = await dress(t, head, { ...TEMPLATES[t], cloths: cloths(), bald: !!styleOf() }); av.skirtMode = $('cloth').value; av.kneesIn = !!$('knees').value; $('open').hidden = true; if ($('face').value) { $('status').textContent = 'painting your face (some seconds)…'; await putFace(av); } await putHair(av); const chosen = $('clip').value; if (chosen) await av.setClip(chosen);
+    if (mine !== job) return; busy = false; if (chosen !== $('clip').value) await av.setClip($('clip').value || null); av.t0 = performance.now() / 1000; const old = S; S = { av, h: R.addAvatar(av) }; if (old) { strands.remove(old.av); R.removeAvatar(old.h); } look(); putHat(); $('status').textContent = ''; S.ms = performance.now() - t0;
+  } catch (e) { if (mine === job) busy = false; console.error(e); $('status').textContent = e.message; }
+}
+// a woman's head on a man's clothes, or the other way about: the first clothes of the same kind cut for that head
+$('head').onchange = () => {
+  const h = $('head').value, t = TEMPLATES[$('template').value];
+  if (h && isWoman(h) !== !!t.women) { $('template').value = Object.keys(TEMPLATES).find((k) => !!TEMPLATES[k].women === isWoman(h) && !!TEMPLATES[k].modern === !!t.modern); heads(h); rows(); }
+  make();
+};
+$('face').onchange = $('cloth').onchange = make; $('knees').onchange = () => { if (S) S.av.kneesIn = !!$('knees').value; }; $('template').onchange = () => { heads(); rows(); make(); }; $('skin').onchange = look;
+// m: made for the men's figures only
+{
+  const group = (label, list) => { const g = document.createElement('optgroup'); g.label = label; for (const [v, text, m] of list) { const o = new Option(text, v); if (m) o.dataset.men = 1; g.append(o); } $('clip').append(g); return g; };
+  group('Drunk', [['lib_idle_drunk_01', 'drunk, standing'], ['lib_style_walk_drunk', 'drunk, walking'], ['lib_walk_drunk', 'drunk, walking 2'], ['lib_idle_drunk_02', 'drunk, standing 2', 1], ['lib_drunk_gestic_01', 'drunk, gesturing', 1], ['lib_drunk_gestic_02', 'drunk, gesturing 2', 1]]);
+  const g = group('Dancing', DANCES.map((d) => [d.id, d.short])), want = new URLSearchParams(location.search).get('clip'); if (want && [...$('clip').options].some((o) => o.value === want)) $('clip').value = want;
+}
+const menOnly = () => { const w = TEMPLATES[$('template').value].women; for (const o of $('clip').querySelectorAll('[data-men]')) { o.hidden = o.disabled = !!w; if (w && o.selected) $('clip').value = 'style_neutral'; } };
+$('clip').onchange = () => busy ? null : S?.av.setClip($('clip').value || null).then(() => { $('status').textContent = ''; S.av.t0 = performance.now() / 1000; }).catch((e) => { $('status').textContent = e.message; });
+canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove = (e) => { if (!e.buttons) return; V.yaw -= e.movementX * 0.008; V.pitch = Math.max(-0.6, Math.min(1.2, V.pitch + e.movementY * 0.006)); };
+canvas.onwheel = (e) => { e.preventDefault(); V.dist = Math.max(0.5, Math.min(6, V.dist * Math.exp(e.deltaY * 0.0015))); V.at[1] = V.dist < 1.6 ? 1.05 + 0.52 * (1.6 - V.dist) / 1.1 : 1.05; };
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!S) return;
+  const w = Math.round(canvas.clientWidth * devicePixelRatio), h = Math.round(canvas.clientHeight * devicePixelRatio); if (canvas.width !== w || canvas.height !== h) R.resize(w, h);
+  S.av.update(window.__t ?? now / 1000, dt);
+  const d = [Math.sin(V.yaw) * Math.cos(V.pitch), Math.sin(V.pitch), Math.cos(V.yaw) * Math.cos(V.pitch)], eye = V.at.map((c, i) => c + V.dist * d[i]), view = lookAt(eye, V.at, [0, 1, 0]), proj = perspective(0.6, w / h, 0.05, 50);
+  R.setLights({ sun: { direction: [-d[0] * 0.7 + 0.4, -0.6, -d[2] * 0.7 - 0.2], colour: [1, 0.98, 0.94], intensity: 0.95 }, sky: [0.42, 0.43, 0.45], ground: [0.26, 0.25, 0.23] }, 1);
+  R.updateAvatar(S.h, 0, [0, 0]); strands.update(dt, eye, h / (2 * Math.tan(0.3))); R.render({ eye, view, proj, vp: multiply(proj, view) });
+}
+requestAnimationFrame(frame);
+window.__w = { rows, putFace, set S(v) { S = v; }, get S() { return S; }, V, R, make, look }; await make();
+</script></body></html>

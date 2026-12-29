@@ -1,0 +1,65 @@
+{
+  "about": "Metres, y up. The rope hangs inside the chapel, z out from the outer face of its west wall into the room; its chain goes up through the roof to a lever on the bell's headstock, in the stone arch on the gable (tools/build_bellcote.py). Each pull adds to the swing till the bell rings (Dave, 26 Dec).",
+  "kinds": {
+    "bell": {
+      "count": "one",
+      "props": {
+        "ringing": {"type": "yes/no", "start": false, "seen": "everyone"},
+        "rung": {"type": "yes/no", "start": false, "seen": "everyone"},
+        "ringer": {"type": "text", "start": "", "seen": "everyone"}
+      },
+      "points": ["rope", "stand-here"]
+    },
+    "bell-cote": {"count": "one", "props": {}, "points": []}
+  },
+  "clips": {"pull the rope": {"markers": {"touch": "reach"}, "variants": [{"tag": "only", "stand": [0, 0.38], "face": [0, -1]}]}},
+  "things": [
+    {
+      "id": "bell",
+      "kind": "bell",
+      "name": "the chapel bell",
+      "place": "rope",
+      "centre": [-0.25, 1.38, 1.55],
+      "points": {"rope": [-0.25, 1.38, 1.55], "stand-here": [-0.25, 0, 1.93]},
+      "tap": {"r": 0.45, "near": 2.5, "label": "The chapel bell's rope", "verb": "Ring the bell"},
+      "parts": [
+        {
+          "shape": "cylinder",
+          "at": [-0.25, 0.8, 1.55],
+          "radius": 0.014,
+          "height": 13,
+          "colour": "#b9a27a",
+          "look": "fabric",
+          "slide": {"while": "ringing", "by": [0, -0.33, 0], "seconds": 2, "grows": 5}
+        },
+        {
+          "shape": "cylinder",
+          "at": [-0.25, 1.1, 1.55],
+          "radius": 0.026,
+          "height": 0.56,
+          "colour": "#8c2f2b",
+          "look": "fabric",
+          "slide": {"while": "ringing", "by": [0, -0.33, 0], "seconds": 2, "grows": 5}
+        },
+        {"shape": "cylinder", "at": [-0.25, 13.8, 1.55], "radius": 0.018, "height": 3.75, "colour": "#2e2b2a", "slide": {"while": "ringing", "by": [0, -0.33, 0], "seconds": 2, "grows": 5}}
+      ],
+      "hands": { "while": "ringing", "at": "rope", "by": [0, -0.33, 0], "seconds": 2, "grows": 5, "watch": [3.4, 1.7, 2.4] },
+      "card": [
+        {"when": "ringing", "say": "The bell is ringing", "verb": null},
+        {"when": "rung", "say": "The bell was rung in the last few minutes", "verb": "Ring it again"},
+        {"say": "The rope of the chapel bell", "verb": "Ring the bell"}
+      ]
+    },
+    {
+      "id": "bell-cote",
+      "kind": "bell-cote",
+      "name": "the bell-cote",
+      "place": "gable",
+      "centre": [0, 17, 0],
+      "points": {},
+      "parts": [{"model": "bell-cote.glb"}, {"model": "bell.glb", "swing": {"while": "bell.ringing", "about": [0, 17.7, 0.15], "axis": "x", "degrees": 13.5, "seconds": 2, "grows": 5}}],
+      "sounds": [{"when": "bell.ringing", "make": "bell", "pitch": 520, "every": 1, "level": 0.9, "reach": 1000, "after": 4.5}]
+    }
+  ],
+  "status": [{"when": "bell.ringing", "say": "the bell is ringing"}, {"when": "bell.rung", "say": "rung in the last five minutes"}, {"say": "quiet"}]
+}

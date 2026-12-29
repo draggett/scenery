@@ -1,0 +1,33 @@
+{
+  "format": "scenery-package/1",
+  "name": "flower-beds",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "flower beds planted with crossed plant cards in drifts (eight plants)",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/flower-beds/index.js",
+  "builds": [
+    {
+      "object": "bed",
+      "type": "nature.bed",
+      "from": "regions",
+      "regionType": "bed",
+      "order": 30
+    }
+  ],
+  "requires": [
+    "trees"
+  ],
+  "files": [
+    {
+      "path": "packages/flower-beds/index.js",
+      "sha256": "d62628a101b011e5e59134908bb59523beedfc8d8b0c5c0bf676c02f87d4bf4c"
+    },
+    {
+      "path": "js/flowers.js",
+      "sha256": "c072bac88be23bc8b7d17ed69fc20a83d117d92d2cf553e980bbdfdd396933bc"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project"
+}

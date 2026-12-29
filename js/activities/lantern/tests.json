@@ -1,0 +1,18 @@
+{
+  "about": "Played by tools/check-activity.mjs with two pretend visitors, Ann and Bea. After each test a third arrives late, and must find things as the others have them.",
+  "tests": [
+    { "name": "lit for everyone, and out by itself", "steps": [
+      { "who": "Ann", "taps": "lantern" },
+      { "expect": "lantern.lit", "is": true },
+      { "who": "Ann", "told": "You light the lantern" },
+      { "later": "6 minutes" },
+      { "expect": "lantern.lit", "is": false }
+    ] },
+    { "name": "one lights it, the other puts it out", "steps": [
+      { "who": "Ann", "taps": "lantern" },
+      { "who": "Bea", "taps": "lantern" },
+      { "expect": "lantern.lit", "is": false },
+      { "who": "Bea", "told": "You put the lantern out" }
+    ] }
+  ]
+}

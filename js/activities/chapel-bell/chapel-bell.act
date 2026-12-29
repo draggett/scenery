@@ -1,0 +1,16 @@
+# Ring the chapel bell. "ringing" is the bell swinging, further at each pull, sounding after 4.5 seconds; "rung" is the news of it, which everyone's list of activities tells.
+
+uses
+  bell: one
+
+when visitor taps bell
+  need bell is not ringing else say "The bell is already ringing"
+  visitor: play "pull the rope" at bell.rope
+    on "touch"
+      set bell.ringer = visitor.name
+      set bell.ringing = yes for 13 seconds
+      set bell.rung = yes for 5 minutes
+  # (from here the visitor's hands go with the rope: "hands" in objects.json)
+
+when a bell.ringing becomes yes
+  announce "{bell.ringer} rings the chapel bell"

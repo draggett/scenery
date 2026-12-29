@@ -1,0 +1,84 @@
+# Serving ale: an empty jug from the serving board (what is left in one goes when it is put away, or its holder leaves), filled at a cask, poured into the mugs on the tables, and drunk by anyone.
+# Someone seated whose mug is low asks for a jug that stands on their table, and it is passed along to them (objects.json: "asks").
+
+uses
+  jug: many
+  mug: many
+  cask: many
+  board: one
+
+to put away a jug
+  visitor: play "take jug" at jug.grip
+    on "touch"
+      visitor: put back jug
+      set jug.ale = 0
+
+to fill a jug from a cask
+  need jug.ale < 4 else say "The jug is full: tap a mug to pour"
+  visitor: play "fill" at cask.spout
+    on "flow"
+      set jug.ale = 4
+  say "The jug is full: tap a mug to pour"
+
+to serve a mug from a jug
+  need mug is not taken else say "Someone is drinking from it"
+  need mug.ale < 6 else say "It is already full"
+  need jug.ale > 0 else say "The jug is empty: fill it at a cask"
+  visitor: play "pour" at mug.mouth
+    on "flow"
+      set mug.ale = 6 for 10 minutes
+      set jug.ale = jug.ale - 1
+  if jug.ale is 0
+    say "That was the last of the jug: fill it at a cask, or put it back"
+  else
+    say "You pour a mug of ale"
+
+when visitor taps a jug
+  if visitor holds jug
+    put away jug
+  else
+    for each other in all jugs
+      need not (visitor holds other) else say "You already have a jug"
+    need jug is not taken else say "Someone is already serving with this jug: take another, or sit down and be served"
+    visitor: play "take jug" at jug.grip
+      on "touch"
+        if jug is away
+          visitor: hold jug
+        else
+          visitor: hold jug
+          set jug.ale = 0
+    if jug.ale is 0
+      say "Now tap a cask to fill the jug"
+    else
+      say "You take up the jug"
+
+when visitor taps board
+  for each mine in all jugs
+    if visitor holds mine
+      put away mine
+      stop
+  say "You have no jug to put back"
+
+when visitor taps a cask
+  for each mine in all jugs
+    if visitor holds mine
+      fill mine from cask
+      stop
+  say "Take a jug from the serving board first"
+
+when visitor taps a mug
+  for each mine in all jugs
+    if visitor holds mine
+      serve mug from mine
+      stop
+  if visitor holds mug
+    visitor: play "take mug" at mug.grip
+      on "touch"
+        visitor: put back mug
+  else
+    need mug is not taken else say "Someone is drinking from it"
+    need mug.ale > 0 else say "It is empty. Take a jug from the serving board to fill it"
+    visitor: play "take mug" at mug.grip
+      on "touch"
+        visitor: hold mug
+    say "You take the mug, and sip from it now and then"

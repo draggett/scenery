@@ -1,0 +1,36 @@
+{
+  "format": "scenery-package/1",
+  "name": "buildings",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "procedural buildings: storeys, rooms, doors, stairs, windows, roofs, furniture, lamps",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/buildings/index.js",
+  "builds": [
+    {
+      "object": "building",
+      "type": "structure.building",
+      "order": 50
+    }
+  ],
+  "requires": [
+    "trees"
+  ],
+  "files": [
+    {
+      "path": "packages/buildings/index.js",
+      "sha256": "151ec9cb789d569d03c592c083228e3479d71e95c546d814c3bf8e64436b5e90"
+    },
+    {
+      "path": "js/buildings.js",
+      "sha256": "d447760a1cdc80b228f8fb67c808ae6cd32af7aca21581dc9dc98d8038a8aaf7"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project",
+  "affords": {
+    "seats": "chairs, sofas, benches, beds",
+    "doors": "open/closed",
+    "rooms": "places to go to"
+  }
+}

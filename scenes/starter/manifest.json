@@ -1,0 +1,46 @@
+{
+  "format": "scenery-manifest/2",
+  "scene": "starter",
+  "uses": [
+    {
+      "package": "hedges",
+      "id": "f21115f0739cb7002135e08b54ab46ccc64e67e6f110e01c3fdfeb3d2189440e"
+    },
+    {
+      "package": "park-bench",
+      "id": "6fd3418fc65e0cab530900d3b479413e43b57c76d80174cfdfa322a730347fb3"
+    },
+    {
+      "package": "flower-beds",
+      "id": "862b57e5b2d54099fdc5a90b5487326953572551160db296294ff45e5da1c7f8"
+    },
+    {
+      "package": "trees",
+      "id": "8b190f4b4520a03f8e4f9fc8562218d441312c9209d9d62b4000dbd498fd070d"
+    },
+    {
+      "package": "buildings",
+      "id": "01be7ccb8a2bc1db49932597d178f4277d891cafd0e19a5b46e6ec6df547eb3d"
+    }
+  ],
+  "components": [
+    {
+      "id": "windmill",
+      "kind": "code",
+      "file": "parts/windmill.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "a stone windmill whose roof turns its arms into the wind, by the shared clock",
+      "sha256": "3aecd927aea1a20fd41235c37b79f60552bae5cfc8bef488a4a47f208a33ac12"
+    },
+    {
+      "id": "signpost",
+      "kind": "code",
+      "file": "parts/signpost.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "a wooden sign with words painted on it",
+      "sha256": "ad4ef9e6faa54143c517b151b611d21e6cfb7a145b201d3edd197ebac80810b2"
+    }
+  ]
+}

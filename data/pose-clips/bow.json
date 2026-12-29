@@ -1,0 +1,522 @@
+{
+ "title": "Bow",
+ "about": "A bow from the waist, held a moment.",
+ "by": "the scenery project",
+ "t": 1797412771762,
+ "version": 1,
+ "group": "Greetings and manners",
+ "clip": {
+  "kind": "pose-clip",
+  "version": 1,
+  "name": "Bow",
+  "figure": "lord",
+  "loop": false,
+  "duration": 2.5,
+  "poses": [
+   {
+    "t": 0,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 0,
+     "lean": 0,
+     "waist": 0,
+     "hips": {
+      "up": 0,
+      "fwd": 0,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 0,
+      "nod": 0,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "",
+      "forward": 0.5,
+      "left": 0,
+      "turn": 0,
+      "target": ""
+     }
+    }
+   },
+   {
+    "t": 0.9,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 0,
+     "lean": 14,
+     "waist": 28,
+     "hips": {
+      "up": 0,
+      "fwd": -6,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 0,
+      "nod": 18,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "",
+      "forward": 0.5,
+      "left": 0,
+      "turn": 0,
+      "target": ""
+     }
+    }
+   },
+   {
+    "t": 1.5,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 0,
+     "lean": 14,
+     "waist": 28,
+     "hips": {
+      "up": 0,
+      "fwd": -6,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 0,
+      "nod": 18,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "",
+      "forward": 0.5,
+      "left": 0,
+      "turn": 0,
+      "target": ""
+     }
+    }
+   },
+   {
+    "t": 2.5,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 0,
+     "lean": 0,
+     "waist": 0,
+     "hips": {
+      "up": 0,
+      "fwd": 0,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 0,
+      "nod": 0,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "",
+      "forward": 0.5,
+      "left": 0,
+      "turn": 0,
+      "target": ""
+     }
+    }
+   }
+  ]
+ }
+}

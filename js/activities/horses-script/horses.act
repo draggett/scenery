@@ -1,0 +1,51 @@
+# Feed the horses: the horse feeding as an activity script, on trial (stage 1 of notes/activity-workshop-plan.md). It does
+# what js/activities/horses/horses.js does; the bin, the scoop, the horses, their points and the clips are described in
+# objects.js.
+
+uses
+  bin: one
+  scoop: one                      # carried by whoever took it; full is seen by its holder
+  horse: many                     # in their stalls; each has the points way-in, pile, walkway and watch-from
+
+when visitor taps scoop
+  need not (visitor holds scoop) else say "You already have the scoop"
+  visitor: walk to bin.front
+  visitor: play "pick up" at scoop.grip
+    on "grip"
+      visitor: hold scoop
+  visitor: play "scoop oats" at bin.oats
+    on "full"
+      set scoop.full = yes
+  visitor: face bin.stalls
+  say "You fill the scoop with oats: now tap a horse"
+  finally
+    # (stopped before it was filled: the scoop goes back by the bin)
+    if scoop is not full
+      visitor: put back scoop
+
+when visitor taps a horse
+  need visitor holds scoop and scoop is full else say "Take a scoop of oats from the bin in the tack room first"
+  need horse is not fed else say "It has just been fed"
+  visitor: walk to horse.way-in
+  visitor: play "pour oats" at horse.pile
+    on "pour"
+      set horse.fed = yes for 5 minutes
+      set horse.eating = yes for 90 seconds
+      set scoop.full = no
+  say "You tip the oats in by its head; the scoop goes back by the bin"
+  watch horse eat
+  finally
+    visitor: put back scoop
+
+# out of the stall the way one came, and round behind it to its left, to see it eat (Dave, 18 Dec)
+to watch a horse eat
+  visitor: walk to horse.way-in
+  visitor: walk to horse.watch-from
+  visitor: face horse.pile
+
+# the horse's side, in every page
+when a horse.eating becomes yes
+  horse: play "eating" at horse.pile
+
+when a horse.eating becomes no
+  horse: play "head low" for 20 seconds

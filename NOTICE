@@ -1,0 +1,33 @@
+Scenery
+Copyright 2025-2026 Dave Raggett and contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). Where a manifest or a catalogue says "ours",
+this licence is meant. Files made by others keep their own licences, listed here and, file by file, in
+scenes/<world>/manifest.json and data/clips/catalogue.json. credits.html says more about each.
+
+Figures, their textures, skeletons and most movements
+  Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, MIT licence: data/bodies/LICENSE.md and
+  data/clips/LICENSE-rocketbox.md. Changed: hair and glasses made removable, heads made bald, clothes built round the bodies.
+Standing and walking styles
+  100STYLE, Ian Mason, Sebastian Starke and Taku Komura, CC BY 4.0. Changed: retargeted onto the Rocketbox skeletons.
+Charleston, salsa, and some reaching and bending movements
+  The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from
+  NSF EIA-0196217. Changed: retargeted. See that site for its terms.
+Bald heads
+  Made with Google's GNM Head model, Apache License 2.0. Changed: fitted to other figures' faces.
+Speech-driven mouths (data/speech/frontend.mbb)
+  Our own model, trained on LibriSpeech (Panayotov et al. 2015) and VCTK (Yamagishi et al., CSTR Edinburgh), both CC BY 4.0.
+LiveKit JavaScript client (js/vendor/livekit)
+  (c) LiveKit, Inc., Apache License 2.0.
+Horses
+  Skeleton and movements from Quaternius's Ultimate Animated Animal Pack, CC0 1.0.
+Instruments' notes
+  Versilian Community Sample Library, Versilian Studios, CC0 1.0.
+Chant and birdsong
+  Recordings from Wikimedia Commons, public domain or CC0 1.0: scenes/castle/manifest.json names each.
+Pictures and textures made with AI
+  The castle's and the park's pictures, and the pictures the medieval clothes and hats were made from, were generated with
+  Google's Gemini for this project. Google claims no ownership of them. Its terms do not allow what Gemini generates to be
+  used to develop machine learning models.
+
+Loaded by the page while it runs, and not included: MediaPipe Face Landmarker (Google, Apache License 2.0).

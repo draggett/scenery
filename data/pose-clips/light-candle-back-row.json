@@ -1,0 +1,611 @@
+{
+ "title": "light candle, back row",
+ "about": "light a votive candle in the back row: as “light candle”, the elbow lifted and the taper pointed down, so the sleeve stays clear of the lit candles in front",
+ "by": "the scenery project",
+ "t": 1797524277745,
+ "version": 1,
+ "group": "Other",
+ "licence": "CC0-1.0",
+ "clip": {
+  "kind": "pose-clip",
+  "version": 1,
+  "name": "light candle, back row",
+  "figure": "monk",
+  "loop": false,
+  "duration": 3,
+  "poses": [
+   {
+    "t": 0,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 0,
+     "lean": 0,
+     "waist": 0,
+     "side": 0,
+     "hips": {
+      "up": 0,
+      "fwd": 0,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.424,
+       "fwd": 15.882,
+       "twist": 11.692,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 1,
+       "across": 0,
+       "thumb": {
+        "mode": "onFinger",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "taper",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 0,
+      "nod": 0,
+      "tilt": 0,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "stand",
+      "forward": 0.5,
+      "left": -0.2,
+      "turn": 0,
+      "target": "wick6"
+     },
+     "arms0": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     }
+    }
+   },
+   {
+    "t": 1,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 4,
+     "lean": 0,
+     "waist": 0,
+     "side": 0,
+     "hips": {
+      "up": 0,
+      "fwd": 0,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -60,
+       "fwd": -5,
+       "twist": -20,
+       "bend": 105,
+       "roll": -35,
+       "wbend": 1,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.424,
+       "fwd": 15.882,
+       "twist": 11.692,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 1,
+       "across": 0,
+       "thumb": {
+        "mode": "onFinger",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "taper",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 12,
+      "nod": 6,
+      "tilt": 0,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "stand",
+      "forward": 0.5,
+      "left": -0.2,
+      "turn": 0,
+      "target": "wick6"
+     },
+     "arms0": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     }
+    }
+   },
+   {
+    "t": 2,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 12,
+     "lean": 1,
+     "waist": 1,
+     "side": 0,
+     "hips": {
+      "up": 0,
+      "fwd": 0,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -22,
+       "fwd": 42,
+       "twist": -18,
+       "bend": 88,
+       "roll": -50,
+       "wbend": 0,
+       "wside": -20
+      },
+      "L": {
+       "up": -84.424,
+       "fwd": 15.882,
+       "twist": 11.692,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 1,
+       "across": 0,
+       "thumb": {
+        "mode": "onFinger",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "taper",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 20,
+      "nod": 10,
+      "tilt": 0,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "stand",
+      "forward": 0.5,
+      "left": -0.2,
+      "turn": 0,
+      "target": "wick6"
+     },
+     "arms0": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     }
+    }
+   },
+   {
+    "t": 3,
+    "base": "standing",
+    "hand": "R",
+    "st": {
+     "twist": 20,
+     "lean": 3,
+     "waist": 5,
+     "side": 0,
+     "hips": {
+      "up": 0,
+      "fwd": 0,
+      "side": 0
+     },
+     "legs": {
+      "R": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      },
+      "L": {
+       "fwd": 0,
+       "out": 0,
+       "lift": 0,
+       "turn": 0,
+       "pitch": 0,
+       "knee": 0
+      }
+     },
+     "reach": {
+      "on": false,
+      "at": [
+       -0.25,
+       1.1,
+       0.4
+      ]
+     },
+     "arms": {
+      "R": {
+       "up": -37.8,
+       "fwd": 80,
+       "twist": -15.5,
+       "bend": 34.4,
+       "roll": -65,
+       "wbend": -1.5,
+       "wside": -23.8
+      },
+      "L": {
+       "up": -84.424,
+       "fwd": 15.882,
+       "twist": 11.692,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     },
+     "armsV": 5,
+     "hands": {
+      "R": {
+       "grip": 1,
+       "across": 0,
+       "thumb": {
+        "mode": "onFinger",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      },
+      "L": {
+       "grip": 0,
+       "across": 0,
+       "thumb": {
+        "mode": "",
+        "beyond": 1.5,
+        "press": 1.4,
+        "size": 2
+       }
+      }
+     },
+     "holds": {
+      "R": {
+       "thing": "taper",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      },
+      "L": {
+       "thing": "",
+       "slide": 0,
+       "roll": 0,
+       "along": 0,
+       "round": 0,
+       "flip": false,
+       "len": 0
+      }
+     },
+     "joints": {},
+     "curls": {},
+     "clipT": 1,
+     "figure": {
+      "x": 0,
+      "z": 0,
+      "turn": 0
+     },
+     "head": {
+      "turn": 20,
+      "nod": 16,
+      "tilt": 0,
+      "look": false
+     },
+     "standoff": 0.3,
+     "seat": "",
+     "scene": {
+      "piece": "stand",
+      "forward": 0.5,
+      "left": -0.2,
+      "turn": 0,
+      "target": "wick6"
+     },
+     "arms0": {
+      "R": {
+       "up": -87.7,
+       "fwd": 4.9,
+       "twist": 23.2,
+       "bend": 4.9,
+       "roll": -18,
+       "wbend": 2.4,
+       "wside": 0.4
+      },
+      "L": {
+       "up": -84.1,
+       "fwd": 3.5,
+       "twist": 10.6,
+       "bend": 4.9,
+       "roll": -8.7,
+       "wbend": 3.6,
+       "wside": -10.8
+      }
+     }
+    }
+   }
+  ]
+ }
+}

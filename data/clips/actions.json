@@ -1,0 +1,33 @@
+{
+ "clips": [
+  {
+   "id": "cmu_bend_pickup",
+   "label": "bending to pick something up from the floor (CMU 26/09)",
+   "duration": 3.5,
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 26, trial 09",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=26"
+  },
+  {
+   "id": "cmu_take_ahead",
+   "label": "taking something from a surface in front, both hands (CMU 80/08)",
+   "duration": 3.2,
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 80, trial 08",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=80"
+  },
+  {
+   "id": "cmu_reach_low",
+   "label": "reaching forward and low, one hand, the knees bent (CMU 144/24)",
+   "duration": 1.8,
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 144, trial 24",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=144"
+  },
+  {
+   "id": "cmu_reach_ahead",
+   "label": "reaching forward at chest height, one hand (CMU 144/24)",
+   "duration": 1.6,
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 144, trial 24",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=144"
+  }
+ ],
+ "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu)"
+}

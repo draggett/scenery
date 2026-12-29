@@ -1,0 +1,2206 @@
+{
+  "format": "scenery-manifest/2",
+  "scene": "castle",
+  "uses": [
+    {
+      "package": "mountain-terrain",
+      "id": "5a14064ff1496d217cf8c1202da032dab5a896501719648d131c9111ff757286"
+    },
+    {
+      "package": "castle-shell",
+      "id": "8df26744bb13970530cc276b67ca4a8fb957f9c177de2b4999568643b3fa30e5"
+    },
+    {
+      "package": "buildings",
+      "id": "01be7ccb8a2bc1db49932597d178f4277d891cafd0e19a5b46e6ec6df547eb3d"
+    },
+    {
+      "package": "minstrels-gallery",
+      "id": "da943940d5bff248b565731b255a8f49383fa230832d45099c58b127bfef0e62"
+    },
+    {
+      "package": "trees",
+      "id": "8b190f4b4520a03f8e4f9fc8562218d441312c9209d9d62b4000dbd498fd070d"
+    },
+    {
+      "package": "park-bench",
+      "id": "6fd3418fc65e0cab530900d3b479413e43b57c76d80174cfdfa322a730347fb3"
+    }
+  ],
+  "components": [
+    {
+      "id": "mountain-terrain",
+      "kind": "generator",
+      "file": "packages/mountain-terrain/index.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "the ground: height field, crag, parapet"
+    },
+    {
+      "id": "surfaces",
+      "kind": "generator",
+      "file": "js/mesh-gpu.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "terrain shading (procId 13), paving, gravel, sky (WGSL)"
+    },
+    {
+      "id": "buildings-js",
+      "kind": "generator",
+      "file": "packages/buildings/index.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "rooms, doors, lights and furniture inside the shell (js/buildings.js, shell mode)"
+    },
+    {
+      "id": "trees",
+      "kind": "generator",
+      "file": "packages/trees/index.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "procedural trees"
+    },
+    {
+      "id": "park-bench",
+      "kind": "generator",
+      "file": "packages/park-bench/index.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "benches"
+    },
+    {
+      "id": "castle-shell-plan",
+      "kind": "data",
+      "file": "shell.json",
+      "author": "this project, traced from Dave's sketch",
+      "licence": "ours",
+      "title": "the shell's description: curtain, towers, blocks",
+      "sha256": "f9f09bffdad5d86fe47441945a5231adf25f58d2f4f5240e48e5abe3fe015b0d"
+    },
+    {
+      "id": "castle-shell-maker",
+      "kind": "generator",
+      "file": "py/blender/castle.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "models the shell in Blender from shell.json"
+    },
+    {
+      "id": "castle-shell",
+      "kind": "model",
+      "file": "castle-shell.glb",
+      "author": "made by py/blender/castle.py from shell.json",
+      "licence": "ours",
+      "title": "the curtain wall, towers and blocks, plain",
+      "sha256": "8a50afcf43c9eda113b408df4255f73369e4f9e6b36a093e64a9bc7f942fa8a6"
+    },
+    {
+      "id": "backdrop-maker",
+      "kind": "generator",
+      "file": "py/make_panorama_backdrop.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "blends the panorama's seam and mirrors it for the renderer"
+    },
+    {
+      "id": "backdrop-hires-maker",
+      "kind": "generator",
+      "file": "py/make_panorama_hires.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "cuts the panorama into four 110-degree slices for upscaling, then aligns, colour-matches and feathers the upscales back in"
+    },
+    {
+      "id": "tower-stairs-fitter",
+      "kind": "generator",
+      "file": "py/castle_tower_stairs.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "fits a spiral stair beside the wall-walk in each tower it passes (shell.json towers' stair)"
+    },
+    {
+      "id": "mountain-backdrop",
+      "kind": "image",
+      "file": "backdrop.jpg",
+      "author": "derived from panorama.jpeg and the four mountain-upscaled images by py/make_panorama_hires.py",
+      "licence": "ours",
+      "title": "the panorama, its mountains sharpened (3456 x 1728), round the castle beyond the terrain",
+      "sha256": "588a366ab4b8fba02ca27f347e41fa887862840c8b540bb758f92b60b31b8f8a"
+    },
+    {
+      "id": "architectural-sketch-plan",
+      "kind": "image",
+      "file": "source/architectural-sketch-plan.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "the ground-floor plan the site is traced from",
+      "sha256": "e80636309966b1711a3716358085612c819df31aa652f02f0c060bc430116304"
+    },
+    {
+      "id": "topographic-map",
+      "kind": "image",
+      "file": "source/topographic map.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "the nearby mountains, streams and waterfalls the terrain is shaped after",
+      "sha256": "8c84c22b1b4eb19d11a8e6b432c360f68585f45642ca2a5db5d560b4574c9e30"
+    },
+    {
+      "id": "panorama",
+      "kind": "image",
+      "file": "source/panorama.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "360-degree mountain panorama, 1408 x 704 (the backdrop's source)",
+      "sha256": "24a7a94cb879354e6e4c441e741af36a143bf9a245bd5b28c553696506e13f43"
+    },
+    {
+      "id": "mountain-upscaled-000",
+      "kind": "image",
+      "file": "source/mountain-upscaled-000.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026), an upscale of the panorama's slice",
+      "licence": "ours",
+      "title": "the panorama's mountains round 0 degrees, upscaled 2.46x",
+      "sha256": "de26cf49dd332e3336741636d0097c0398972ffc9833af6f68dd2e21b7139322"
+    },
+    {
+      "id": "mountain-upscaled-090",
+      "kind": "image",
+      "file": "source/mountain-upscaled-090.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026), an upscale of the panorama's slice",
+      "licence": "ours",
+      "title": "the panorama's mountains round 90 degrees, upscaled 2.46x",
+      "sha256": "72cf6f008c831f9e492164f6f810fb8c8c02230da0774809f4eb0de73b8cdf5c"
+    },
+    {
+      "id": "mountain-upscaled-180",
+      "kind": "image",
+      "file": "source/mountain-upscaled-180.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026), an upscale of the panorama's slice",
+      "licence": "ours",
+      "title": "the panorama's mountains round 180 degrees, upscaled 2.46x",
+      "sha256": "02373e1aa0b4cb037baaf0e36e9e3eebffc1a82c3c1b70fd4bf1cfb7ca5e35d5"
+    },
+    {
+      "id": "mountain-upscaled-270",
+      "kind": "image",
+      "file": "source/mountain-upscaled-270.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026), an upscale of the panorama's slice",
+      "licence": "ours",
+      "title": "the panorama's mountains round 270 degrees, upscaled 2.46x",
+      "sha256": "d968a33d22113037a03ad8810c5d8924ffeb3352ed1121bd7a7730b3348e3d73"
+    },
+    {
+      "id": "rock-face",
+      "kind": "image",
+      "file": "source/rock-face.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "weathered alpine rock face, on the terrain's crags, gorge walls and scree",
+      "sha256": "c80ffb8c7a0d4d94a9048a610f2eddc24b7a61ba0e29acf20befbb50e448bc12"
+    },
+    {
+      "id": "door-leaf",
+      "kind": "image",
+      "file": "source/door-leaf.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a single oak door leaf, strap hinges on one side: every door in the castle",
+      "sha256": "a4af4309924ca82e61105cf31bf59759871fd523abb1d9179d8878977af5a791"
+    },
+    {
+      "id": "oak-planks",
+      "kind": "image",
+      "file": "source/oak-planks.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "old oak boards: the castle's furniture and architraves",
+      "sha256": "9f056cf4bb161e295bd7ddf35b3eee5e3b784423cc5f0d9e67ce9c67f601e936"
+    },
+    {
+      "id": "rug",
+      "kind": "image",
+      "file": "source/rug.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a medieval-style woven rug, its fringe of loose tufts (the hall)",
+      "sha256": "2b1a8b2aee67e4c64a53796b8f5f52154090f945848ef8e8f08ad4e01fd7e8b2"
+    },
+    {
+      "id": "stall-bedding",
+      "kind": "image",
+      "file": "source/stall-bedding.jpeg",
+      "author": "generated with Gemini by Dave (14 Dec 2026)",
+      "licence": "ours",
+      "title": "dirty straw and horse dung: the stables' stall floors",
+      "sha256": "fb3fef50ed60056d6dd5c2b6f30dc25e515cdd14ae17d04dfc81423ea5e1d9f9"
+    },
+    {
+      "id": "oats",
+      "kind": "image",
+      "file": "source/oats.jpeg",
+      "author": "generated with Gemini by Dave (14 Dec 2026)",
+      "licence": "ours",
+      "title": "oat grains: the oat bin, the scoop and the horses' feed",
+      "sha256": "3f757cd66ca2615cbe2a6a19f7a83798252a5a2f1f61855ad6678797c149516c"
+    },
+    {
+      "id": "tapestry",
+      "kind": "image",
+      "file": "source/tapestry.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a millefleur hunting tapestry (the hall's long walls)",
+      "sha256": "22925ea5722c6d523110df00838aaa6cd215a62147324324d8b8eda2e1e8d2b4"
+    },
+    {
+      "id": "banner",
+      "kind": "image",
+      "file": "source/banner.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a heraldic banner, a gold lion rampant on blue (the hall and the chapel)",
+      "sha256": "e091ed331cec8c532f2a717df1e2dd740f8fa6862d136a128066dd09643bba2b"
+    },
+    {
+      "id": "limewash",
+      "kind": "image",
+      "file": "source/limewash.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "limewashed plaster over stone (the chapel's walls)",
+      "sha256": "a3d1d957a32963a7b5f9ca69e2f530043c92d6fd8e0caa600ee8b5873e48f07d"
+    },
+    {
+      "id": "stained-glass",
+      "kind": "image",
+      "file": "source/altar-window.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a stained-glass lancet: a saint with a book in a mandorla, an angel above, a lion shield below (the chapel's east window)",
+      "sha256": "99d48b8d3c94e704d294818969ac61c3279ebb4d51abf52b83f740ca452f7910"
+    },
+    {
+      "id": "triptych",
+      "kind": "image",
+      "file": "source/tryptich.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a painted and gilded altarpiece, its wings open: Nativity, Crucifixion, Resurrection (the chapel's triptych)",
+      "sha256": "59cf0bae77afdca96c792f9729551894e5e5391c19f93844e44cdc387933db4a"
+    },
+    {
+      "id": "chapel-murals-maker",
+      "kind": "generator",
+      "file": "py/chapel_murals.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "draws the chapel's faded wall paintings (hangings, frieze, masonry pattern, vine scroll, consecration crosses)"
+    },
+    {
+      "id": "fade-painting",
+      "kind": "generator",
+      "file": "py/fade_painting.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "ages a painting into a faded wall painting (for the chapel's St Christopher, from Dave's picture)"
+    },
+    {
+      "id": "st-christopher-source",
+      "kind": "image",
+      "file": "source/st.christopher.jpeg",
+      "author": "generated with Gemini by Dave (9 Dec 2026)",
+      "licence": "ours",
+      "title": "a wall painting of St Christopher carrying the Christ Child across a river",
+      "sha256": "0ed2f179a67c8f9a4d442909e7cb4d89757699224f2f420313da402457b11db6"
+    },
+    {
+      "id": "st-christopher",
+      "kind": "image",
+      "file": "surfaces/st-christopher.png",
+      "author": "this project (py/fade_painting.py, from Dave's picture)",
+      "licence": "ours",
+      "title": "St Christopher, faded on the chapel's north wall facing the door",
+      "sha256": "5cbdd4e816ddb13ce325fc6006faf62079ff54d50052cbd9b94e19ac017dd55b"
+    },
+    {
+      "id": "mural-1",
+      "kind": "image",
+      "file": "surfaces/mural-1.png",
+      "author": "this project (py/chapel_murals.py)",
+      "licence": "ours",
+      "title": "a faded wall painting, variant 1 (the chapel's side walls)",
+      "sha256": "69fb2232dbb808b6241fa256f105781c2c56affe9ba3dbeb8985431937791a71"
+    },
+    {
+      "id": "mural-2",
+      "kind": "image",
+      "file": "surfaces/mural-2.png",
+      "author": "this project (py/chapel_murals.py)",
+      "licence": "ours",
+      "title": "a faded wall painting, variant 2 (the chapel's side walls)",
+      "sha256": "26c4387c45a0f0dca452719f0832c1f9d954fd504c638c130780d716ccfd70ad"
+    },
+    {
+      "id": "mural-3",
+      "kind": "image",
+      "file": "surfaces/mural-3.png",
+      "author": "this project (py/chapel_murals.py)",
+      "licence": "ours",
+      "title": "a faded wall painting, variant 3 (the chapel's side walls)",
+      "sha256": "656c9df142f267d70f51984c8c021c1e8cb7850b2a2f911584f1ad339e2e83fe"
+    },
+    {
+      "id": "mural-4",
+      "kind": "image",
+      "file": "surfaces/mural-4.png",
+      "author": "this project (py/chapel_murals.py)",
+      "licence": "ours",
+      "title": "a faded wall painting, variant 4 (the chapel's side walls)",
+      "sha256": "1fc8c529f1de3c036c8b1c66293a1fa990aa9e766c9cf9bf96112ad61e3db018"
+    },
+    {
+      "id": "rug-cutout",
+      "kind": "image",
+      "file": "surfaces/rug.png",
+      "author": "derived from rug.jpeg by py/fit_surfaces.py",
+      "licence": "ours",
+      "title": "the rug, its plain background cut out so the tufts lie on the floor",
+      "sha256": "5c1fc63838c8f1359d302a0a7d1a2f8424d5f8bf86bb76159e0065fd9317cacc"
+    },
+    {
+      "id": "rug-cutout-maker",
+      "kind": "generator",
+      "file": "py/fit_surfaces.py",
+      "author": "this project",
+      "licence": "ours",
+      "title": "cuts the rug picture's plain background out"
+    },
+    {
+      "id": "fire-sound",
+      "kind": "generator",
+      "file": "js/fire-sound.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "the hearths' crackle, made in Web Audio (no recording)"
+    },
+    {
+      "id": "castle-battlements",
+      "kind": "image",
+      "file": "source/castle-battlements.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "ideas for the battlements and towers",
+      "sha256": "249cfebedd7019c33be62be06eb09097269859dba4ac2d7a27ea5bcb4ed7c2ce"
+    },
+    {
+      "id": "castle-hall",
+      "kind": "image",
+      "file": "source/castle-hall.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "ideas for the great hall",
+      "sha256": "c4f8e8cc978dc806172e15158a8d729b3fee411c3d2e20bf4b0164e5924ee112"
+    },
+    {
+      "id": "area-just-outside-castle-entrance",
+      "kind": "image",
+      "file": "source/area-just-outside-castle-entrance.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "ideas for the fair",
+      "sha256": "73ba7e7f65c9293b3cdcb454a6a7b603ed42d074a3fd25e28938ea3cc08c86d7"
+    },
+    {
+      "id": "castle-wall-texture",
+      "kind": "image",
+      "file": "source/castle-wall-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable stone wall texture, 1024 square",
+      "sha256": "d8d70c52c422741af52cd56fb5b213ffa1d7b22ac3d313c93b8aef576ad157fa"
+    },
+    {
+      "id": "wood-door-panel",
+      "kind": "image",
+      "file": "source/wood-door-panel.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable door panel texture, 1024 square (set aside 9 Dec: hinged both sides; door-leaf.jpeg instead)",
+      "sha256": "77f1eeff04de5224a45f9bc181ebe4b48729042e35bb6aadcdc82c026e73723d"
+    },
+    {
+      "id": "castle",
+      "kind": "image",
+      "file": "source/castle.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a view of a castle (set aside: replaced by the sketch)",
+      "sha256": "24867d1f47b0b1828f78359d10d000a738ee09961954c92cd3a3c4fa636f849e"
+    },
+    {
+      "id": "cobble-texture",
+      "kind": "image",
+      "file": "source/cobble-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: cobbles for the courtyards (set aside: replaced by a second version)",
+      "sha256": "fe94742e1f0c5a790fda77a4344c1a168a040cb62bab8d3e85d3c098d2349353"
+    },
+    {
+      "id": "flagstone-texture",
+      "kind": "image",
+      "file": "source/flagstone-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: flagstones for the floors indoors",
+      "sha256": "1f28ad86362b0f97be11d3ff44a633a7165a060af76a38eb33d061254d195b5a"
+    },
+    {
+      "id": "stone-roof-tile-texture",
+      "kind": "image",
+      "file": "source/stone-roof-tile-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: stone roof tiles",
+      "sha256": "87ddad746618d2ebad9dfc7af116f3cb7b068ef77c7070050ea7d73ea90db303"
+    },
+    {
+      "id": "ceiling-wood-texture",
+      "kind": "image",
+      "file": "source/ceiling-wood-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: a timber ceiling",
+      "sha256": "32f5de91625791850bc0ef1654feb74a667d5ecdee07be7a3364c5f63f0c0f64"
+    },
+    {
+      "id": "rough-plaster-and-rock-texture",
+      "kind": "image",
+      "file": "source/rough-plaster-and-rock-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: rough plaster and rock for the walls indoors (set aside: replaced by a second version)",
+      "sha256": "400e840560b1b0b3a660261db9bf1dd76f320de20cacf9f3db1a06c6a2559b81"
+    },
+    {
+      "id": "rocks-and-alpine-grass-texture",
+      "kind": "image",
+      "file": "source/rocks-and-alpine-grass-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: rocks and alpine grass for the meadow near the castle",
+      "sha256": "29bf4af7065a49471b1f33efbae86933835189b4cee19721347148638ba5b66a"
+    },
+    {
+      "id": "cobbles-2",
+      "kind": "image",
+      "file": "source/cobbles-2.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: cobbles for the courtyards, second version (Dave\u2019s prompt: seamless, top-down, flat light)",
+      "sha256": "fed68dabdf4d00eedf51e6e86cc9a0d32fccfc63b949ce123a313040e5e61eb5"
+    },
+    {
+      "id": "plaster-and-stones-2",
+      "kind": "image",
+      "file": "source/plaster-and-stones-2.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: rough plaster over rubble stone for the walls indoors, second version (seamless, low contrast) (set aside: replaced by rubble-wall, its stones banded in diagonals)",
+      "sha256": "545e73b97e4694fade57b6d48f1f37f241c53852cdc8c06ba145cea5de2586d6"
+    },
+    {
+      "id": "rubble-wall",
+      "kind": "image",
+      "file": "source/rubble-wall.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: lime-plastered rubble-stone wall for the walls indoors, third version (stones at random, no bands)",
+      "sha256": "f28b498799752f469a93e902dc7b2d76c9bc9a3792dab3bc4ab66e075fb9a4e6"
+    },
+    {
+      "id": "capstone-texture",
+      "kind": "image",
+      "file": "source/capstone-texture.jpeg",
+      "author": "generated with Gemini by Dave (8 Dec 2026)",
+      "licence": "ours",
+      "title": "a tileable texture, 1024 square: dressed limestone coping slabs, for the capstones on the stairs' parapets",
+      "sha256": "43e7de8bc83355bb4cefac5a76a39668bebf82f921dd131b80c4a9e4f34d3130"
+    },
+    {
+      "id": "chant-rorate",
+      "kind": "audio",
+      "file": "audio/chant-rorate.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Rorate.ogg",
+      "title": "Gregorian chant: Rorate caeli, introit of the fourth Sunday of Advent; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "3e1484d2ece7e8e8f52f25b7186b698a53c7f385c276b63e749c218d03a27d94"
+    },
+    {
+      "id": "chant-puer-natus-est",
+      "kind": "audio",
+      "file": "audio/chant-puer-natus-est.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Puer.natus.est.ogg",
+      "title": "Gregorian chant: Puer natus est, introit of Christmas; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "c4b3275365d71ca8bb8c37f7d03aa85d8023ab14a1628095b7ee2837f0830d60"
+    },
+    {
+      "id": "chant-veni-sancte-spiritus",
+      "kind": "audio",
+      "file": "audio/chant-veni-sancte-spiritus.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Veni.sancte.spiritus.ogg",
+      "title": "Gregorian chant: Veni sancte spiritus, sequence of Pentecost; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "43565f8ec768cda7a8eeb12ae959570094ee7614c2fa8f7e14648294dbaa2ba0"
+    },
+    {
+      "id": "chant-ostersequenz",
+      "kind": "audio",
+      "file": "audio/chant-ostersequenz.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Ostersequenz.ogg",
+      "title": "Gregorian chant: Victimae paschali laudes, sequence of Easter; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "ba779fe6460daac16fd26e2e1ed9795860159e6d163ca710e2f45166195c2f3e"
+    },
+    {
+      "id": "chant-ecce-lignum-crucis",
+      "kind": "audio",
+      "file": "audio/chant-ecce-lignum-crucis.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Ecce.lignum.Crucis.ogg",
+      "title": "Gregorian chant: Ecce lignum Crucis, mode VI; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "d046d9e514d9c117617c0572191f5711b04f185ef6e6bb4cb768e907d3414643"
+    },
+    {
+      "id": "chant-lamentation-iii-karsamstag",
+      "kind": "audio",
+      "file": "audio/chant-lamentation-iii-karsamstag.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lamentation.III.Karsamstag.ogg",
+      "title": "Gregorian chant: Lamentation III of Holy Saturday (Jeremiah 5), tonus peregrinus; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "92994e327f5a8c7fc049ed2962bb13141c401f462c3c6dbcfa043f8732a7634c"
+    },
+    {
+      "id": "chant-dies-irae",
+      "kind": "audio",
+      "file": "audio/chant-dies-irae.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Dies.irae.ogg",
+      "title": "Gregorian chant: Dies irae, sequence of the Requiem; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "051dddcc648a38d3dea5973fec53ba72a5445d6bbc51833700e04699a0fc2f5a"
+    },
+    {
+      "id": "chant-improperia",
+      "kind": "audio",
+      "file": "audio/chant-improperia.mp3",
+      "author": "Membeth (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Improperia.ogg",
+      "title": "Gregorian chant: Improperia (the Reproaches of Good Friday), complete; the chapel's chant (mono MP3, 80 kb/s, from the Ogg)",
+      "sha256": "528fb6c92471366d4cc14bd53bb1d515a32066fc61f71dd29aacd0aa8012292f"
+    },
+    {
+      "id": "birds-dawn-chorus-dorset",
+      "kind": "audio",
+      "file": "audio/birds-dawn-chorus-dorset.mp3",
+      "author": "Silas S. Brown (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Dawnchorus-uk.ogg",
+      "title": "birdsong out of doors: a dawn chorus at Shipton Gorge, West Dorset (2008): 13:15 to 16:40 of the 50 min, high-passed at 300 Hz, levelled, faded in and out (mono MP3, 80 kb/s)",
+      "sha256": "1748cbba8c38a283ebb076971f7af469e0c1b6627dda87875a39d22cfbdca5c2"
+    },
+    {
+      "id": "birds-blackbirds-morning",
+      "kind": "audio",
+      "file": "audio/birds-blackbirds-morning.mp3",
+      "author": "\u00d6d\u00f6nke (Wikimedia Commons)",
+      "licence": "PD",
+      "source": "https://commons.wikimedia.org/wiki/File:Reggelirig%C3%B3k.ogg",
+      "title": "birdsong out of doors: morning blackbirds (\"Reggelirig\u00f3k\", Hungary, 2005): two loud knocks at 3:59 to 4:08 cut out, high-passed at 250 Hz, levelled, faded in and out (mono MP3, 80 kb/s)",
+      "sha256": "fadb768b414f34658c33208c84344c965184f59ce4171d8232533c6e4544b97e"
+    },
+    {
+      "id": "minstrel-alto-65",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-65.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): F4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "6d490e736c80521a8375190833eca7d7a1ca251c50f9c8b7ed9e0582788ffa33"
+    },
+    {
+      "id": "minstrel-alto-68",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-68.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): G#4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "8413fe9203074615030b7b16b67af86e81d9362085e5ab235751fc58daa3854d"
+    },
+    {
+      "id": "minstrel-alto-70",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-70.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): A#4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "a1350f0b3ef888b8e4b7a53e9f2a588dd72a7c1f3e26e52d35cc9fbc5542683b"
+    },
+    {
+      "id": "minstrel-alto-72",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-72.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): C5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "9d145b0352fa17eed84fba52045540d54c8e3843bfddccf5e531e136a1a4019a"
+    },
+    {
+      "id": "minstrel-alto-74",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-74.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): D5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "ae44d8a493fb07036c88e71f343486e04abce21546b0e6fb550a61bc6ec36cb3"
+    },
+    {
+      "id": "minstrel-alto-76",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-76.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): E5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "fefc9d840497d642ca8152f2eff56b3ffc6972de1ac42379d26d4e1c8d5dac02"
+    },
+    {
+      "id": "minstrel-alto-78",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-78.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): F#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "f9405d6381fe229b118e488b95e4ada1b686a245ad0bcb764dd0f61bf6627efa"
+    },
+    {
+      "id": "minstrel-alto-80",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-80.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): G#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "dc26c8654ff106aef487e77a16e399bd0c82260c478d6c71a77c4d414061994c"
+    },
+    {
+      "id": "minstrel-alto-82",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-82.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): A#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "80fb1ead31e50544134a2fb2737289c4e1ebefeb31bbe08c4d97e81f8320f79e"
+    },
+    {
+      "id": "minstrel-alto-84",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-84.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): C6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "2e094ca357d88a5db0884b2ccb7ef1fe237985139db29ef83dff5187adc18995"
+    },
+    {
+      "id": "minstrel-alto-86",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-86.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): D6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "fa6d9463714f59b114a47561b80ab730ec4182d7b54910f85bbe56549084f065"
+    },
+    {
+      "id": "minstrel-alto-88",
+      "kind": "audio",
+      "file": "audio/minstrel/alto-88.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Alto Recorder (Sustain): E6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "f049e17fa3f7fbeb86ea8e8e3cdd23dc54013d03040642a7ef0db58730829079"
+    },
+    {
+      "id": "minstrel-drum-hand",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-hand.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Frame Drum / Tambourine 1: hand; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "2e8e7d055c349710570e2ca073c45aa311c2cc20a0cc3b387346f95cdf9a53cf"
+    },
+    {
+      "id": "minstrel-drum-high-muted",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-high-muted.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Frame Drum / Tambourine 1: high-muted; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "854a1b28a7732e773c26e71200316bb3ba8ebcfc8addb8d78df0dff089d1a15f"
+    },
+    {
+      "id": "minstrel-drum-high",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-high.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Frame Drum / Tambourine 1: high; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "b5491a98a8a57a7154520d11c3726fab5247de51ee79edc98e61c3a239f1b0ee"
+    },
+    {
+      "id": "minstrel-drum-low-muted",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-low-muted.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Frame Drum / Tambourine 1: low-muted; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "b2f1b9e5cd167c83ba8d99aec8a7d0b7169fcd52e2119596696b2cdcc16da106"
+    },
+    {
+      "id": "minstrel-drum-low",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-low.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Frame Drum / Tambourine 1: low; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "a56ea59123caad3cfbcfd550bc370fe0673e432f6aa89f22709118e19df3d96e"
+    },
+    {
+      "id": "minstrel-drum-shake",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-shake.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Frame Drum / Tambourine 1: shake; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "0346318ef532cf5a00042335ce84bdec95c1a0eef481acc1b57a64c067bc3371"
+    },
+    {
+      "id": "minstrel-drum-tap-1",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-tap-1.mp3",
+      "author": "Dave Raggett",
+      "licence": "ours",
+      "title": "fingertip tapped on a table, recorded by Dave on 29 Dec 2026: tap 1 of 4, cut out, its thump softened, mono MP3 64 kb/s",
+      "sha256": "6201b0608c55b73f7940824856d5b95794acf5188ea55d3a54dc634672f5d51b"
+    },
+    {
+      "id": "minstrel-drum-tap-2",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-tap-2.mp3",
+      "author": "Dave Raggett",
+      "licence": "ours",
+      "title": "fingertip tapped on a table, recorded by Dave on 29 Dec 2026: tap 2 of 4, cut out, its thump softened, mono MP3 64 kb/s",
+      "sha256": "3862c931eb52aa493eb7e2b1fe9fcb701cda1e352259e03213b2ad31058cf71f"
+    },
+    {
+      "id": "minstrel-drum-tap-3",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-tap-3.mp3",
+      "author": "Dave Raggett",
+      "licence": "ours",
+      "title": "fingertip tapped on a table, recorded by Dave on 29 Dec 2026: tap 3 of 4, cut out, its thump softened, mono MP3 64 kb/s",
+      "sha256": "6ac652aa53dc7353de7b5784492db95f7f6300b6766479482b0e7766c7de7dc6"
+    },
+    {
+      "id": "minstrel-drum-tap-4",
+      "kind": "audio",
+      "file": "audio/minstrel/drum-tap-4.mp3",
+      "author": "Dave Raggett",
+      "licence": "ours",
+      "title": "fingertip tapped on a table, recorded by Dave on 29 Dec 2026: tap 4 of 4, cut out, its thump softened, mono MP3 64 kb/s",
+      "sha256": "463c3ffebc851a5da50720a93eff678a81c9e2e9d41b636254d6a93496e8a5ae"
+    },
+    {
+      "id": "minstrel-harp-48",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-48.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): C3; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "379136f4dbf399e252b7139618426133934af578cacf8f677da7debce0debec2"
+    },
+    {
+      "id": "minstrel-harp-52",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-52.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): E3; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "914ce252791354412823c22662b3c516bbf7f8515ccd4487ab2583b0653e85fd"
+    },
+    {
+      "id": "minstrel-harp-54",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-54.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): F#3; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "39d4a47a42acfe9cd5eb336404aaa7a990e8a57948cdf5cdce9ce81e296c3e56"
+    },
+    {
+      "id": "minstrel-harp-56",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-56.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): G#3; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "50acc99fb64e4f8472122a8345a3d5339d515b6b1600d1a4d9c9842d9d3925d9"
+    },
+    {
+      "id": "minstrel-harp-58",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-58.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): A#3; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "bfde185ff4601876a5fd3dc24a0b6f9e0786931b5466af71ba7dec13b78f23ef"
+    },
+    {
+      "id": "minstrel-harp-60",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-60.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): C4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "da49ace2d1ec9271f81b6fcdcb977baaf384b1ded8d2f73286ae4e04ab264719"
+    },
+    {
+      "id": "minstrel-harp-62",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-62.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): D4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "325c635de8911c6ce6ea4ee76d976ef7b78338baee0b1d349b409c8793cd10f0"
+    },
+    {
+      "id": "minstrel-harp-64",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-64.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): E4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "490efefee0431f4f4861d2d964b35346854de9339e505655a5027bd63ee051cd"
+    },
+    {
+      "id": "minstrel-harp-66",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-66.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): F#4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "d0b3d0112d400c4c101f087b352031d0fa902dd5dc909f51bfb95905442a54c3"
+    },
+    {
+      "id": "minstrel-harp-68",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-68.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): G#4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "63453281d426ed1918fdc20d339b504a963d68063f4ae5f9db017a4674bfaa02"
+    },
+    {
+      "id": "minstrel-harp-70",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-70.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): A#4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "2e64be05e72495e968a2b3fa5bb4bac717e8f32abe0dce2e61ba6f011612fc17"
+    },
+    {
+      "id": "minstrel-harp-72",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-72.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): C5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "833782d9106b7027c0bfe0bc01317964d7712f2e7b1db04265f98ed95403efe4"
+    },
+    {
+      "id": "minstrel-harp-74",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-74.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): D5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "ee36e867ef0968106d91c6abc0643a179f387f0b3c1b3e7a815f36d11a458557"
+    },
+    {
+      "id": "minstrel-harp-76",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-76.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): E5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "c2df0ba7e33c205fe5f4170e9c2cc3e591065215dc051c32d516b579e5b224ae"
+    },
+    {
+      "id": "minstrel-harp-78",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-78.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): F#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "dc68c044bcd332901863f7296d9858cf1bedb643b8464258713e870ee81436f0"
+    },
+    {
+      "id": "minstrel-harp-80",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-80.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): G#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "b53b190741bc7b81812a3227173b59059e8479af35f6b2b5430bc2fc81a7309b"
+    },
+    {
+      "id": "minstrel-harp-82",
+      "kind": "audio",
+      "file": "audio/minstrel/harp-82.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Folk Harp (Normal, v2): A#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "ca2f8a78d59e8433f60c92c35b22c726f0f33754b1f75ec3edab57a6824b513a"
+    },
+    {
+      "id": "minstrel-psaltery-70",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-70.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): A#4; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "47075741a2a74b5a7c2c4a65ac907003552a1d60abafcc11ced8976335800627"
+    },
+    {
+      "id": "minstrel-psaltery-72",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-72.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): C5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "029c0041fc58a349be787db4182812785adc9073e85c4dcbeba15df4a80ea073"
+    },
+    {
+      "id": "minstrel-psaltery-74",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-74.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): D5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "b492c6ea64f857094e98d330b1d6ac9efe23209b3baa4d3a18bd770c36b2a06a"
+    },
+    {
+      "id": "minstrel-psaltery-76",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-76.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): E5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "2c970f851a6db0d2fc480cecba72cdb102fb2cacab7be13ab1588c08e445360a"
+    },
+    {
+      "id": "minstrel-psaltery-78",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-78.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): F#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "f6b06a4450915fd097d34d61b20ad4735866055a54a275dcacde2f31218c4e43"
+    },
+    {
+      "id": "minstrel-psaltery-80",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-80.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): G#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "26a5390d9f335dc2e0a88ef215990422014a226a953191f49bb917ca635bd820"
+    },
+    {
+      "id": "minstrel-psaltery-82",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-82.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): A#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "ef3229eb1c0359960f199af870b11e4c5383a835995324879187c7a2a120013c"
+    },
+    {
+      "id": "minstrel-psaltery-84",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-84.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): C6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "463c54856a73f3c043d850e396608c9fddda285d5d479a297a1d7bb6f4749940"
+    },
+    {
+      "id": "minstrel-psaltery-86",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-86.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): D6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "7d76da7c37e089a4a9910e70ddc7aef2bf31e01ffef1205ba137f039b784287b"
+    },
+    {
+      "id": "minstrel-psaltery-88",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-88.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): E6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "74f95dc2f25ad9bbeb040698aed0a6497c566d44cfacaa928524140904ffae0e"
+    },
+    {
+      "id": "minstrel-psaltery-90",
+      "kind": "audio",
+      "file": "audio/minstrel/psaltery-90.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Psaltery, Bowed and Plucked (Pluck): F#6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "b3f753d8c8fd570ac677fd7a9c7eb65cace2db554f0c34141a4d610af62fc6ef"
+    },
+    {
+      "id": "minstrel-soprano-72",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-72.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): C5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "8ca04671769d77f115a4b28185d87776c695f190fb3aa117c703fb4bff25bf9e"
+    },
+    {
+      "id": "minstrel-soprano-74",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-74.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): D5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "705ed9cc574f0cf974c2012fa312e2cef333e3c5a7c284dac377f4901c50ce67"
+    },
+    {
+      "id": "minstrel-soprano-76",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-76.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): E5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "a1d480b7ee02ad4b11523c9b7c705bd8ccb695f5b87339faafe9a3dde79de1cd"
+    },
+    {
+      "id": "minstrel-soprano-78",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-78.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): F#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "0247df2b48d8e8e0b229a483a73492ea39406fb28a49efc2981f14644f4908b8"
+    },
+    {
+      "id": "minstrel-soprano-80",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-80.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): G#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "14dba123bcc6fdb58be3e8b1fd4fb25792aa497a447d20e54017f9bd050ef25c"
+    },
+    {
+      "id": "minstrel-soprano-82",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-82.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): A#5; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "a0547891b4574bb72151087501b4889a1710d8264951266abb0deea9610b7386"
+    },
+    {
+      "id": "minstrel-soprano-84",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-84.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): C6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "99801522ef528dce8b39dc66e4e16d085abeb59ad1e131f91b120c6f8559b61c"
+    },
+    {
+      "id": "minstrel-soprano-86",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-86.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): D6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "598963c6eb43597d1a5575143f19f9ee5007c3aa0fc7e357eee9afc22f6904aa"
+    },
+    {
+      "id": "minstrel-soprano-88",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-88.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): E6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "4722386fe162d503c974805962b39803a65008730ec413e713aa906f5b4d598f"
+    },
+    {
+      "id": "minstrel-soprano-90",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-90.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): F#6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "bb81f6891c4dd1e5169e471336e979b538fa94387ce6c6a95b1d2e3acc96864c"
+    },
+    {
+      "id": "minstrel-soprano-91",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-91.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): G6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "1393bcff36754cbd9b35be7aef9a2c80ad859bc78cba42e8d4650daa6ebc6011"
+    },
+    {
+      "id": "minstrel-soprano-94",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-94.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): A#6; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "5cc4347790771c122c3734815c6685ac22c94ea4a154983a0f858473fdc03d82"
+    },
+    {
+      "id": "minstrel-soprano-96",
+      "kind": "audio",
+      "file": "audio/minstrel/soprano-96.mp3",
+      "author": "Versilian Studios (Versilian Community Sample Library)",
+      "licence": "CC0-1.0",
+      "source": "https://github.com/sgossner/VCSL",
+      "title": "Baroque Soprano Recorder (Sustain): C7; a note for the alehouse's minstrel (js/minstrel.js): trimmed, mono MP3 64 kb/s, from the WAV",
+      "sha256": "639a8f6cda6f68246ce9b578e6454f17149dbc172f91b36e26562edc89c03893"
+    },
+    {
+      "id": "part-horses",
+      "kind": "code",
+      "file": "parts/horses.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "the horses: drawn, moved by the feeding",
+      "sha256": "df52ef1863fa21281c5431ab8cf1c7d422387ea45bf9fc13850b9e3136bad018"
+    },
+    {
+      "id": "part-minstrels",
+      "kind": "code",
+      "file": "parts/minstrels.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "the players in the hall's gallery",
+      "sha256": "3898f699550164d039b06e67e1d1cef8281e53f73cf6e49d6c82b199402e88fd"
+    },
+    {
+      "id": "part-minstrel",
+      "kind": "code",
+      "file": "parts/minstrel.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "the alehouse's minstrel",
+      "sha256": "b61e6dfbf2b42da8919abbd77ccbc11d75369607d5ae8fc406a9b9aa236621b8"
+    },
+    {
+      "id": "part-minstrel-tunes",
+      "kind": "code",
+      "file": "parts/minstrel-tunes.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "five medieval tunes, as notes",
+      "sha256": "a058b30aa54a3ee358a286adc0f3f4c6a9c37e346ae8d29eefb393ba6ffe843c"
+    },
+    {
+      "id": "part-instruments",
+      "kind": "code",
+      "file": "parts/instruments.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "the instruments' shapes",
+      "sha256": "254043c820497571f46e35d39c3cfcf938436ea8ab96ea69f428cf01aca20aaa"
+    },
+    {
+      "id": "part-alehouse-sound",
+      "kind": "code",
+      "file": "parts/alehouse-sound.js",
+      "author": "this project",
+      "licence": "ours",
+      "title": "talk and cups",
+      "sha256": "710ed376498d7f4170225fad81331e7ea83971d3fafcc27de0270d01da5880dc"
+    },
+    {
+      "id": "part-minstrels-test",
+      "kind": "code",
+      "file": "parts/minstrels.test.mjs",
+      "author": "this project",
+      "licence": "ours",
+      "title": "its checks",
+      "sha256": "8b8c57dce04e035d8913bd835a2ff42e952879fcfa1744f4976c4aa766905b50"
+    },
+    {
+      "id": "source-hay-texture",
+      "kind": "image",
+      "file": "source/hay-texture.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: hay-texture",
+      "sha256": "548ad048add64766b23197c6ca7328a601e27577e8461a14be664021155bbd4f"
+    },
+    {
+      "id": "source-hats-baseball-cap-back",
+      "kind": "image",
+      "file": "source/hats/baseball-cap-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: baseball-cap-back",
+      "sha256": "872fbde1308ff82f8d5eecede0871565dcbf6562e8482010aea37a3c8a4503d4"
+    },
+    {
+      "id": "source-hats-baseball-cap-corner",
+      "kind": "image",
+      "file": "source/hats/baseball-cap-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: baseball-cap-corner",
+      "sha256": "27b8126933b2fd7c2c5318ffc8112c4fe840be55003722a429d273536ca07c7e"
+    },
+    {
+      "id": "source-hats-baseball-cap-front",
+      "kind": "image",
+      "file": "source/hats/baseball-cap-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: baseball-cap-front",
+      "sha256": "4e139e83dab3337d9d4e695845faea109f81e67b708feb0b87b2b049a12c068d"
+    },
+    {
+      "id": "source-hats-baseball-cap-side",
+      "kind": "image",
+      "file": "source/hats/baseball-cap-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: baseball-cap-side",
+      "sha256": "c9713d2315352fa2cea5705c76f2c861873d8d9c4200c873c5db1667fbac3fce"
+    },
+    {
+      "id": "source-hats-baseball-cap",
+      "kind": "image",
+      "file": "source/hats/baseball-cap.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: baseball-cap",
+      "sha256": "91338e6e143716344eadba7aa6032daf659d00662ac90b326fb0c7c942f5f030"
+    },
+    {
+      "id": "source-hats-beanie-back",
+      "kind": "image",
+      "file": "source/hats/beanie-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: beanie-back",
+      "sha256": "8d2d3decb18f5074132c12d58e93b98be8942055571a4f22db7c7ce44004e52b"
+    },
+    {
+      "id": "source-hats-beanie-corner",
+      "kind": "image",
+      "file": "source/hats/beanie-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: beanie-corner",
+      "sha256": "58f71a0aa775c5eff70327242dae402d28e94d6694da3dc7cd5993696b123367"
+    },
+    {
+      "id": "source-hats-beanie-front",
+      "kind": "image",
+      "file": "source/hats/beanie-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: beanie-front",
+      "sha256": "3afe6423adabd6eb156995902b08d953b130a32d2b5bcde1261f43ea5780f069"
+    },
+    {
+      "id": "source-hats-beanie-side",
+      "kind": "image",
+      "file": "source/hats/beanie-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: beanie-side",
+      "sha256": "26a5b7402be0eb930eea47e51b06582dae72d20f64934f1abbeddcf351e3679a"
+    },
+    {
+      "id": "source-hats-beanie",
+      "kind": "image",
+      "file": "source/hats/beanie.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: beanie",
+      "sha256": "c6a7e272d28886ad5f3b6636ad04760160c4bff632b2b95a0af0b14f68ffd832"
+    },
+    {
+      "id": "source-hats-bobble-hat-back",
+      "kind": "image",
+      "file": "source/hats/bobble-hat-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: bobble-hat-back",
+      "sha256": "b8bd1812811c07f830f6fb699627590244bdd0ae37c3b22a5bcc793fb3ee2445"
+    },
+    {
+      "id": "source-hats-bobble-hat-corner",
+      "kind": "image",
+      "file": "source/hats/bobble-hat-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: bobble-hat-corner",
+      "sha256": "66a43c17f210d8795572c63592fd0c3b6ebde541ec40c91da97aa3a099fc6150"
+    },
+    {
+      "id": "source-hats-bobble-hat-front",
+      "kind": "image",
+      "file": "source/hats/bobble-hat-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: bobble-hat-front",
+      "sha256": "4b31f645b5855532b85884a00c263b22ca79e08aef6d5f8aafa7845009b09533"
+    },
+    {
+      "id": "source-hats-bobble-hat-side",
+      "kind": "image",
+      "file": "source/hats/bobble-hat-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: bobble-hat-side",
+      "sha256": "3812b77e6e654b9b9f2226838975588532d7c1cd8ba7dc64e19d2e5771389c31"
+    },
+    {
+      "id": "source-hats-bobble-hat",
+      "kind": "image",
+      "file": "source/hats/bobble-hat.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: bobble-hat",
+      "sha256": "83a916f402c0200480e0f520d629ba1def1f6c9c7d0ae775ab7b78fca29a8a5b"
+    },
+    {
+      "id": "source-hats-felt-hat-back",
+      "kind": "image",
+      "file": "source/hats/felt-hat-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: felt-hat-back",
+      "sha256": "438c9cf58d11db2786a97a27ed2333951dc5a5ee7fdcd4931b1a6dba09f30ea1"
+    },
+    {
+      "id": "source-hats-felt-hat-corner",
+      "kind": "image",
+      "file": "source/hats/felt-hat-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: felt-hat-corner",
+      "sha256": "41e510ca7dea5b3f80b62ebb2f39e7e9a3a8ee7cca089ec431dd555c8251209a"
+    },
+    {
+      "id": "source-hats-felt-hat-front",
+      "kind": "image",
+      "file": "source/hats/felt-hat-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: felt-hat-front",
+      "sha256": "2a3eef049a71fa1391d28b0cd9d851a0b8f2246e9fa1184b0d187e0bd9594b5a"
+    },
+    {
+      "id": "source-hats-felt-hat-side",
+      "kind": "image",
+      "file": "source/hats/felt-hat-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: felt-hat-side",
+      "sha256": "f9316e6aaf79a6cee801b37a25cf072c267a0b93b5a2a5aa87e28af8d5822986"
+    },
+    {
+      "id": "source-hats-felt-hat",
+      "kind": "image",
+      "file": "source/hats/felt-hat.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: felt-hat",
+      "sha256": "d50a9e26aa01fcab1e43910039b5fbf2e6113aacfe6c11a0acd642b5be47213f"
+    },
+    {
+      "id": "source-hats-flat-cap-back",
+      "kind": "image",
+      "file": "source/hats/flat-cap-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flat-cap-back",
+      "sha256": "00b8dc8281b3422fd1e65e3c98336145329307832b8cd389d4484d9bf39fa4a0"
+    },
+    {
+      "id": "source-hats-flat-cap-corner",
+      "kind": "image",
+      "file": "source/hats/flat-cap-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flat-cap-corner",
+      "sha256": "fdec5a498878f6e6ee93b8788125ee68c260c94dc907a48220b5960db3bd225a"
+    },
+    {
+      "id": "source-hats-flat-cap-front",
+      "kind": "image",
+      "file": "source/hats/flat-cap-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flat-cap-front",
+      "sha256": "a760aeac5649256bf38baed263112623748c68f9e6e4de39b405f34d4c714b9b"
+    },
+    {
+      "id": "source-hats-flat-cap-side",
+      "kind": "image",
+      "file": "source/hats/flat-cap-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flat-cap-side",
+      "sha256": "ce50c1b831ca4cea453f4a47f457e39adbcdf111d52d11fbd74d0ed98d676896"
+    },
+    {
+      "id": "source-hats-flat-cap",
+      "kind": "image",
+      "file": "source/hats/flat-cap.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flat-cap",
+      "sha256": "0aa54ddac1594626fc85519ec15304bfbc8ead8176aa1c34e74e4662c38dd293"
+    },
+    {
+      "id": "source-hats-kettle-hat-back",
+      "kind": "image",
+      "file": "source/hats/kettle-hat-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: kettle-hat-back",
+      "sha256": "ee33bdc1451ee2291f90ecc6d906a01cade1ff62252a74cf9d1913de2d435ba5"
+    },
+    {
+      "id": "source-hats-kettle-hat-corner",
+      "kind": "image",
+      "file": "source/hats/kettle-hat-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: kettle-hat-corner",
+      "sha256": "555691af94ccd9278f8378b939c4f1153247aacd2d5ac94b8f3da1bc09a5b5e7"
+    },
+    {
+      "id": "source-hats-kettle-hat-front",
+      "kind": "image",
+      "file": "source/hats/kettle-hat-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: kettle-hat-front",
+      "sha256": "87bde17914fdabe9ebc825008d01bddbf720c606cee35326615f1e5bce0de03c"
+    },
+    {
+      "id": "source-hats-kettle-hat-side",
+      "kind": "image",
+      "file": "source/hats/kettle-hat-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: kettle-hat-side",
+      "sha256": "796ba5c457f08296ee760457680c1523ba74d25efcacecf6e8689e252cf28764"
+    },
+    {
+      "id": "source-hats-kettle-hat",
+      "kind": "image",
+      "file": "source/hats/kettle-hat.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: kettle-hat",
+      "sha256": "1ea7790c66d2708aaf481c6a13919c30a3aefbc075cdf25bee3c1cb9569731ae"
+    },
+    {
+      "id": "source-hats-straw-hat-back",
+      "kind": "image",
+      "file": "source/hats/straw-hat-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: straw-hat-back",
+      "sha256": "bc056d59d35516ea34b138467169b6459dcae004adbb1bf3ead979c5c44bd999"
+    },
+    {
+      "id": "source-hats-straw-hat-corner",
+      "kind": "image",
+      "file": "source/hats/straw-hat-corner.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: straw-hat-corner",
+      "sha256": "b2ab46f166eecb68bb66042d1f185e3b0f1e0a849bf30d380ab9cff3cef7ffe6"
+    },
+    {
+      "id": "source-hats-straw-hat-front",
+      "kind": "image",
+      "file": "source/hats/straw-hat-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: straw-hat-front",
+      "sha256": "6a4d7b4a30cff3005edc4bc8220d0a0dbbfa322800c858e52a6d6823c69a8e46"
+    },
+    {
+      "id": "source-hats-straw-hat-side",
+      "kind": "image",
+      "file": "source/hats/straw-hat-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: straw-hat-side",
+      "sha256": "3d52f11b5964c5c555e927fa14b09b125ed512329c72f84e9bb0a04f5c73dc9d"
+    },
+    {
+      "id": "source-hats-straw-hat",
+      "kind": "image",
+      "file": "source/hats/straw-hat.obj",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: straw-hat",
+      "sha256": "317fd957c10e0781c509caf7ba051d28e9e12810cc83790dd40c4da6a0152ee4"
+    },
+    {
+      "id": "source-instruments-bow",
+      "kind": "image",
+      "file": "source/instruments/bow.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: bow",
+      "sha256": "8e42a0b11c9ae22c2bf3c90e3906f1f4502d42c18a231a74590f084924b8ee64"
+    },
+    {
+      "id": "source-instruments-fiddle",
+      "kind": "image",
+      "file": "source/instruments/fiddle.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: fiddle",
+      "sha256": "f319ac1da48e6760dfb67fe30c9d6085c81f9c481dc712c22b0164d38a9d6790"
+    },
+    {
+      "id": "source-instruments-harp",
+      "kind": "image",
+      "file": "source/instruments/harp.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: harp",
+      "sha256": "329f0075a41baee28312bd7a305550fbef5b4c1f1de23124fa4913da1d4ad7aa"
+    },
+    {
+      "id": "source-instruments-lute",
+      "kind": "image",
+      "file": "source/instruments/lute.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lute",
+      "sha256": "5bdd99c05b9368af640e751b3c6cb724b1846715941a78b3552a5d16e875d91e"
+    },
+    {
+      "id": "source-horses-brown-horse-back",
+      "kind": "image",
+      "file": "source/horses/brown-horse-back.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: brown-horse-back",
+      "sha256": "4483681cec11e61a2c53bd83ff142fc2dcf7add3c8070b40464d214c7ce9fbc6"
+    },
+    {
+      "id": "source-horses-brown-horse-front",
+      "kind": "image",
+      "file": "source/horses/brown-horse-front.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: brown-horse-front",
+      "sha256": "ab2470f35ed63a1080ee7b76a2de5737092d019791e401f4e4f02baa3cd32941"
+    },
+    {
+      "id": "source-horses-brown-horse-poses",
+      "kind": "image",
+      "file": "source/horses/brown-horse-poses.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: brown-horse-poses",
+      "sha256": "9e71747952420a31fbba528f4ccf90a2315852ae54a619ddd76544d8f05d681b"
+    },
+    {
+      "id": "source-horses-brown-horse-shape-views",
+      "kind": "image",
+      "file": "source/horses/brown-horse-shape-views.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: brown-horse-shape-views",
+      "sha256": "7d4c11f9207da6849e2a8f577eb5be33940a2751744b110d0a54323497a8b891"
+    },
+    {
+      "id": "source-horses-brown-horse-side",
+      "kind": "image",
+      "file": "source/horses/brown-horse-side.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: brown-horse-side",
+      "sha256": "e641619f9d336331831c6df9b177be3ebe5199518811c04b7366ae28fdb45d41"
+    },
+    {
+      "id": "source-horses-guides-horse-back",
+      "kind": "image",
+      "file": "source/horses/guides/horse-back.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: horse-back",
+      "sha256": "50e1151b898da5a63129cf1429682d2a5aaf6edd0337f04e50948053111cbbb9"
+    },
+    {
+      "id": "source-horses-guides-horse-frame",
+      "kind": "data",
+      "file": "source/horses/guides/horse-frame.json",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: horse-frame",
+      "sha256": "3acdd398fd80b92ba6ec736ec6529709252004b8d2dcade00784b66db012b7bc"
+    },
+    {
+      "id": "source-horses-guides-horse-front",
+      "kind": "image",
+      "file": "source/horses/guides/horse-front.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: horse-front",
+      "sha256": "0c4e2be8d5f1ead37660652282b117fa52dcf1b964fd3397aabc9488c6a29400"
+    },
+    {
+      "id": "source-horses-guides-horse-side",
+      "kind": "image",
+      "file": "source/horses/guides/horse-side.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: horse-side",
+      "sha256": "ba105b8e2e50156fec80b0c586c4fb2bd8a65385a0f31dfe14da19642a43d853"
+    },
+    {
+      "id": "source-avatars-alewife-back",
+      "kind": "image",
+      "file": "source/avatars/alewife-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: alewife-back",
+      "sha256": "5dc9da49fa1f5055a3f8cb4b5e0757b300245d14af92ffa2b4e3801932d63f10"
+    },
+    {
+      "id": "source-avatars-alewife-front",
+      "kind": "image",
+      "file": "source/avatars/alewife-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: alewife-front",
+      "sha256": "deaf917ac5b2ce2b68dcf227fc7f162d9bc7f895fe866cae4dcdb7452c2ae397"
+    },
+    {
+      "id": "source-avatars-alewife-side",
+      "kind": "image",
+      "file": "source/avatars/alewife-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: alewife-side",
+      "sha256": "2a4e171679a38524fed43cc8102a9b50d6baaa2a2cfe07b7ca13c75dd88ad56c"
+    },
+    {
+      "id": "source-avatars-drummer-back",
+      "kind": "image",
+      "file": "source/avatars/drummer-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: drummer-back",
+      "sha256": "de1fb54379aeb71b500f155f16d955b6704c942fe9c241ff4a18353878fd1711"
+    },
+    {
+      "id": "source-avatars-drummer-front",
+      "kind": "image",
+      "file": "source/avatars/drummer-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: drummer-front",
+      "sha256": "831d9e109c00ad457db391453256123e6a24abb6efda60f6d517a13f8192e8c1"
+    },
+    {
+      "id": "source-avatars-drummer-side",
+      "kind": "image",
+      "file": "source/avatars/drummer-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: drummer-side",
+      "sha256": "ee88d7e23cc25168bd35d5f8b2a273a9459799c9010511858e27566386e914c5"
+    },
+    {
+      "id": "source-avatars-flutist-back",
+      "kind": "image",
+      "file": "source/avatars/flutist-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flutist-back",
+      "sha256": "d71ae0d6a284e5adcc414346f57ce2392712185692a65edc5a2dd1166d4c693e"
+    },
+    {
+      "id": "source-avatars-flutist-front",
+      "kind": "image",
+      "file": "source/avatars/flutist-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flutist-front",
+      "sha256": "b99e9662daeb0f844bca3a7e7afc8bf2173a40cc3dfb09f671775e2765906206"
+    },
+    {
+      "id": "source-avatars-flutist-side",
+      "kind": "image",
+      "file": "source/avatars/flutist-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: flutist-side",
+      "sha256": "7e041265c0bc7007521f4f022ce0a24c0c9973e6b0282e9938230b7b65a4837f"
+    },
+    {
+      "id": "source-avatars-groom-back",
+      "kind": "image",
+      "file": "source/avatars/groom-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: groom-back",
+      "sha256": "8817f7c51d758fe97c452d0ac6189a2d58713d042febf5d917b25b428cd202b0"
+    },
+    {
+      "id": "source-avatars-groom-front",
+      "kind": "image",
+      "file": "source/avatars/groom-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: groom-front",
+      "sha256": "28d2d4b6878a7a39e111fe693ae887873e56b427534d81f1d12d58c2688861d1"
+    },
+    {
+      "id": "source-avatars-groom-side",
+      "kind": "image",
+      "file": "source/avatars/groom-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: groom-side",
+      "sha256": "4b09255a0982364797ee3b33336171f72ece47416c19c1ca2353f65c348c6cc9"
+    },
+    {
+      "id": "source-avatars-guard-back",
+      "kind": "image",
+      "file": "source/avatars/guard-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: guard-back",
+      "sha256": "55827cce4365e7d6cefc3a074a55712e4a09631da9528438c5aefb8a4d9e5dec"
+    },
+    {
+      "id": "source-avatars-guard-front",
+      "kind": "image",
+      "file": "source/avatars/guard-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: guard-front",
+      "sha256": "96f21141a51c64f8107961e2013a1b103e28c07e406796ab0d4ca795d23e1878"
+    },
+    {
+      "id": "source-avatars-guard-side",
+      "kind": "image",
+      "file": "source/avatars/guard-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: guard-side",
+      "sha256": "0a164d69a2dec850158b2e8534cc6183d5f7165f9af9cd727caeee9686291901"
+    },
+    {
+      "id": "source-avatars-lady-back",
+      "kind": "image",
+      "file": "source/avatars/lady-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lady-back",
+      "sha256": "e8ba6cbeb043f7b6c7787bf7186afe710cd09910f59fe7d418c29e47aac491a3"
+    },
+    {
+      "id": "source-avatars-lady-front",
+      "kind": "image",
+      "file": "source/avatars/lady-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lady-front",
+      "sha256": "79f34a6f769cc7d1a50808d5777f05ecb5fcab8e57ad7d494f3b729c3cf9879c"
+    },
+    {
+      "id": "source-avatars-lady-side",
+      "kind": "image",
+      "file": "source/avatars/lady-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lady-side",
+      "sha256": "e696a154a94c08203843450ce1d12f0cf9e490bed8007299425801c8b6c189fc"
+    },
+    {
+      "id": "source-avatars-lord-back",
+      "kind": "image",
+      "file": "source/avatars/lord-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lord-back",
+      "sha256": "c627078d2d9af71eee0007e80ee73275232f6d0a99ddfa0db2b1d8ee96892038"
+    },
+    {
+      "id": "source-avatars-lord-front",
+      "kind": "image",
+      "file": "source/avatars/lord-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lord-front",
+      "sha256": "34d04518b145ea56ae7a8b8930763a5d9fffea5ea9123176d09837d0f3f6908a"
+    },
+    {
+      "id": "source-avatars-lord-side",
+      "kind": "image",
+      "file": "source/avatars/lord-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lord-side",
+      "sha256": "d61b4b2234d0b5b410b953119fb6e333e898ef823a27f73125693641b4c814a2"
+    },
+    {
+      "id": "source-avatars-lutenist-back",
+      "kind": "image",
+      "file": "source/avatars/lutenist-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lutenist-back",
+      "sha256": "e080a7bd5920156081a84aa29d2a7d9ceaffd068a46c0946b88e4eb0fd636ef6"
+    },
+    {
+      "id": "source-avatars-lutenist-front",
+      "kind": "image",
+      "file": "source/avatars/lutenist-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lutenist-front",
+      "sha256": "85df6a4eaebddf75c05d6f577b991eb82a5aa6ae803447ade1a35ba49850e258"
+    },
+    {
+      "id": "source-avatars-lutenist-side",
+      "kind": "image",
+      "file": "source/avatars/lutenist-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: lutenist-side",
+      "sha256": "3c9944123a33b0b474e4f1eaa59e8c840fe656b0e25ed460e5e2673267c7d75e"
+    },
+    {
+      "id": "source-avatars-miniskirt-back",
+      "kind": "image",
+      "file": "source/avatars/miniskirt-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: miniskirt-back",
+      "sha256": "066e1c4730e976693144b932942e1ff6d511cbb5c82c5e79ac5e3efa6ac24233"
+    },
+    {
+      "id": "source-avatars-miniskirt-front",
+      "kind": "image",
+      "file": "source/avatars/miniskirt-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: miniskirt-front",
+      "sha256": "2c177e24905df4bd9f415b185a40ec7c7a001ae7142324f734871adf97b0c712"
+    },
+    {
+      "id": "source-avatars-miniskirt-side",
+      "kind": "image",
+      "file": "source/avatars/miniskirt-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: miniskirt-side",
+      "sha256": "cd6c3bcd2d77fa94ea063e061e6edfae966bf9273f143ef07c307cdce0874fc0"
+    },
+    {
+      "id": "source-avatars-monk-back",
+      "kind": "image",
+      "file": "source/avatars/monk-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: monk-back",
+      "sha256": "071c4b7ec648fded921da319878b98138ed67e4c9ffc53d562f03a8b0ed55dfd"
+    },
+    {
+      "id": "source-avatars-monk-front",
+      "kind": "image",
+      "file": "source/avatars/monk-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: monk-front",
+      "sha256": "1f2fc9186aa3d91d8f41fc8ce4dad80e53ba9eb7dd7ccada346864339d825936"
+    },
+    {
+      "id": "source-avatars-monk-side",
+      "kind": "image",
+      "file": "source/avatars/monk-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: monk-side",
+      "sha256": "547ec1286403eb7ca3e3fc7e49a38b8b2c8c16bd7197cc0aa9126d9355e17482"
+    },
+    {
+      "id": "source-avatars-nun-back",
+      "kind": "image",
+      "file": "source/avatars/nun-back.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: nun-back",
+      "sha256": "eb7e3dc6e2dd021bbf6c114bf18a1b9adb90774427f548776ae7aad3b2cd23c3"
+    },
+    {
+      "id": "source-avatars-nun-front",
+      "kind": "image",
+      "file": "source/avatars/nun-front.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: nun-front",
+      "sha256": "740fa15c4b74c12cf780a18c2aa41b223b720c4e5706b1e590bf11039c59a7e5"
+    },
+    {
+      "id": "source-avatars-nun-side",
+      "kind": "image",
+      "file": "source/avatars/nun-side.png",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: nun-side",
+      "sha256": "a89eb75ffc9eabc14b37c71300cc771473e097b7451f5c0ace9c5253f04b707a"
+    },
+    {
+      "id": "source-avatars-rider-back",
+      "kind": "image",
+      "file": "source/avatars/rider-back.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: rider-back",
+      "sha256": "d6c65cf203a323cea9fa10f958d640bbf57acee407eaf8147b56ea8fec1a4642"
+    },
+    {
+      "id": "source-avatars-rider-front",
+      "kind": "image",
+      "file": "source/avatars/rider-front.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: rider-front",
+      "sha256": "05ec91748c9336efb81b0123c1a578e51490be291c22fd9c5f6e5dd7e40ed901"
+    },
+    {
+      "id": "source-avatars-rider-side",
+      "kind": "image",
+      "file": "source/avatars/rider-side.jpeg",
+      "author": "generated by Dave Raggett with Google Gemini",
+      "licence": "ours",
+      "title": "a picture something was made from: rider-side",
+      "sha256": "549f929b8505b46b55da6dd0fd6ea58b1c82c1f1fdb9e22e79128b28e5428f47"
+    },
+    {
+      "id": "source-avatars-fit-lady-views",
+      "kind": "data",
+      "file": "source/avatars/fit/lady-views.json",
+      "author": "made for this project",
+      "licence": "ours",
+      "title": "measures: lady-views",
+      "sha256": "46e30b4acbbcf3ec663c0c0c1b3c8aefc2ac6292805cbc360bce210c273cd463"
+    },
+    {
+      "id": "source-avatars-fit-lord-marks",
+      "kind": "data",
+      "file": "source/avatars/fit/lord-marks.json",
+      "author": "made for this project",
+      "licence": "ours",
+      "title": "measures: lord-marks",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "id": "source-avatars-fit-lord-views",
+      "kind": "data",
+      "file": "source/avatars/fit/lord-views.json",
+      "author": "made for this project",
+      "licence": "ours",
+      "title": "measures: lord-views",
+      "sha256": "72c16d800b0e2110fa6bab8c3f7a31f67b3fa69849006451a9335147494f76a9"
+    },
+    {
+      "id": "source-avatars-fit-nun-views",
+      "kind": "data",
+      "file": "source/avatars/fit/nun-views.json",
+      "author": "made for this project",
+      "licence": "ours",
+      "title": "measures: nun-views",
+      "sha256": "2695e32d15b36a12c229019ef3cf288718efd28931725bb2d9e19e1d55b4f945"
+    },
+    {
+      "id": "source-avatars-guides-sports-female-01-back",
+      "kind": "image",
+      "file": "source/avatars/guides/sports_female_01-back.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_female_01-back",
+      "sha256": "1064f9fc84bb96828c647da0a277ed4742b82c6260c0bce5f9d974db1ca1430f"
+    },
+    {
+      "id": "source-avatars-guides-sports-female-01-frame",
+      "kind": "data",
+      "file": "source/avatars/guides/sports_female_01-frame.json",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_female_01-frame",
+      "sha256": "fa0ef97c87e3bec6decfee6b8818348bd0804232db96f7057d842a76d42aa8f3"
+    },
+    {
+      "id": "source-avatars-guides-sports-female-01-front",
+      "kind": "image",
+      "file": "source/avatars/guides/sports_female_01-front.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_female_01-front",
+      "sha256": "46f1d3ba3e8ff678ad50141782baaa2abb3c9355ce36210f86314d5412ba75a3"
+    },
+    {
+      "id": "source-avatars-guides-sports-female-01-side",
+      "kind": "image",
+      "file": "source/avatars/guides/sports_female_01-side.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_female_01-side",
+      "sha256": "45a62ca58cad512c7c657e4cab54ef3e69c886f971a1aa29a9e22c40e4f5ecb0"
+    },
+    {
+      "id": "source-avatars-guides-sports-male-01-back",
+      "kind": "image",
+      "file": "source/avatars/guides/sports_male_01-back.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_male_01-back",
+      "sha256": "20232f3e7f45e0513d76b8f066c08652362c1c71692e4141bebe55ad43932e69"
+    },
+    {
+      "id": "source-avatars-guides-sports-male-01-frame",
+      "kind": "data",
+      "file": "source/avatars/guides/sports_male_01-frame.json",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_male_01-frame",
+      "sha256": "06797e1861951fff2761b073b554d75b54ee8bb46e064789262af83d67059fa8"
+    },
+    {
+      "id": "source-avatars-guides-sports-male-01-front",
+      "kind": "image",
+      "file": "source/avatars/guides/sports_male_01-front.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_male_01-front",
+      "sha256": "3358cf20dc098fc8b09c0b5dac6c5e02d89bf69f12106b68aacc428518a31eb0"
+    },
+    {
+      "id": "source-avatars-guides-sports-male-01-side",
+      "kind": "image",
+      "file": "source/avatars/guides/sports_male_01-side.png",
+      "author": "Microsoft (Rocketbox), drawn by this project",
+      "licence": "MIT",
+      "approved": "Dave (the figures of the whole project)",
+      "title": "what a picture was drawn over: sports_male_01-side",
+      "sha256": "e770f2b3bdebe109c06d624d213d7b9cceae08940af9b924cdcdcef17daaa0b0"
+    }
+  ]
+}

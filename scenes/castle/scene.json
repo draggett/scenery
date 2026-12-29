@@ -1,0 +1,334 @@
+{
+  "name": "Castle in the mountains",
+  "credit": "Laid out in site.json from Dave's Gemini sketch and map (8 Dec); terrain by the mountain-terrain package; backdrop from Dave's Gemini panorama",
+  "licence": "ours (Apache-2.0; pictures generated with Gemini)",
+  "site": "site.json",
+  "packages": "manifest.json",
+  "world": {
+    "noun": "castle",
+    "wear": "medieval",
+    "looks": ["lady", "lord", "alewife", "groom", "nun", "monk", "maid", "farmer", "rider", "guard", "lutenist", "drummer"],
+    "activities": ["candles", "horses", "chess", "chapel-bell", "serving-ale"],
+    "parts": [
+      { "part": "horses" },
+      { "part": "alehouse-sound", "building": "west-range",
+      "room": "alehouse",
+      "level": 0.3,
+      "minstrel": {
+        "samples": "scenes/castle/audio/minstrel/",
+        "level": 0.35
+      }
+    },
+      { "part": "minstrels", "building": "keep",
+      "level": 0.32,
+      "samples": "scenes/castle/audio/minstrel/",
+      "players": [
+        {"body": "lutenist", "instrument": "lute", "at": [32.8, 3.8, 12.1], "yaw": -90},
+        {"body": "drummer", "instrument": "drum", "at": [33.06, 3.8, 10.55], "yaw": -84},
+        {"body": "flutist", "instrument": "recorder", "at": [32.85, 3.8, 9.4], "yaw": -80},
+        {"body": "harpist", "instrument": "harp", "at": [33.3, 3.8, 13.6], "yaw": -128}
+      ],
+      "still": [
+        {"instrument": "fiddle", "at": [35.2, 3.4, 11.7], "yaw": -90, "tilt": 13},
+        {"instrument": "fiddle-bow", "at": [35.24, 3.412, 11.98], "yaw": -90, "tilt": 13}
+      ]
+    }
+    ],
+    "title": "Castle",
+    "keepUp": true,
+    "cloth": "sheet",
+    "knees": true,
+    "hands": true,
+    "lobby": {
+      "at": [
+        -31,
+        0,
+        62
+      ],
+      "yaw": 0
+    },
+    "prelude": {
+      "view": {"target": [-5, 0, 5], "distance": 185, "yaw": 0.35, "pitch": 0.62},
+      "hold": 3.5,
+      "zoom": 7
+    },
+    "entry": {
+      "spawn": "terrace",
+      "face": "gate"
+    },
+    "music": {
+      "building": false,
+      "where": "the chapel, the hearths, the alehouse and the birds"
+    },
+    "chant": {
+      "building": "chapel",
+      "level": 0.2,
+      "tracks": [
+        "scenes/castle/audio/chant-rorate.mp3",
+        "scenes/castle/audio/chant-puer-natus-est.mp3",
+        "scenes/castle/audio/chant-veni-sancte-spiritus.mp3",
+        "scenes/castle/audio/chant-ostersequenz.mp3",
+        "scenes/castle/audio/chant-ecce-lignum-crucis.mp3",
+        "scenes/castle/audio/chant-lamentation-iii-karsamstag.mp3",
+        "scenes/castle/audio/chant-dies-irae.mp3",
+        "scenes/castle/audio/chant-improperia.mp3"
+      ]
+    },
+    "birds": {
+      "level": 0.12,
+      "tracks": [
+        "scenes/castle/audio/birds-dawn-chorus-dorset.mp3",
+        "scenes/castle/audio/birds-blackbirds-morning.mp3"
+      ]
+    },
+    "talk": {
+      "rules": [
+        {
+          "match": "hall|keep",
+          "setting": "hall"
+        }
+      ],
+      "default": "castle"
+    },
+    "tour": {
+      "title": "Tour the castle",
+      "stops": [
+        {
+          "to": "spawn:terrace",
+          "say": "The terrace, on a crag between two gorges, 2,450 m up. The gate is ahead.",
+          "look": [
+            -32.5,
+            36
+          ],
+          "pause": 4
+        },
+        {
+          "to": [
+            -32.5,
+            0,
+            26
+          ],
+          "say": "Through the gatehouse: its arch runs under the wall-walk.",
+          "look": [
+            -30,
+            14
+          ],
+          "pause": 3
+        },
+        {
+          "to": [
+            -27,
+            0,
+            13
+          ],
+          "say": "The inner ward, with its tree and benches. The keep is to the north, the kitchens to the east.",
+          "look": [
+            -34,
+            12
+          ],
+          "pause": 4
+        },
+        {
+          "to": "place:hall",
+          "say": "The great hall in the keep: flagstones, a timber ceiling, the hearth on the west wall and long tables.",
+          "look": [
+            -51,
+            -16
+          ],
+          "pause": 5
+        },
+        {
+          "to": "place:kitchen",
+          "say": "The kitchens, with their own hearth.",
+          "pause": 3
+        },
+        {
+          "to": "place:pantry",
+          "say": "The pantry beside them.",
+          "pause": 2
+        },
+        {
+          "to": "place:alehouse",
+          "say": "The alehouse in the west range, under the sign of the chequers: small tables, casks and a hearth, and a chess board.",
+          "pause": 4
+        },
+        {
+          "to": "place:chapel",
+          "say": "The chapel, across the bailey.",
+          "pause": 3
+        },
+        {
+          "to": [
+            22,
+            0,
+            -20
+          ],
+          "say": "The bailey, under the north wall. A stair runs up the wall's inside.",
+          "look": [
+            16,
+            -27
+          ],
+          "pause": 3
+        },
+        {
+          "to": [
+            -0.11,
+            16,
+            -41.57
+          ],
+          "say": "Up the north watchtower's spiral stair to its top, 16 m up: the highest lookout, over the gorge to the north.",
+          "look": [
+            -2,
+            -80
+          ],
+          "pause": 5
+        },
+        {
+          "to": [
+            30,
+            8,
+            -26.8
+          ],
+          "say": "Back down, and east along the wall-walk, 8 m up behind the merlons.",
+          "look": [
+            34,
+            -40
+          ],
+          "pause": 3
+        },
+        {
+          "to": [
+            47.41,
+            13,
+            -9.42
+          ],
+          "say": "Up the east bastion: across the valley to the eastern peaks.",
+          "look": [
+            80,
+            -8
+          ],
+          "pause": 4
+        },
+        {
+          "to": [
+            7.88,
+            11,
+            30.23
+          ],
+          "say": "Down, along the south wall, and up the south-east tower: the slopes below the castle.",
+          "look": [
+            6,
+            60
+          ],
+          "pause": 4
+        },
+        {
+          "to": [
+            -32.5,
+            8,
+            36.05
+          ],
+          "say": "Over the gate, through the gatehouse, with the terrace below.",
+          "look": [
+            -32.5,
+            62
+          ],
+          "pause": 3
+        },
+        {
+          "to": [
+            -58.95,
+            11,
+            30
+          ],
+          "say": "Up the south-west tower: the terrace and the gorge to the west.",
+          "look": [
+            -90,
+            45
+          ],
+          "pause": 4
+        },
+        {
+          "to": [
+            -56.6,
+            8,
+            12
+          ],
+          "say": "The west wall, above the west range's roof. The walk ends at the keep.",
+          "look": [
+            -75,
+            12
+          ],
+          "pause": 4
+        },
+        {
+          "to": [
+            -24,
+            0,
+            16
+          ],
+          "say": "Down the ward stair and back into the inner ward. That's the tour.",
+          "pause": 3
+        }
+      ]
+    }
+  },
+  "lights": {
+    "sun": {
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "intensity": 2.2
+    },
+    "sky": [
+      0.32,
+      0.4,
+      0.55
+    ],
+    "ground": [
+      0.09,
+      0.1,
+      0.06
+    ]
+  },
+  "sky": {
+    "zenith": [
+      0.06,
+      0.2,
+      0.6
+    ],
+    "horizon": [
+      0.5,
+      0.64,
+      0.84
+    ],
+    "haze": 0.00012
+  },
+  "camera": {
+    "orbit": {
+      "target": [
+        -5,
+        0,
+        5
+      ],
+      "distance": 160,
+      "yaw": 0.35,
+      "pitch": 0.5
+    },
+    "walk": {
+      "spawn": "terrace",
+      "eyeHeight": 1.6
+    }
+  },
+  "backdrop": {
+    "note": "Dave's Gemini panorama (1408 x 704, equirectangular) enlarged to 3456 x 1728, its mountain band (rows 160-544) replaced by Dave's Gemini upscales of four 110-degree slices, aligned, colour-matched and feathered together, the seam blended and mirrored by py/make_panorama_hires.py (9 Dec); whole: kept down to the nadir behind the terrain (no sky cut). yaw puts its snowy massif to the north and its valley to the south-east.",
+    "image": "backdrop.jpg",
+    "source": "source/panorama.jpeg",
+    "whole": true,
+    "yaw": 170,
+    "horizonRow": 864,
+    "hazeShift": 0
+  }
+}

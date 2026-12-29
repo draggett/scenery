@@ -1,0 +1,142 @@
+# Chess (notes/chess-activity-plan.md), at a small table in the alehouse. Two visitors take a side each, from a stool
+# either side (or one plays both); the one whose side is to move taps a piece, then the square to move it to. The board's
+# rules box (box.js) says what a piece may do, and why not; the board's moves are shared, and the server keeps them in
+# order, so of two quick moves one is kept. The board's card offers the rules, resigning, a draw and a new game.
+
+uses
+  board: one
+  square: many
+  seat: many
+  scroll: one                     # the rules, on the table: read in each page on its own
+
+when visitor taps scroll
+  if scroll is open
+    set scroll.open = no
+  else
+    set scroll.open = yes
+    say "The rules of the game, as King Alfonso set them down: tap the scroll again, or Roll it up, to put it down"
+
+to sit at a seat
+  if seat.side is "white"
+    need board.white is "" or board.white is visitor.name else say "{board.white} plays white"
+    set board.white = visitor.name
+  else
+    need board.black is "" or board.black is visitor.name else say "{board.black} plays black"
+    set board.black = visitor.name
+  visitor: sit on seat
+  say "You play {seat.side}. When it is your move, tap one of your pieces, then the square to move it to. Tap one of the other side's to see where it could go"
+
+when visitor taps a seat
+  sit at seat
+
+when board white taken by visitor
+  sit at first seat where side is "white"
+
+when board black taken by visitor
+  sit at first seat where side is "black"
+
+when visitor taps board
+  if board.outcome is ""
+    say "{board.turn} to move"
+  else
+    say "The game is over: {board.outcome}"
+
+when visitor taps a square
+  # a blank square, no piece chosen (so not a move): the view from above the board, and back again (Dave, 20 Dec)
+  if board piece on square is nothing and visitor.chosen is nothing
+    visitor: look down on board
+    stop
+  need board.outcome is "" else say "The game is over: {board.outcome}"
+  # my own piece chosen, on my move: a blank square or a piece it can take is where it goes
+  if visitor.chosen is not nothing
+    if board lets visitor.name move visitor.chosen
+      if board allows visitor.chosen to square or board piece on square is nothing
+        need board allows visitor.chosen to square
+        board: move visitor.chosen to square
+        set visitor.chosen = nothing
+        if board.outcome is not ""
+          say "{board.outcome}"
+        else
+          if board is in-check
+            say "Check: {board.turn} to move"
+        stop
+  # any other piece, of either side and at any time: where it could go (Dave, 21 Dec); tapped again, or a blank square, the marks go
+  if board piece on square is nothing or board piece on square is visitor.chosen
+    set visitor.chosen = nothing
+    stop
+  set visitor.chosen = board piece on square
+  need board.mover is not "" else say "Nobody plays {board.turn} yet: take that side from the board's card"
+  let mine = board side of player visitor.name
+  if board.mover is not visitor.name and board side on square is mine
+    say "It is {board.mover}'s move"
+
+when board modern chosen by visitor
+  need count of board.moves is 0 else say "The rules are chosen before the first move"
+  board: set up with "modern"
+  say "Modern rules: the queen and the bishop go as far as the way is clear"
+
+when board medieval chosen by visitor
+  need count of board.moves is 0 else say "The rules are chosen before the first move"
+  board: set up with "medieval"
+  say "Alfonso's rules: the scroll on the table says how each piece goes"
+
+when board resigned by visitor
+  board: resign visitor.name
+  say "{board.outcome}"
+
+when board draw offered by visitor
+  need board side of player visitor.name is not "" else say "Only a player can offer a draw"
+  set board.draw = visitor.name
+  say "You offer a draw"
+
+when board draw accepted by visitor
+  board: agree a draw with visitor.name
+  say "The game is drawn by agreement"
+
+when board new game wanted by visitor
+  board: set up with board.rules
+  say "A new game: white to move"
+
+when board left by visitor
+  if board.white is visitor.name
+    set board.white = ""
+  if board.black is visitor.name
+    set board.black = ""
+  set visitor.chosen = nothing
+  if board.patron is visitor.name
+    send the monk away
+  say "You leave the game"
+
+# Brother Anselm, the castle's monk, plays the free side for a visitor who plays the other: his moves are worked out in that
+# visitor's page (objects.js, engine.js) and shared as a player's are. His side, strength and patron are held: if the
+# visitor who asked leaves, he goes too.
+to bring the monk
+  need board side of player visitor.name is not "" else say "Take a side first: Brother Anselm plays the other"
+  need board.white is "" or board.black is "" else say "Both sides are taken"
+  if board.white is ""
+    set board.white = "Brother Anselm"
+  else
+    set board.black = "Brother Anselm"
+  set board.patron = visitor.name
+
+when board gentle monk wanted by visitor
+  bring the monk
+  set board.monk = "gentle"
+  say "Brother Anselm comes to the board, to play gently"
+
+when board strong monk wanted by visitor
+  bring the monk
+  set board.monk = "strong"
+  say "Brother Anselm comes to the board, to play his best"
+
+to send the monk away
+  if board.white is "Brother Anselm"
+    set board.white = ""
+  if board.black is "Brother Anselm"
+    set board.black = ""
+  set board.monk = ""
+  set board.patron = ""
+
+when board monk sent away by visitor
+  send the monk away
+  say "Brother Anselm thanks you, and goes back to his prayers"

@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+scenes/external/
+captures/
+data/clips/local/
+previews/

@@ -1,0 +1,39 @@
+uses
+  jug: one
+  cup: many
+  cask: one
+
+when visitor taps jug
+  if visitor holds jug
+    visitor: play "take" at jug.grip
+      on "touch"
+        visitor: put back jug
+  else
+    need jug is not taken else say "Someone else has the jug"
+    visitor: play "take" at jug.grip
+      on "touch"
+        visitor: hold jug
+
+when visitor taps cask
+  need visitor holds jug else say "Take the jug first"
+  visitor: play "fill" at cask.tap
+    on "flow"
+      set jug.water = 4
+
+when visitor taps a cup
+  if visitor holds jug
+    need jug.water > 0 else say "The jug is empty: fill it at the cask"
+    visitor: play "pour" at cup.mouth
+      on "flow"
+        set cup.water = 6 for 10 minutes
+        set jug.water = jug.water - 1
+  else if visitor holds cup
+    visitor: play "take" at cup.mouth
+      on "touch"
+        visitor: put back cup
+  else
+    need cup is not taken else say "Someone is drinking from it"
+    need cup.water > 0 else say "It is empty"
+    visitor: play "take" at cup.mouth
+      on "touch"
+        visitor: hold cup

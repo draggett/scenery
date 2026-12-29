@@ -1,0 +1,14 @@
+{
+  "about": "The activity packages written as scripts that come with the app, and so count as approved: the pose tool warns before an event that one of them uses is renamed or deleted in a library clip. Once the workshop reviews packages, its list of accepted ones takes this one's place.",
+  "packages": [
+    "candles-script",
+    "horses-script"
+  ],
+  "poseProps": [
+    "candles",
+    "horses",
+    "chess",
+    "serving-ale"
+  ],
+  "aboutPoseProps": "The packages whose things the pose tool offers for the hand and beside the avatar, in this order: each has a pose-props.js."
+}

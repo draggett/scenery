@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/draggett/scenery/blob/main/schemas/activity.schema.json",
+  "title": "Activity manifest (API 1.2)",
+  "description": "An activity's manifest.json: what it is, its roles, the scenery it finds or brings, its scripts and its precedence (notes/castle-activities.md, notes/activity-modules-review.md).",
+  "type": "object",
+  "required": ["id", "api", "version", "title", "roles", "licence"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "Its folder's name under js/activities/."},
+    "api": {"type": "string", "pattern": "^1\\.[0-9]+$", "description": "The activity API it is written against."},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "title": {"type": "string", "maxLength": 60},
+    "describe": {"type": "string", "maxLength": 600},
+    "where": {
+      "description": "Where it happens, as the tour's stops: \"place:<label>\", \"spawn:<name>\" or [x, y, z].",
+      "oneOf": [{"type": "string", "pattern": "^(place|spawn):.+$"}, {"$ref": "#/$defs/vec3"}]
+    },
+    "reach": {"type": "number", "minimum": 1, "maximum": 200, "description": "Metres from `where` beyond which a visitor taking part is let go (its leave)."},
+    "roles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["cast"],
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "oneOf": [
+              {"type": "integer", "minimum": 0},
+              {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}], "minItems": 2, "maxItems": 2}
+            ]
+          },
+          "cast": {"type": "array", "minItems": 1, "items": {"enum": ["visitor", "figure", "animal"]}},
+          "skills": {"type": "array", "items": {"type": "string", "pattern": "^[a-zA-Z]+(:[\\w-]+)?$"}},
+          "required": {"type": "boolean"}
+        }
+      }
+    },
+    "scenery": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "find": {"type": "object", "description": "Scenery of the world it uses: e.g. { building }, { animals, in }, { type, room }."},
+          "prop": {"type": "string", "description": "A prop it brings (drawn by its scripts)."},
+          "in": {"type": "string", "description": "The scenery (a building) whose frame `at` is in."},
+          "at": {"oneOf": [{"$ref": "#/$defs/vec2"}, {"$ref": "#/$defs/vec3"}]},
+          "yaw": {"type": "number"},
+          "on": {"type": "string"},
+          "home": {"type": "string"}
+        }
+      }
+    },
+    "bind": {"type": "object", "description": "Roles to scenery: { role: { seat | near, r } }."},
+    "script": {"type": "string", "pattern": "^[\\w-]+\\.act$", "description": "The activity script in its folder (notes/activity-scripts.md)."},
+    "objects": {
+      "type": "string",
+      "pattern": "^[\\w-]+\\.(json|js)$",
+      "description": "Its things: objects.json, plain data (notes/activity-guide.md), or a JavaScript module, which needs a closer review."
+    },
+    "scripts": {
+      "type": "string",
+      "pattern": "^[\\w-]+\\.js$",
+      "description": "An older form, for this project's own packages: a JavaScript module exporting { rules, stage }. New packages use script and objects."
+    },
+    "precedence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "priority": {"type": "integer", "minimum": 0, "maximum": 100},
+        "channels": {"type": "object", "additionalProperties": {"type": "array", "items": {"enum": ["legs", "hands", "gaze", "voice", "body"]}}},
+        "yieldsTo": {"type": "array", "items": {"type": "string"}},
+        "preempts": {"type": "array", "items": {"type": "string"}},
+        "onVacate": {"type": "object", "additionalProperties": {"enum": ["pause", "recast", "release", "end"]}},
+        "pauseFor": {"type": "number", "minimum": 0},
+        "then": {"enum": ["recast", "release", "end"]}
+      }
+    },
+    "licence": {"type": "string"},
+    "credits": {
+      "type": "array",
+      "description": "Who made each file that isn't the author's own: every model, picture and sound.",
+      "items": {
+        "type": "object",
+        "required": ["file", "by", "licence"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"},
+          "by": {"type": "string"},
+          "licence": {"type": "string"},
+          "link": {"type": "string"},
+          "approved": {"type": "string", "description": "For a licence that asks for credit: who agreed to it, and when."}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec2": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+  },
+  "oneOf": [{"required": ["script", "objects"]}, {"required": ["scripts"]}]
+}

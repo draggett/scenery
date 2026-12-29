@@ -1,0 +1,415 @@
+{
+ "kinds": {
+  "jug": {
+   "count": "one",
+   "props": {
+    "water": {
+     "type": "number",
+     "start": 0,
+     "seen": "everyone"
+    }
+   },
+   "points": [
+    "grip"
+   ]
+  },
+  "cup": {
+   "count": "many",
+   "props": {
+    "water": {
+     "type": "number",
+     "start": 0,
+     "seen": "everyone"
+    }
+   },
+   "points": [
+    "mouth"
+   ]
+  },
+  "cask": {
+   "count": "one",
+   "points": [
+    "tap"
+   ]
+  }
+ },
+ "clips": {
+  "take": {
+   "markers": {
+    "touch": "reach"
+   },
+   "variants": [
+    {
+     "stand": [
+      0,
+      0.6
+     ],
+     "face": [
+      0,
+      -1
+     ]
+    }
+   ]
+  },
+  "pour": {
+   "markers": {
+    "flow": "reach"
+   },
+   "variants": [
+    {
+     "use": "pour",
+     "stand": [
+      0,
+      0.62
+     ],
+     "face": [
+      0,
+      -1
+     ]
+    }
+   ]
+  },
+  "fill": {
+   "markers": {
+    "flow": "reach"
+   },
+   "variants": [
+    {
+     "use": "fill",
+     "stand": [
+      0,
+      0.55
+     ],
+     "face": [
+      0,
+      -1
+     ]
+    }
+   ]
+  }
+ },
+ "things": [
+  {
+   "id": "jug",
+   "kind": "jug",
+   "place": "board",
+   "points": {
+    "grip": [
+     0,
+     0.13,
+     0.09
+    ]
+   },
+   "tap": {
+    "r": 0.25,
+    "near": 1.5,
+    "label": "a jug of water",
+    "verb": "Take"
+   },
+   "held": {
+    "at": [
+     0,
+     0.13,
+     -0.1
+    ],
+    "pours": {
+     "from": [
+      0,
+      0.23,
+      0.075
+     ],
+     "colour": "#8fb3c4"
+    }
+   },
+   "parts": [
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 0.07,
+     "height": 0.23,
+     "colour": "#a5553a",
+     "open": 0.007
+    },
+    {
+     "shape": "box",
+     "from": [
+      -0.012,
+      0.06,
+      -0.115
+     ],
+     "to": [
+      0.012,
+      0.2,
+      -0.065
+     ],
+     "colour": "#a5553a"
+    }
+   ]
+  },
+  {
+   "id": "cup-a",
+   "kind": "cup",
+   "place": "table",
+   "points": {
+    "mouth": [
+     0,
+     0.1,
+     0
+    ]
+   },
+   "held": {
+    "at": [
+     -0.055,
+     0.055,
+     0
+    ],
+    "sips": {
+     "from": [
+      0,
+      0.1,
+      -0.04
+     ],
+     "every": 12,
+     "of": "water"
+    }
+   },
+   "parts": [
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 0.04,
+     "height": 0.1,
+     "colour": "#7a5a38",
+     "look": "wood",
+     "open": 0.005
+    },
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0.007,
+      0
+     ],
+     "radius": 0.0345,
+     "height": 0.003,
+     "colour": "#8fb3c4",
+     "level": {
+      "of": "water",
+      "full": 6,
+      "by": [
+       0,
+       0.075,
+       0
+      ],
+      "seconds": 1.6
+     }
+    }
+   ],
+   "tap": {
+    "r": 0.15,
+    "near": 1.5,
+    "label": "a cup",
+    "verb": "Use"
+   },
+   "card": [
+    {
+     "when": "mine",
+     "say": "Your cup"
+    },
+    {
+     "when": "taken",
+     "say": "Someone is drinking from it",
+     "verb": null
+    },
+    {
+     "say": "A cup"
+    }
+   ]
+  },
+  {
+   "id": "cup-f1",
+   "kind": "cup",
+   "place": "t1",
+   "points": {
+    "mouth": [
+     0,
+     0.1,
+     0
+    ]
+   },
+   "held": {
+    "at": [
+     -0.055,
+     0.055,
+     0
+    ],
+    "sips": {
+     "from": [
+      0,
+      0.1,
+      -0.04
+     ],
+     "every": 12,
+     "of": "water"
+    }
+   },
+   "parts": [
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 0.04,
+     "height": 0.1,
+     "colour": "#7a5a38",
+     "look": "wood",
+     "open": 0.005
+    },
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0.007,
+      0
+     ],
+     "radius": 0.0345,
+     "height": 0.003,
+     "colour": "#8fb3c4",
+     "level": {
+      "of": "water",
+      "full": 6,
+      "by": [
+       0,
+       0.075,
+       0
+      ],
+      "seconds": 1.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "cup-f2",
+   "kind": "cup",
+   "place": "t1",
+   "points": {
+    "mouth": [
+     0,
+     0.1,
+     0
+    ]
+   },
+   "held": {
+    "at": [
+     -0.055,
+     0.055,
+     0
+    ],
+    "sips": {
+     "from": [
+      0,
+      0.1,
+      -0.04
+     ],
+     "every": 12,
+     "of": "water"
+    }
+   },
+   "parts": [
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "radius": 0.04,
+     "height": 0.1,
+     "colour": "#7a5a38",
+     "look": "wood",
+     "open": 0.005
+    },
+    {
+     "shape": "cylinder",
+     "at": [
+      0,
+      0.007,
+      0
+     ],
+     "radius": 0.0345,
+     "height": 0.003,
+     "colour": "#8fb3c4",
+     "level": {
+      "of": "water",
+      "full": 6,
+      "by": [
+       0,
+       0.075,
+       0
+      ],
+      "seconds": 1.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "cask",
+   "kind": "cask",
+   "place": "cask",
+   "points": {
+    "tap": [
+     0,
+     0.36,
+     0.38
+    ]
+   },
+   "centre": [
+    0,
+    0.4,
+    0.3
+   ],
+   "tap": {
+    "r": 0.4,
+    "near": 1.5,
+    "label": "a cask of water",
+    "verb": "Fill"
+   }
+  }
+ ],
+ "figures": {
+  "within": 12,
+  "who": [
+   {
+    "id": "farmer",
+    "body": "farmer",
+    "place": "s1",
+    "seat": true,
+    "holds": "cup-f1",
+    "with": "maid"
+   },
+   {
+    "id": "maid",
+    "body": "maid",
+    "place": "s2",
+    "seat": true,
+    "holds": "cup-f2",
+    "with": "farmer"
+   },
+   {
+    "id": "groom",
+    "body": "groom",
+    "place": "stand"
+   }
+  ]
+ }
+}

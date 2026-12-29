@@ -1,0 +1,24 @@
+{
+  "id": "candles",
+  "api": "1.1",
+  "version": "1.0.0",
+  "title": "Light a candle",
+  "describe": "A stand of votive candles in the chapel, under the painting of St Christopher. Light one; it burns for twenty minutes, and everyone in the castle sees it burning.",
+  "where": "place:chapel",
+  "reach": 15,
+  "roles": {
+    "visitor": { "count": [0, 32], "cast": ["visitor"], "skills": ["walkTo", "step", "reach", "shot"] }
+  },
+  "scenery": {
+    "chapel": { "find": { "building": "chapel" } },
+    "stand": { "prop": "votive-stand", "in": "chapel", "at": [6.7, 8.25], "yaw": 180 }
+  },
+  "scripts": "candles.js",
+  "precedence": {
+    "priority": 10,
+    "channels": { "visitor": ["legs"] },
+    "yieldsTo": ["safety", "visitor-command"],
+    "onVacate": { "visitor": "release" }
+  },
+  "licence": "Code and props: this project's own (procedural)."
+}

@@ -1,0 +1,106 @@
+{
+ "tests": [
+  {
+   "name": "filled, poured, drunk",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "cup-a"
+    },
+    {
+     "who": "Ann",
+     "told": "It is empty"
+    },
+    {
+     "who": "Ann",
+     "taps": "jug"
+    },
+    {
+     "expect": "jug.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "taps": "jug"
+    },
+    {
+     "who": "Bea",
+     "told": "Someone else has the jug"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask"
+    },
+    {
+     "expect": "jug.water",
+     "is": 4
+    },
+    {
+     "who": "Ann",
+     "taps": "cup-a"
+    },
+    {
+     "expect": "cup-a.water",
+     "is": 6
+    },
+    {
+     "expect": "jug.water",
+     "is": 3
+    },
+    {
+     "who": "Bea",
+     "taps": "cup-a"
+    },
+    {
+     "expect": "cup-a.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "sees": "Your cup",
+     "on": "cup-a"
+    },
+    {
+     "later": "20 seconds"
+    },
+    {
+     "expect": "cup-a.water",
+     "is": 5
+    }
+   ]
+  },
+  {
+   "name": "whoever leaves lets go of it",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug"
+    },
+    {
+     "who": "Ann",
+     "leaves": true
+    },
+    {
+     "expect": "jug.taken",
+     "is": false
+    },
+    {
+     "who": "Bea",
+     "taps": "jug"
+    },
+    {
+     "expect": "jug.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "taps": "jug"
+    },
+    {
+     "expect": "jug.taken",
+     "is": false
+    }
+   ]
+  }
+ ]
+}

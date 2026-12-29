@@ -1,0 +1,34 @@
+# Light a candle: the chapel's votive candles as an activity script, on trial (stage 1 of
+# notes/activity-workshop-plan.md). It does what js/activities/candles/candles.js does; the stand, the candles, their
+# points and the clip's variants are described in objects.js.
+
+uses
+  stand: one
+  taper: one
+  candle: many                    # 12, in two rows of six; each has the points wick and stand-here
+
+# lighting one candle, with the taper from the stand: what tapping a candle and tapping the stand both do
+to light a candle
+  visitor: walk to candle.stand-here
+  visitor: hold stand.taper
+  # the front row's movement passes low over the candles to its right: raised over them if they burn
+  if some of candle.passed-over is lit
+    visitor: play "light candle" variant "over" at candle.wick
+      on "touch"
+        set candle.lit = yes for 20 minutes
+  else
+    visitor: play "light candle" at candle.wick
+      on "touch"
+        set candle.lit = yes for 20 minutes
+  say "You light a candle"
+  finally
+    visitor: put back stand.taper
+
+when visitor taps a candle
+  need candle is not lit else say "That candle is already burning"
+  light candle
+
+# the stand (or its card): any candle not burning, chosen at random
+when visitor taps stand
+  need some candle is not lit else say "All the candles are burning"
+  light random candle that is not lit

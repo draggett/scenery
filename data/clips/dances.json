@@ -1,0 +1,55 @@
+{
+ "clips": [
+  {
+   "id": "dance_cmu_charleston",
+   "label": "dance: Charleston (CMU 93/04, 05, 08, 03)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 93, trials 04, 05, 08, 03 joined",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=93",
+   "duration": 15.3,
+   "travel": 0.32
+  },
+  {
+   "id": "dance_cmu_salsa",
+   "label": "dance: salsa steps (CMU 60/01)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 60, trial 01",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=60",
+   "duration": 6.333,
+   "travel": 1.05
+  },
+  {
+   "id": "lib_dancing_cool",
+   "label": "dance: cool (Rocketbox)",
+   "credit": "Microsoft Rocketbox Avatar Library (MIT)",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "duration": 29.47,
+   "travel": 0.5
+  },
+  {
+   "id": "lib_dancing_neutral",
+   "label": "dance: easy-going (Rocketbox)",
+   "credit": "Microsoft Rocketbox Avatar Library (MIT)",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "duration": 24.93,
+   "travel": 0.5
+  },
+  {
+   "id": "lib_dancing_silly",
+   "label": "dance: silly (Rocketbox)",
+   "credit": "Microsoft Rocketbox Avatar Library (MIT)",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "duration": 34.73,
+   "travel": 0.5
+  },
+  {
+   "id": "lib_dancing_aggressive",
+   "label": "dance: wild (Rocketbox)",
+   "credit": "Microsoft Rocketbox Avatar Library (MIT)",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "duration": 25.8,
+   "travel": 0.5
+  }
+ ],
+ "credits": {
+  "cmu": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu)"
+ }
+}

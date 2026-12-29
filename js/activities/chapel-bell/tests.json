@@ -1,0 +1,48 @@
+{
+  "tests": [
+    { "name": "everyone knows it has been rung, and it ends by itself", "steps": [
+      {"who": "Ann", "taps": "bell"},
+      {"who": "Ann", "told": "Ann rings the chapel bell"},
+      {"who": "Bea", "told": "Ann rings the chapel bell"},
+      {"who": "Bea", "status": "the bell is ringing"},
+      {"who": "Bea", "sees": "The bell is ringing", "on": "bell"},
+      {"expect": "bell.ringing", "is": true},
+      {"expect": "bell.rung", "is": true},
+      {"later": "5 seconds"},
+      {"who": "Ann", "hears": "bell"},
+      {"who": "Bea", "hears": "bell"},
+      {"later": "10 seconds"},
+      {"who": "Bea", "status": "rung in the last five minutes"},
+      {"expect": "bell.ringing", "is": false},
+      {"expect": "bell.rung", "is": true},
+      {"later": "6 minutes"},
+      {"expect": "bell.rung", "is": false}
+    ] },
+    { "name": "not while it is ringing, but again afterwards", "steps": [
+      {"who": "Ann", "taps": "bell"},
+      {"who": "Bea", "taps": "bell"},
+      {"who": "Bea", "told": "The bell is already ringing"},
+      {"later": "4 minutes"},
+      {"who": "Bea", "taps": "bell"},
+      {"who": "Bea", "told": "Bea rings the chapel bell"},
+      {"later": "2 minutes"},
+      {"expect": "bell.rung", "is": true},
+      {"later": "4 minutes"},
+      {"expect": "bell.rung", "is": false}
+    ] },
+    { "name": "two pull at the same moment", "steps": [
+      {"who": "Ann", "taps": "bell", "at-once": true},
+      {"who": "Bea", "taps": "bell"},
+      {"expect": "bell.ringing", "is": true},
+      {"who": "Bea", "told": "Ann rings the chapel bell"},
+      {"who": "Bea", "told": "The bell is already ringing"}
+    ] },
+    { "name": "the ringer walks away", "steps": [
+      {"who": "Ann", "taps": "bell"},
+      {"who": "Ann", "leaves": true},
+      {"expect": "bell.rung", "is": true},
+      {"later": "6 minutes"},
+      {"expect": "bell.rung", "is": false}
+    ] }
+  ]
+}

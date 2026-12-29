@@ -1,0 +1,2055 @@
+{
+ "format": "scenery-site/1",
+ "name": "Castle",
+ "notes": "Metres; x east, z south (north is -z), y up; yaw in degrees, 0 faces +z (south). Traced from Dave's Gemini sketch (scenes/castle/source/architectural-sketch-plan.jpeg) at 7.5 px per metre, the castle's middle (sketch pixel 620, 420) at the origin; the terrain shaped after his topographic map. The courtyards and the terrace outside the gate are flat at y = 0 (2,450 m up).",
+ "bounds": [
+  [
+   -66,
+   -52
+  ],
+  [
+   56,
+   76
+  ]
+ ],
+ "surfaces": {
+  "cobbles": {
+   "image": "source/cobbles-2.jpeg",
+   "tile": 3.0
+  },
+  "flagstone": {
+   "image": "source/flagstone-texture.jpeg",
+   "tile": 3.0
+  },
+  "capstone": {
+   "image": "source/capstone-texture.jpeg",
+   "tile": 3.5,
+   "indoor": false
+  },
+  "roughstone": {
+   "image": "source/rubble-wall.jpeg",
+   "tile": 3.0,
+   "vary": true
+  },
+  "timber": {
+   "image": "source/ceiling-wood-texture.jpeg",
+   "tile": 4.0
+  },
+  "stoneroof": {
+   "image": "source/stone-roof-tile-texture.jpeg",
+   "tile": 2.0,
+   "indoor": false
+  },
+  "alpine": {
+   "image": "source/rocks-and-alpine-grass-texture.jpeg",
+   "tile": 6.0
+  },
+  "rock": {
+   "image": "source/rock-face.jpeg",
+   "tile": 4.0,
+   "indoor": false
+  },
+  "doorpanel": {
+   "image": "source/door-leaf.jpeg",
+   "tile": 1
+  },
+  "oak": {
+   "image": "source/oak-planks.jpeg",
+   "tile": 1.6
+  },
+  "dressed": {
+   "image": "source/capstone-texture.jpeg",
+   "tile": 2.5
+  },
+  "limewash": {
+   "image": "source/limewash.jpeg",
+   "tile": 3.0,
+   "vary": true
+  },
+  "rug": {
+   "image": "surfaces/rug.png",
+   "tile": 1,
+   "cutout": true
+  },
+  "tapestry": {
+   "image": "source/tapestry.jpeg",
+   "tile": 1
+  },
+  "banner": {
+   "image": "source/banner.jpeg",
+   "tile": 1
+  },
+  "stained-glass": {
+   "image": "source/altar-window.jpeg",
+   "tile": 1,
+   "glow": 1.2
+  },
+  "triptych": {
+   "image": "source/tryptich.jpeg",
+   "tile": 1
+  },
+  "mural-1": {
+   "image": "surfaces/mural-1.png",
+   "tile": 1,
+   "decal": true
+  },
+  "mural-2": {
+   "image": "surfaces/mural-2.png",
+   "tile": 1,
+   "decal": true
+  },
+  "mural-3": {
+   "image": "surfaces/mural-3.png",
+   "tile": 1,
+   "decal": true
+  },
+  "mural-4": {
+   "image": "surfaces/mural-4.png",
+   "tile": 1,
+   "decal": true
+  },
+  "st-christopher": {
+   "image": "surfaces/st-christopher.png",
+   "tile": 1,
+   "decal": true
+  },
+  "hay": {
+   "image": "source/hay-texture.png",
+   "tile": 1.0
+  },
+  "bedding": {
+   "image": "source/stall-bedding.jpeg",
+   "tile": 1.2
+  },
+  "oats": {
+   "image": "source/oats.jpeg",
+   "tile": 0.35
+  }
+ },
+ "sun": {
+  "azimuth": 205,
+  "elevation": 38
+ },
+ "sky": {
+  "clouds": 0,
+  "seed": 5
+ },
+ "terrain": {
+  "seed": 11,
+  "extent": 2000,
+  "near": {
+   "half": 120,
+   "step": 2
+  },
+  "growth": 1.055,
+  "profile": [
+   [
+    -2800,
+    900
+   ],
+   [
+    -1500,
+    620
+   ],
+   [
+    -600,
+    190
+   ],
+   [
+    -150,
+    16
+   ],
+   [
+    0,
+    -30
+   ],
+   [
+    250,
+    -150
+   ],
+   [
+    800,
+    -520
+   ],
+   [
+    1300,
+    -630
+   ],
+   [
+    2800,
+    -640
+   ]
+  ],
+  "noise": {
+   "scale": 700,
+   "octaves": 6,
+   "warp": 160,
+   "amp": [
+    [
+     -2800,
+     800
+    ],
+    [
+     -1400,
+     520
+    ],
+    [
+     -500,
+     180
+    ],
+    [
+     -150,
+     40
+    ],
+    [
+     150,
+     60
+    ],
+    [
+     600,
+     170
+    ],
+    [
+     1300,
+     90
+    ],
+    [
+     2800,
+     120
+    ]
+   ]
+  },
+  "gorges": [
+   {
+    "id": "west-stream",
+    "line": [
+     [
+      -200,
+      -1500
+     ],
+     [
+      -260,
+      -800
+     ],
+     [
+      -235,
+      -300
+     ],
+     [
+      -195,
+      80
+     ],
+     [
+      -140,
+      450
+     ],
+     [
+      -60,
+      850
+     ]
+    ],
+    "depth": 170,
+    "width": 150
+   },
+   {
+    "id": "east-stream",
+    "line": [
+     [
+      330,
+      -1600
+     ],
+     [
+      300,
+      -850
+     ],
+     [
+      255,
+      -320
+     ],
+     [
+      265,
+      150
+     ],
+     [
+      305,
+      520
+     ],
+     [
+      360,
+      850
+     ]
+    ],
+    "depth": 180,
+    "width": 160
+   }
+  ],
+  "valleys": [
+   {
+    "id": "river",
+    "line": [
+     [
+      -2800,
+      1350
+     ],
+     [
+      -1200,
+      1020
+     ],
+     [
+      -300,
+      920
+     ],
+     [
+      200,
+      870
+     ],
+     [
+      900,
+      720
+     ],
+     [
+      2800,
+      520
+     ]
+    ],
+    "y": -650,
+    "width": 480
+   }
+  ],
+  "plateau": {
+   "polygon": [
+    [
+     -64,
+     -6
+    ],
+    [
+     -61,
+     -33
+    ],
+    [
+     -20,
+     -33
+    ],
+    [
+     -9,
+     -49
+    ],
+    [
+     6,
+     -43
+    ],
+    [
+     41,
+     -32
+    ],
+    [
+     54,
+     -12
+    ],
+    [
+     51,
+     21
+    ],
+    [
+     40,
+     30
+    ],
+    [
+     12,
+     34
+    ],
+    [
+     -6,
+     41
+    ],
+    [
+     -4,
+     46
+    ],
+    [
+     -8,
+     64
+    ],
+    [
+     -28,
+     74
+    ],
+    [
+     -48,
+     66
+    ],
+    [
+     -51,
+     46
+    ],
+    [
+     -62,
+     34
+    ]
+   ],
+   "y": 0,
+   "cliff": 1.6,
+   "blend": 70,
+   "parapet": {
+    "height": 1.0,
+    "width": 0.5
+   }
+  },
+  "ledges": {
+   "step": 14,
+   "amount": 0.75,
+   "slope": [
+    0.65,
+    1.25
+   ],
+   "crag": 7,
+   "cragScale": 26,
+   "clear": [
+    3,
+    12
+   ]
+  },
+  "surfaces": {
+   "paving": "cobbles",
+   "meadow": "alpine",
+   "rock": "rock"
+  }
+ },
+ "regions": [
+  {
+   "id": "courtyards",
+   "type": "paving",
+   "polygon": [
+    [
+     -22.7,
+     37.3
+    ],
+    [
+     -42.7,
+     37.3
+    ],
+    [
+     -58,
+     29.3
+    ],
+    [
+     -58,
+     -4
+    ],
+    [
+     -54,
+     -4.7
+    ],
+    [
+     -54,
+     -27.3
+    ],
+    [
+     -16,
+     -27.3
+    ],
+    [
+     -8,
+     -34.7
+    ],
+    [
+     -2,
+     -42.7
+    ],
+    [
+     4,
+     -34.7
+    ],
+    [
+     37.3,
+     -26
+    ],
+    [
+     43.3,
+     -14.7
+    ],
+    [
+     48.7,
+     -9.3
+    ],
+    [
+     45.3,
+     18.7
+    ],
+    [
+     37.3,
+     24
+    ],
+    [
+     10.7,
+     28.7
+    ],
+    [
+     -21.3,
+     36
+    ]
+   ]
+  },
+  {
+   "id": "terrace",
+   "type": "gravel",
+   "polygon": [
+    [
+     -40,
+     37
+    ],
+    [
+     -24,
+     37
+    ],
+    [
+     -22,
+     46
+    ],
+    [
+     -26,
+     58
+    ],
+    [
+     -38,
+     58
+    ],
+    [
+     -43,
+     46
+    ]
+   ]
+  },
+  {
+   "id": "ward-green",
+   "type": "lawn",
+   "circle": [
+    -34,
+    12,
+    4.5
+   ],
+   "over": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "castle",
+   "type": "castle-shell",
+   "shell": "shell.json",
+   "model": "castle-shell.glb",
+   "texture": "source/castle-wall-texture.jpeg",
+   "roofSurface": "stoneroof",
+   "capSurface": "capstone"
+  },
+  {
+   "id": "keep",
+   "type": "building",
+   "label": "Keep",
+   "at": [
+    -35,
+    -16
+   ],
+   "yaw": 0,
+   "size": [
+    38,
+    22.6
+   ],
+   "storeyHeight": 7,
+   "walls": {
+    "thickness": 2.6,
+    "insideMaterial": "roughstone",
+    "inside": "#9a9184"
+   },
+   "shell": true,
+   "surround": {
+    "surface": "paving",
+    "width": 0.01
+   },
+   "doorColour": "#5a3b24",
+   "seed": 3,
+   "storeys": [
+    {
+     "windows": false,
+     "rooms": [
+      {
+       "id": "hall",
+       "rect": [
+        0,
+        0,
+        38,
+        22.6
+       ],
+       "floor": "flagstone"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        24,
+        22.6
+       ],
+       "width": 1.6
+      },
+      {
+       "at": [
+        38,
+        11.3
+       ],
+       "width": 1.6
+      }
+     ],
+     "furniture": [
+      {
+       "type": "hearth",
+       "at": [
+        2.6,
+        11.3
+       ],
+       "yaw": 90,
+       "w": 2.6,
+       "h": 1.8,
+       "d": 1.1
+      },
+      {
+       "type": "banner",
+       "at": [
+        2.6,
+        7.2
+       ],
+       "yaw": 90,
+       "w": 1.3,
+       "y": 3.2
+      },
+      {
+       "type": "banner",
+       "at": [
+        2.6,
+        15.4
+       ],
+       "yaw": 90,
+       "w": 1.3,
+       "y": 3.2
+      },
+      {
+       "type": "rug",
+       "surface": "rug",
+       "at": [
+        8.2,
+        11.3
+       ],
+       "yaw": 90,
+       "w": 7.0,
+       "d": 4.7
+      },
+      {
+       "type": "feastTable",
+       "at": [
+        8.0,
+        11.3
+       ],
+       "yaw": 90,
+       "w": 5.0,
+       "benches": "one",
+       "label": "high table",
+       "laid": true
+      },
+      {
+       "type": "highChair",
+       "at": [
+        6.9,
+        9.4
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "highChair",
+       "at": [
+        6.9,
+        13.2
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "candelabra",
+       "at": [
+        7.4,
+        7.7
+       ]
+      },
+      {
+       "type": "candelabra",
+       "at": [
+        7.4,
+        14.9
+       ]
+      },
+      {
+       "type": "feastTable",
+       "at": [
+        15.5,
+        7.4
+       ],
+       "w": 7.5,
+       "laid": true
+      },
+      {
+       "type": "feastTable",
+       "at": [
+        27.5,
+        7.4
+       ],
+       "w": 7.5,
+       "laid": true
+      },
+      {
+       "type": "feastTable",
+       "at": [
+        15.5,
+        15.2
+       ],
+       "w": 7.5,
+       "laid": true
+      },
+      {
+       "type": "feastTable",
+       "at": [
+        27.5,
+        15.2
+       ],
+       "w": 7.5,
+       "laid": true
+      },
+      {
+       "type": "chandelier",
+       "at": [
+        15.5,
+        11.3
+       ],
+       "drop": 2.6
+      },
+      {
+       "type": "chandelier",
+       "at": [
+        27.5,
+        11.3
+       ],
+       "drop": 2.6
+      },
+      {
+       "type": "tapestry",
+       "at": [
+        13,
+        2.6
+       ],
+       "w": 5.0,
+       "y": 2.4
+      },
+      {
+       "type": "tapestry",
+       "at": [
+        24.0,
+        2.6
+       ],
+       "w": 5.0,
+       "y": 2.4
+      },
+      {
+       "type": "tapestry",
+       "at": [
+        12,
+        20.0
+       ],
+       "yaw": 180,
+       "w": 4.5,
+       "y": 2.4
+      },
+      {
+       "type": "tapestry",
+       "at": [
+        30.0,
+        20.0
+       ],
+       "yaw": 180,
+       "w": 4.0,
+       "y": 2.4
+      },
+      {
+       "type": "sconce",
+       "at": [
+        20.5,
+        2.6
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        34.0,
+        2.6
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        19.5,
+        20.0
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "sconce",
+       "at": [
+        27.5,
+        20.0
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "chest",
+       "at": [
+        34.8,
+        5.0
+       ],
+       "yaw": -90,
+       "seat": true
+      },
+      {
+       "type": "chest",
+       "at": [
+        34.8,
+        17.6
+       ],
+       "yaw": -90,
+       "seat": true
+      },
+      {
+       "type": "minstrelGallery",
+       "at": [
+        35.4,
+        11.3
+       ],
+       "yaw": -90,
+       "w": 17.4,
+       "d": 3.1,
+       "y": 3.4,
+       "platform": {"x": 0.3, "w": 5.4, "back": 1.5, "h": 0.4},
+       "label": "minstrels' gallery"
+      }
+     ]
+    }
+   ],
+   "ceiling": {
+    "material": "timber"
+   },
+   "doorMaterial": "doorpanel",
+   "architrave": "oak"
+  },
+  {
+   "id": "chapel",
+   "type": "building",
+   "label": "Chapel",
+   "at": [
+    16.25,
+    11
+   ],
+   "yaw": 0,
+   "size": [
+    24.5,
+    10
+   ],
+   "storeyHeight": 9.5,
+   "walls": {
+    "thickness": 1.2,
+    "insideMaterial": "limewash",
+    "inside": "#e8e2d6"
+   },
+   "shell": true,
+   "surround": {
+    "surface": "paving",
+    "width": 0.01
+   },
+   "doorColour": "#5a3b24",
+   "seed": 3,
+   "storeys": [
+    {
+     "windows": false,
+     "rooms": [
+      {
+       "id": "chapel",
+       "rect": [
+        0,
+        0,
+        24.5,
+        10
+       ],
+       "floor": "flagstone"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        6,
+        0
+       ],
+       "width": 1.4
+      }
+     ],
+     "furniture": [
+      {
+       "type": "altar",
+       "at": [
+        21.85,
+        5
+       ],
+       "yaw": -90,
+       "back": 1.45
+      },
+      {
+       "type": "lancet",
+       "at": [
+        23.3,
+        5
+       ],
+       "yaw": -90,
+       "w": 1.0,
+       "y": 3.2,
+       "h": 3.78,
+       "point": 0.82,
+       "crop": [
+        0.039,
+        0.0109,
+        0.959,
+        0.9745
+       ]
+      },
+      {
+       "type": "candelabra",
+       "at": [
+        21.6,
+        2.2
+       ],
+       "h": 1.3
+      },
+      {
+       "type": "candelabra",
+       "at": [
+        21.6,
+        7.8
+       ],
+       "h": 1.3
+      },
+      {
+       "type": "lectern",
+       "at": [
+        19.6,
+        7.4
+       ],
+       "yaw": -120
+      },
+      {
+       "type": "chandelier",
+       "at": [
+        14.09,
+        5
+       ],
+       "r": 0.7,
+       "candles": 8,
+       "drop": 4.2
+      },
+      {
+       "type": "sconce",
+       "at": [
+        10.41,
+        1.2
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        14.09,
+        1.2
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        10.41,
+        8.8
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "sconce",
+       "at": [
+        14.09,
+        8.8
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "banner",
+       "at": [
+        23.3,
+        2.3
+       ],
+       "yaw": -90,
+       "w": 0.9,
+       "y": 2.6
+      },
+      {
+       "type": "banner",
+       "at": [
+        23.3,
+        7.7
+       ],
+       "yaw": -90,
+       "w": 0.9,
+       "y": 2.6
+      },
+      {
+       "type": "bench",
+       "at": [
+        9.5,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        9.5,
+        7.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        11.5,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        11.5,
+        7.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        13.5,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        13.5,
+        7.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        15.5,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        15.5,
+        7.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        17.5,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "bench",
+       "at": [
+        17.5,
+        7.0
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "label": "pews"
+      },
+      {
+       "type": "mural",
+       "at": [
+        3.042,
+        1.2
+       ],
+       "yaw": 0,
+       "w": 3.08,
+       "surface": "mural-1"
+      },
+      {
+       "type": "mural",
+       "at": [
+        3.042,
+        8.8
+       ],
+       "yaw": 180,
+       "w": 3.08,
+       "surface": "mural-3"
+      },
+      {
+       "type": "mural",
+       "at": [
+        6.725,
+        8.8
+       ],
+       "yaw": 180,
+       "w": 3.08,
+       "surface": "st-christopher",
+       "h": 3.85
+      },
+      {
+       "type": "mural",
+       "at": [
+        10.408,
+        1.2
+       ],
+       "yaw": 0,
+       "w": 3.08,
+       "surface": "mural-3"
+      },
+      {
+       "type": "mural",
+       "at": [
+        10.408,
+        8.8
+       ],
+       "yaw": 180,
+       "w": 3.08,
+       "surface": "mural-1"
+      },
+      {
+       "type": "mural",
+       "at": [
+        14.092,
+        1.2
+       ],
+       "yaw": 0,
+       "w": 3.08,
+       "surface": "mural-4"
+      },
+      {
+       "type": "mural",
+       "at": [
+        14.092,
+        8.8
+       ],
+       "yaw": 180,
+       "w": 3.08,
+       "surface": "mural-2"
+      },
+      {
+       "type": "mural",
+       "at": [
+        17.775,
+        1.2
+       ],
+       "yaw": 0,
+       "w": 3.08,
+       "surface": "mural-2"
+      },
+      {
+       "type": "mural",
+       "at": [
+        17.775,
+        8.8
+       ],
+       "yaw": 180,
+       "w": 3.08,
+       "surface": "mural-4"
+      },
+      {
+       "type": "mural",
+       "at": [
+        21.458,
+        1.2
+       ],
+       "yaw": 0,
+       "w": 3.08,
+       "surface": "mural-3"
+      },
+      {
+       "type": "mural",
+       "at": [
+        21.458,
+        8.8
+       ],
+       "yaw": 180,
+       "w": 3.08,
+       "surface": "mural-1"
+      }
+     ]
+    }
+   ],
+   "ceiling": {
+    "vault": {
+     "bays": 6,
+     "spring": 4.8,
+     "point": 1.3
+    }
+   },
+   "doorMaterial": "doorpanel",
+   "architrave": "oak"
+  },
+  {
+   "id": "kitchens",
+   "type": "building",
+   "label": "Kitchens",
+   "at": [
+    -8,
+    18
+   ],
+   "yaw": 0,
+   "size": [
+    22,
+    12
+   ],
+   "storeyHeight": 4.5,
+   "walls": {
+    "thickness": 1.0,
+    "insideMaterial": "roughstone",
+    "inside": "#a59d90"
+   },
+   "shell": true,
+   "surround": {
+    "surface": "paving",
+    "width": 0.01
+   },
+   "doorColour": "#5a3b24",
+   "seed": 3,
+   "storeys": [
+    {
+     "windows": false,
+     "rooms": [
+      {
+       "id": "kitchen",
+       "rect": [
+        0,
+        0,
+        14,
+        12
+       ],
+       "floor": "flagstone"
+      },
+      {
+       "id": "pantry",
+       "rect": [
+        14,
+        0,
+        22,
+        12
+       ],
+       "floor": "flagstone"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        7,
+        0
+       ],
+       "width": 1.2
+      },
+      {
+       "at": [
+        14,
+        6
+       ],
+       "width": 0.9,
+       "swing": 1
+      }
+     ],
+     "furniture": [
+      {
+       "type": "hearth",
+       "at": [
+        1.0,
+        6
+       ],
+       "yaw": 90,
+       "w": 2.8,
+       "h": 1.6,
+       "d": 1.2,
+       "intensity": 7,
+       "range": 12
+      },
+      {
+       "type": "trestleTable",
+       "at": [
+        7.5,
+        6
+       ],
+       "w": 3.2,
+       "d": 1.1
+      },
+      {
+       "type": "bench",
+       "at": [
+        7.5,
+        4.9
+       ],
+       "w": 2.6
+      },
+      {
+       "type": "crockShelf",
+       "at": [
+        9.5,
+        1.15
+       ],
+       "w": 2.6
+      },
+      {
+       "type": "crockShelf",
+       "at": [
+        20.85,
+        6
+       ],
+       "yaw": -90,
+       "w": 2.4
+      },
+      {
+       "type": "crockShelf",
+       "at": [
+        18,
+        10.85
+       ],
+       "yaw": 180,
+       "w": 2.4
+      },
+      {
+       "type": "chest",
+       "at": [
+        16,
+        1.5
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        7.5,
+        11.0
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "sconce",
+       "at": [
+        18,
+        1.0
+       ]
+      }
+     ]
+    }
+   ],
+   "ceiling": {
+    "material": "timber"
+   },
+   "doorMaterial": "doorpanel",
+   "doorMaterialInside": true,
+   "architrave": "oak"
+  },
+  {
+   "id": "stables",
+   "type": "building",
+   "label": "Stables",
+   "at": [
+    38.85,
+    7
+   ],
+   "yaw": 0,
+   "size": [
+    8.3,
+    19
+   ],
+   "storeyHeight": 3.4,
+   "walls": {
+    "thickness": 0.8,
+    "insideMaterial": "roughstone",
+    "inside": "#a59d90"
+   },
+   "shell": true,
+   "surround": {
+    "surface": "paving",
+    "width": 0.01
+   },
+   "doorColour": "#5a3b24",
+   "seed": 3,
+   "ceiling": {
+    "material": "timber"
+   },
+   "doorMaterial": "doorpanel",
+   "doorMaterialInside": true,
+   "architrave": "oak",
+   "storeys": [
+    {
+     "windows": false,
+     "rooms": [
+      {
+       "id": "tack room",
+       "rect": [
+        0,
+        0,
+        8.3,
+        3.6
+       ],
+       "floor": "flagstone"
+      },
+      {
+       "id": "stable",
+       "rect": [
+        0,
+        3.6,
+        8.3,
+        19
+       ],
+       "floor": "flagstone"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        0,
+        2.2
+       ],
+       "width": 1.0
+      },
+      {
+       "at": [
+        0,
+        9.0
+       ],
+       "width": 2.0
+      },
+      {
+       "at": [
+        3.5,
+        3.6
+       ],
+       "width": 0.9,
+       "swing": 1
+      }
+     ],
+     "furniture": [
+      {
+       "type": "stalls",
+       "at": [
+        5.6,
+        10.95
+       ],
+       "yaw": -90,
+       "n": 7,
+       "stall": 1.6,
+       "box": 3.2,
+       "d": 3.8
+      },
+      {
+       "type": "saddleRack",
+       "at": [
+        7.5,
+        2.2
+       ],
+       "yaw": -90,
+       "n": 3,
+       "w": 2.4
+      },
+      {
+       "type": "chest",
+       "at": [
+        4.5,
+        1.25
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        6.1,
+        0.8
+       ]
+      },
+      {
+       "type": "sconce",
+       "at": [
+        0.8,
+        6.0
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "sconce",
+       "at": [
+        0.8,
+        13.5
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "sconce",
+       "at": [
+        4.5,
+        18.2
+       ],
+       "yaw": 180
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "west-range",
+   "type": "building",
+   "label": "West range",
+   "at": [
+    -50.35,
+    11.5
+   ],
+   "yaw": 0,
+   "size": [
+    12.7,
+    31
+   ],
+   "storeyHeight": 4.2,
+   "walls": {
+    "thickness": 1.3,
+    "insideMaterial": "roughstone",
+    "inside": "#a59d90"
+   },
+   "shell": true,
+   "surround": {
+    "surface": "paving",
+    "width": 0.01
+   },
+   "doorColour": "#5a3b24",
+   "seed": 5,
+   "storeys": [
+    {
+     "windows": false,
+     "rooms": [
+      {
+       "id": "storeroom",
+       "rect": [
+        0,
+        0,
+        12.7,
+        10
+       ],
+       "floor": "flagstone"
+      },
+      {
+       "id": "alehouse",
+       "rect": [
+        0,
+        10,
+        12.7,
+        22
+       ],
+       "floor": "flagstone"
+      },
+      {
+       "id": "buttery",
+       "rect": [
+        0,
+        22,
+        12.7,
+        31
+       ],
+       "floor": "flagstone"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        12.7,
+        16
+       ],
+       "width": 1.2
+      },
+      {
+       "at": [
+        3.5,
+        22
+       ],
+       "width": 0.9,
+       "swing": 1
+      },
+      {
+       "at": [
+        9.5,
+        10
+       ],
+       "width": 0.9,
+       "swing": 1
+      }
+     ],
+     "furniture": [
+      {
+       "type": "hearth",
+       "at": [
+        1.3,
+        16
+       ],
+       "yaw": 90,
+       "w": 2.4,
+       "h": 1.5,
+       "d": 1.1,
+       "intensity": 6,
+       "range": 11
+      },
+      {
+       "type": "aleBoard",
+       "at": [
+        7.2,
+        21.25
+       ],
+       "yaw": 180,
+       "w": 2.6,
+       "bare": true
+      },
+      {
+       "type": "casks",
+       "at": [
+        4.6,
+        10.7
+       ],
+       "bench": 0.7,
+       "n": 4
+      },
+      {
+       "type": "aleTable",
+       "at": [
+        4.6,
+        19.0
+       ],
+       "bare": true
+      },
+      {
+       "type": "feastTable",
+       "at": [
+        9.2,
+        18
+       ],
+       "w": 3,
+       "d": 0.6
+      },
+      {
+       "type": "sconce",
+       "at": [
+        11.4,
+        12.5
+       ],
+       "yaw": -90
+      },
+      {
+       "type": "sconce",
+       "at": [
+        11.4,
+        19.5
+       ],
+       "yaw": -90
+      },
+      {
+       "type": "sconce",
+       "at": [
+        1.3,
+        12.2
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "sconce",
+       "at": [
+        1.3,
+        19.8
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "chequerSign",
+       "at": [
+        13.45,
+        17.4
+       ]
+      },
+      {
+       "type": "casks",
+       "at": [
+        6.5,
+        29.4
+       ],
+       "yaw": 180,
+       "n": 6
+      },
+      {
+       "type": "casks",
+       "at": [
+        10.8,
+        26.5
+       ],
+       "yaw": -90,
+       "n": 3
+      },
+      {
+       "type": "crockShelf",
+       "at": [
+        6.0,
+        22.5
+       ],
+       "yaw": 0,
+       "w": 2.2
+      },
+      {
+       "type": "sconce",
+       "at": [
+        1.3,
+        26.5
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "chest",
+       "at": [
+        4.0,
+        1.9
+       ]
+      },
+      {
+       "type": "crockShelf",
+       "at": [
+        7.5,
+        1.5
+       ],
+       "w": 2.4
+      },
+      {
+       "type": "chest",
+       "at": [
+        2.2,
+        6.0
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "sconce",
+       "at": [
+        11.4,
+        5.0
+       ],
+       "yaw": -90
+      }
+     ]
+    }
+   ],
+   "ceiling": {
+    "material": "timber"
+   },
+   "doorMaterial": "doorpanel",
+   "doorMaterialInside": true,
+   "architrave": "oak"
+  },
+  {
+   "id": "ward-tree",
+   "type": "tree",
+   "species": "pine",
+   "at": [
+    -34,
+    12
+   ],
+   "height": 11,
+   "seed": 3,
+   "leaves": 2.4
+  },
+  {
+   "id": "terrace-tree-1",
+   "type": "tree",
+   "species": "pine",
+   "at": [
+    -12,
+    52
+   ],
+   "height": 13,
+   "seed": 5
+  },
+  {
+   "id": "terrace-tree-2",
+   "type": "tree",
+   "species": "pine",
+   "at": [
+    -44,
+    60
+   ],
+   "height": 12,
+   "seed": 8
+  },
+  {
+   "id": "ward-bench",
+   "type": "bench",
+   "at": [
+    -31,
+    17
+   ],
+   "faceToward": [
+    -30,
+    5
+   ]
+  },
+  {
+   "id": "terrace-bench-1",
+   "type": "bench",
+   "at": [
+    -16,
+    62
+   ],
+   "faceToward": [
+    10,
+    120
+   ]
+  },
+  {
+   "id": "terrace-bench-2",
+   "type": "bench",
+   "at": [
+    -40,
+    68
+   ],
+   "faceToward": [
+    -60,
+    130
+   ]
+  }
+ ],
+ "spawns": [
+  {
+   "id": "terrace",
+   "at": [
+    -31,
+    60
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "gate",
+   "at": [
+    -32,
+    38
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "inner-ward",
+   "at": [
+    -30,
+    10
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "bailey",
+   "at": [
+    12,
+    -8
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "north-tower",
+   "at": [
+    -2,
+    -27
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "east-bastion",
+   "at": [
+    34,
+    -9
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "wall-walk",
+   "at": [
+    22.8,
+    -28.1
+   ],
+   "y": 8,
+   "yaw": 75
+  }
+ ],
+ "animals": [
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    2.05
+   ],
+   "yaw": 90,
+   "clip": "idle",
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "phase": 0.0,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    3.65
+   ],
+   "yaw": 90,
+   "clip": "idle_2",
+   "tint": [
+    0.82,
+    0.78,
+    0.76
+   ],
+   "phase": 2.59,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    5.25
+   ],
+   "yaw": 90,
+   "clip": "idle_headlow",
+   "tint": [
+    1.06,
+    1.0,
+    0.94
+   ],
+   "phase": 1.88,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    6.85
+   ],
+   "yaw": 90,
+   "clip": "idle",
+   "tint": [
+    0.92,
+    0.9,
+    0.88
+   ],
+   "phase": 1.17,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    8.45
+   ],
+   "yaw": 90,
+   "clip": "idle_2",
+   "tint": [
+    1.1,
+    1.04,
+    0.96
+   ],
+   "phase": 0.46,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    10.05
+   ],
+   "yaw": 90,
+   "clip": "idle",
+   "tint": [
+    0.7,
+    0.68,
+    0.7
+   ],
+   "phase": 3.05,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "at": [
+    40.45,
+    11.65
+   ],
+   "yaw": 90,
+   "clip": "idle_headlow",
+   "tint": [
+    1.0,
+    0.96,
+    0.9
+   ],
+   "phase": 2.34,
+   "scale": 1.12
+  },
+  {
+   "kind": "horse",
+   "coat": "bay",
+   "label": "the lord's war-horse",
+   "at": [
+    40.35,
+    14.05
+   ],
+   "yaw": 90,
+   "scale": 1.2,
+   "clip": "idle",
+   "tint": [
+    0.62,
+    0.58,
+    0.58
+   ],
+   "phase": 1.1
+  }
+ ]
+}

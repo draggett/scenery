@@ -1,0 +1,6 @@
+{
+  "format": "scenery-site/1", "name": "Preview room", "notes": "The castle's bounds, paved, with nothing on them.",
+  "bounds": [[-66, -52], [56, 76]], "sun": { "azimuth": 205, "elevation": 42 }, "sky": { "clouds": 0, "seed": 1 },
+  "regions": [{ "id": "floor", "type": "paving", "polygon": [[-66, -52], [56, -52], [56, 76], [-66, 76]] }],
+  "hedges": [], "objects": [], "spawns": [{ "id": "middle", "at": [0, 0], "yaw": 0 }]
+}

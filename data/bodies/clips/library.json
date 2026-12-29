@@ -1,0 +1,88 @@
+{
+ "clips": [
+  {
+   "id": "style_neutral",
+   "label": "standing: neutral",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 15.0
+  },
+  {
+   "id": "style_akimbo",
+   "label": "standing: hands on hips",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 11.9
+  },
+  {
+   "id": "style_armsfolded",
+   "label": "standing: arms folded",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 17.3
+  },
+  {
+   "id": "style_handsinpockets",
+   "label": "standing: hands in pockets",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 19.1
+  },
+  {
+   "id": "style_waving",
+   "label": "standing: waving",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 12.9
+  },
+  {
+   "id": "style_proud",
+   "label": "standing: proud",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 7.4
+  },
+  {
+   "id": "style_elated",
+   "label": "standing: elated",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 8.0
+  },
+  {
+   "id": "style_onphoneleft",
+   "label": "standing: on the phone",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 15.9
+  },
+  {
+   "id": "style_old",
+   "label": "standing: old",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 24.1
+  },
+  {
+   "id": "style_wigglehips",
+   "label": "standing: wiggling hips",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 21.8
+  },
+  {
+   "id": "style_robot",
+   "label": "standing: robot",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 14.6
+  },
+  {
+   "id": "style_zombie",
+   "label": "standing: zombie",
+   "dataset": "100style",
+   "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0)",
+   "duration": 17.5
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "candles-script",
+  "api": "1.2",
+  "version": "0.1.0",
+  "title": "Light a candle",
+  "describe": "The chapel's votive candles, as an activity script on trial (notes/activity-scripts.md): the same as the candles activity, its behaviour written in candles.act. Load it with ?activities=candles-script.",
+  "where": "place:chapel",
+  "reach": 15,
+  "roles": {
+    "visitor": { "count": [0, 32], "cast": ["visitor"], "skills": ["walkTo", "step", "reach", "shot"] }
+  },
+  "scenery": {
+    "chapel": { "find": { "building": "chapel" } },
+    "stand": { "prop": "votive-stand", "in": "chapel", "at": [6.7, 8.25], "yaw": 180 }
+  },
+  "script": "candles.act",
+  "objects": "objects.js",
+  "precedence": {
+    "priority": 10,
+    "channels": { "visitor": ["legs"] },
+    "yieldsTo": ["safety", "visitor-command"],
+    "onVacate": { "visitor": "release" }
+  },
+  "licence": "Code and props: this project's own (procedural)."
+}

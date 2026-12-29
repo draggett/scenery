@@ -1,0 +1,26 @@
+{
+  "format": "scenery-package/1",
+  "name": "mountain-terrain",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "mountain ground from the site's terrain: a height field from hand-placed features and ridged noise, a flat plateau with a crag round it, a parapet at its edge (shaded by the renderer's procId 13)",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/mesh-gpu.js procId 13)",
+  "entry": "packages/mountain-terrain/index.js",
+  "builds": [
+    {
+      "object": "terrain",
+      "type": "nature.terrain.mountain",
+      "from": "terrain",
+      "order": 5
+    }
+  ],
+  "requires": [],
+  "files": [
+    {
+      "path": "packages/mountain-terrain/index.js",
+      "sha256": "0e74b763bd1b1a0602e53179526ef9777be604971a6fdfd2c2897c32ec25772f"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project"
+}

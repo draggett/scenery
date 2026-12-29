@@ -1,0 +1,28 @@
+{
+  "format": "scenery-package/1",
+  "name": "park-bench",
+  "version": "1.0.1",
+  "kind": "generator",
+  "title": "the park's bench: wooden slats on an iron frame, two seats",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/park-bench/index.js",
+  "builds": [
+    {
+      "object": "bench",
+      "type": "furniture.seating.bench",
+      "order": 20
+    }
+  ],
+  "requires": [],
+  "files": [
+    {
+      "path": "packages/park-bench/index.js",
+      "sha256": "d752a72023b9d84d2915a28fa0393533605f51656acbc4d357796fc007904ac7"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project",
+  "affords": {
+    "seats": "OMI_seat"
+  }
+}

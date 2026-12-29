@@ -1,0 +1,94 @@
+{
+ "id": "water-jug",
+ "api": "1.2",
+ "version": "1.0.0",
+ "title": "Water jug",
+ "describe": "Take the jug, fill it at the cask, pour a cup of water, and drink it. A small worked example of things that are carried, poured, drunk from, and of made-up people.",
+ "where": [
+  -49.5,
+  0,
+  12.2
+ ],
+ "reach": 14,
+ "roles": {
+  "visitor": {
+   "count": [
+    0,
+    32
+   ],
+   "cast": [
+    "visitor"
+   ],
+   "skills": [
+    "walkTo",
+    "step",
+    "reach",
+    "face"
+   ]
+  }
+ },
+ "script": "water-jug.act",
+ "objects": "objects.json",
+ "licence": "CC0-1.0",
+ "scenery": {
+  "board": {
+   "in": "west-range",
+   "at": [
+    7.2,
+    0.95,
+    21.1
+   ],
+   "yaw": 180
+  },
+  "table": {
+   "in": "west-range",
+   "at": [
+    9.55,
+    0.74,
+    18.45
+   ],
+   "yaw": -90
+  },
+  "cask": {
+   "in": "west-range",
+   "at": [
+    4.24,
+    0,
+    10.7
+   ],
+   "yaw": 0
+  },
+  "s1": {
+   "in": "west-range",
+   "at": [
+    4.08,
+    19.0
+   ],
+   "yaw": 90
+  },
+  "s2": {
+   "in": "west-range",
+   "at": [
+    5.12,
+    19.0
+   ],
+   "yaw": -90
+  },
+  "stand": {
+   "in": "west-range",
+   "at": [
+    6.6,
+    17.4
+   ],
+   "yaw": 0
+  },
+  "t1": {
+   "in": "west-range",
+   "at": [
+    4.5,
+    0.74,
+    19.2
+   ]
+  }
+ }
+}

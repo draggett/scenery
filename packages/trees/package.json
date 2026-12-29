@@ -1,0 +1,29 @@
+{
+  "format": "scenery-package/1",
+  "name": "trees",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "procedural trees, six species as parameter sets, leaf cards",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/trees/index.js",
+  "builds": [
+    {
+      "object": "tree",
+      "type": "nature.tree",
+      "order": 40
+    }
+  ],
+  "requires": [],
+  "files": [
+    {
+      "path": "packages/trees/index.js",
+      "sha256": "00275db75efe6a69be26d5f587aac05ec66b3534431b0dc93c2fee250200c54a"
+    },
+    {
+      "path": "js/trees.js",
+      "sha256": "c44a5aaf40808dd2855e687b9f401a411882558f8a94e7012fcdb34adb883709"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project"
+}

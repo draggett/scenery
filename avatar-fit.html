@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avatar fit: the figure against its pictures</title>
+<!--
+  Dave, 11 Dec: "a better way to work on the figures that provides greater fidelity to the guide images ... one or more
+  tools we could make to assist this process". The figure, drawn by the game's own renderer in its rest pose (the
+  pictures' A-pose), from each picture's camera: front and back from the guide frame the pictures were made over
+  (scenes/castle/source/avatars/guides/<body>-frame.json), the side views from a camera found by fitting the outline.
+  Side by side, faded over the picture, or as differences, with scores: how well the outlines agree, and the
+  colours where they do. Click to mark something wrong: the mark keeps the picture's pixel, the note, and the point on
+  the figure under it (its vertex, rest position, bone), saved (from this machine only) to
+  scenes/castle/source/avatars/fit/<figure>-marks.json. notes/medieval-avatars.md says more.
+-->
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #1d1f24; color: #ddd; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 8px 12px; background: #2a2d34; }
+  header label { display: flex; gap: 6px; align-items: center; }
+  select, button, input[type=text] { font: inherit; }
+  #panels { display: flex; gap: 8px; padding: 8px; align-items: flex-start; }
+  .panel { position: relative; flex: 1; min-width: 0; }
+  .panel canvas { width: 100%; height: auto; display: block; background: #fff; cursor: crosshair; }
+  .panel .cap { font-size: 12px; color: #aaa; margin-bottom: 3px; }
+  #side { width: 300px; flex: none; }
+  #scores div { margin: 3px 0; }
+  #scores b { color: #fff; }
+  #marks { list-style: none; padding: 0; margin: 8px 0; max-height: 50vh; overflow: auto; }
+  #marks li { display: flex; gap: 6px; align-items: flex-start; padding: 4px 0; border-bottom: 1px solid #333; }
+  #marks li span.n { background: #e33; color: #fff; border-radius: 9px; min-width: 18px; text-align: center; font-size: 12px; }
+  #marks li .t { flex: 1; }
+  #marks li .w { font-size: 11px; color: #999; }
+  #note { display: none; margin-top: 8px; }
+  #note input { width: 100%; box-sizing: border-box; }
+  #status { color: #9c9; font-size: 12px; min-height: 1.2em; }
+  #gpu { position: absolute; left: -10000px; top: 0; }
+  .key { font-size: 12px; color: #aaa; }
+  .key i { display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 8px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<header>
+  <label>Figure <select id="figure"></select></label>
+  <label>View <select id="view"></select></label>
+  <label>Show <select id="mode">
+    <option value="render">the figure</option>
+    <option value="fade">faded over the picture</option>
+    <option value="outline">outline difference</option>
+    <option value="colour">colour difference</option>
+    <option value="sheet">diff sheet: the worst places</option>
+  </select></label>
+  <label id="fadeL">Fade <input id="fade" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+  <button id="fit" title="Search for the camera that best fits this picture's outline (side views)">Fit camera</button>
+  <button id="refresh">Refresh</button>
+  <span id="status"></span>
+</header>
+<div id="panels">
+  <div class="panel"><div class="cap">Picture (click to mark)</div><canvas id="pic"></canvas></div>
+  <div class="panel"><div class="cap" id="cap2">The figure</div><canvas id="out"></canvas></div>
+  <div id="side">
+    <div id="scores"></div>
+    <div class="key" id="key"></div>
+    <div id="note"><div>Note for mark <b id="noteN"></b>:</div><input id="noteText" type="text" placeholder="what is wrong here (Enter to save, Esc to drop)"></div>
+    <ul id="marks"></ul>
+  </div>
+</div>
+<canvas id="gpu"></canvas>
+<script type="module">
+import { MeshRenderer } from './js/mesh-gpu.js';
+import { Avatar, OUTFITS } from './js/avatar.js';
+import { lookAt, multiply } from './js/mat4.js';
+
+const $ = (id) => document.getElementById(id);
+const SRC = 'scenes/castle/source/avatars/';
+const BODY = { sports_male_01: 'Sports_Male_01', sports_female_01: 'Sports_Female_01' };
+const KEY = { r: 1, g: 0, b: 1, a: 1 };                       // (the clear colour: where the figure is not)
+const figures = Object.keys(OUTFITS).filter((k) => /^(lord|lady|monk|nun|groom|rider|alewife)$/.test(k) || OUTFITS[k].guide);
+figures.forEach((f) => $('figure').add(new Option(f, f)));
+
+const gpuCanvas = $('gpu');
+const renderer = await MeshRenderer.create(gpuCanvas);
+renderer.noShadows = true; renderer.clearColor = KEY;
+
+let S = null;                                                  // this figure: { name, av, h, frame, pics, views, marks }
+let view = 'front', cam = null, settle = 0, pending = null;
+
+/** An orthographic projection, GL clip conventions (as js/mat4.js perspective). */
+function ortho(hw, hh, near, far) {
+  const m = new Float32Array(16);
+  m[0] = 1 / hw; m[5] = 1 / hh; m[10] = -2 / (far - near); m[14] = -(far + near) / (far - near); m[15] = 1;
+  return m;
+}
+/** Rest space (z up, the front at -y) to the game's (y up, the front at +z). */
+const toGame = (p) => [p[0], p[2], -p[1]];
+
+/** A camera: from yaw (0: in front), its half height (m) and the point at the picture's centre (game space). */
+function makeCam({ yaw, hh, T }, W, H) {
+  const d = [Math.sin(yaw), 0, Math.cos(yaw)], eye = [T[0] + 5 * d[0], T[1], T[2] + 5 * d[2]];
+  const c = { yaw, hh, T, W, H, eye, view: lookAt(eye, T, [0, 1, 0]), proj: ortho(hh * W / H, hh, 0.1, 20) };
+  c.vp = multiply(c.proj, c.view);
+  renderer.setLights({ sun: { direction: [-d[0] * 0.8 + 0.2, -0.5, -d[2] * 0.8], colour: [1, 1, 1], intensity: 1.1 }, sky: [0.62, 0.62, 0.64], ground: [0.42, 0.4, 0.38] }, 1);
+  return c;
+}
+/** A game-space point to the picture's pixels, and its depth. */
+function project(c, g) {
+  const m = c.vp, x = m[0] * g[0] + m[4] * g[1] + m[8] * g[2] + m[12], y = m[1] * g[0] + m[5] * g[1] + m[9] * g[2] + m[13], z = m[2] * g[0] + m[6] * g[1] + m[10] * g[2] + m[14];
+  return [(x + 1) / 2 * c.W, (1 - y) / 2 * c.H, z];
+}
+
+async function loadImage(url) {
+  const r = await fetch(url); if (!r.ok) return null;
+  return createImageBitmap(await r.blob());
+}
+function pixels(img, W, H) {
+  const c = new OffscreenCanvas(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
+  return x.getImageData(0, 0, W, H);
+}
+/** The picture's figure: not its white background, flooded in from the edges (so white fur inside it stays in). */
+function pictureMask(id) {
+  const { width: W, height: H, data: d } = id, bg = new Uint8Array(W * H), m = new Uint8Array(W * H), st = [];
+  const pale = (i) => Math.min(d[4 * i], d[4 * i + 1], d[4 * i + 2]) > 226 && Math.max(d[4 * i], d[4 * i + 1], d[4 * i + 2]) - Math.min(d[4 * i], d[4 * i + 1], d[4 * i + 2]) < 18;
+  for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
+  while (st.length) { const i = st.pop(); if (bg[i] || !pale(i)) continue; bg[i] = 1; const x = i % W; if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < W * (H - 1)) st.push(i + W); }
+  for (let i = 0; i < W * H; i++) m[i] = bg[i] ? 0 : 1;
+  return m;
+}
+const renderMask = (id) => { const d = id.data, m = new Uint8Array(id.width * id.height); for (let i = 0; i < m.length; i++) m[i] = !(d[4 * i] > 200 && d[4 * i + 1] < 60 && d[4 * i + 2] > 200) ? 1 : 0; return m; };
+
+async function loadFigure(name) {
+  setStatus(`loading ${name}…`);
+  if (S) { const old = S; S = null; cam = null; renderer.removeAvatar(old.h); }
+  const av = await Avatar.load(name), base = OUTFITS[name].base, body = BODY[base] || base;
+  av.pos = [0, 0, 0]; av.yaw = 0; av.update(0);
+  const h = renderer.addAvatar(av);
+  const frame = await (await fetch(`${SRC}guides/${base}-frame.json`)).json();
+  const pics = {};
+  for (const v of ['front', 'back', 'side']) { const img = await loadImage(`${SRC}${name}-${v}.jpeg`) || await loadImage(`${SRC}${name}-${v}.png`); if (img) pics[v] = img; }   // (the nun's are PNG)
+  const rv = await fetch(`${SRC}fit/${name}-views.json`); const views = rv.ok ? await rv.json() : {};
+  const r = await fetch(`${SRC}fit/${name}-marks.json`); const marks = r.ok ? await r.json() : [];
+  S = { name, body, av, h, frame, pics, views: views || {}, marks };
+  $('view').innerHTML = ''; Object.keys(pics).forEach((v) => $('view').add(new Option(v, v)));
+  await setView(pics[view] ? view : 'front');
+}
+/** This view's camera: saved by a fit, or the guide frame's (front and back), or a first guess. */
+function viewCam(v) {
+  const img = S.pics[v], W = img.width, H = img.height, f = S.frame, sv = S.views[v];
+  if (sv) return makeCam(sv, W, H);
+  const T = toGame(f.centre);
+  // (the side: a true profile where the guides have one (side_from: the camera's side, py/blender/avatar_guides.py; the
+  // monk on, 13 Dec), else the lord's and lady's three-quarter view)
+  const side = f.side_from ? (f.side_from === '+x' ? Math.PI / 2 : -Math.PI / 2) : -1.17;
+  return makeCam({ yaw: v === 'back' ? Math.PI : v === 'side' ? side : 0, hh: f.ortho_scale / 2, T }, W, H);
+}
+async function setView(v) {
+  view = v; $('view').value = v;
+  cam = viewCam(v);
+  const img = S.pics[v]; for (const c of [$('pic'), $('out')]) { c.width = img.width; c.height = img.height; }
+  renderer.resize(img.width, img.height);
+  S.picPix = pixels(img, img.width, img.height); S.picMask = pictureMask(S.picPix);
+  $('fit').disabled = false;
+  await frames(90);                                            // (the skirt let fall and settle first)
+  await compare(); setStatus('');
+}
+
+let lastPix = null;
+function frame() {
+  requestAnimationFrame(frame);                                // (first: an error drawing one frame stops none after it)
+  if (S && cam) {
+    S.av.update(0);
+    renderer.updateAvatar(S.h, 0, [0, 0]);
+    renderer.render(cam);
+    if (pending) { const p = pending; pending = null; const x = new OffscreenCanvas(cam.W, cam.H).getContext('2d', { willReadFrequently: true }); x.drawImage(gpuCanvas, 0, 0); p(x.getImageData(0, 0, cam.W, cam.H)); }
+  }
+}
+requestAnimationFrame(frame);
+const grab = () => new Promise((res) => { pending = res; });
+const frames = (n) => new Promise((res) => { let k = 0; const t = () => (++k >= n ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); });
+
+async function compare() {
+  const id = await grab();
+  // (shown drawn over white, as the pictures are: a sheer veil lets the key colour through, Dave 11 Dec; the outline
+  // still from the key colour)
+  renderer.clearColor = { r: 1, g: 1, b: 1, a: 1 }; await frames(2); lastPix = await grab(); renderer.clearColor = KEY; await frames(2);
+  const W = id.width, H = id.height, rm = renderMask(id), pm = S.picMask, P = S.picPix.data, R = lastPix.data;
+  let both = 0, onlyP = 0, onlyR = 0, dsum = 0;
+  for (let i = 0; i < W * H; i++) {
+    if (pm[i] && rm[i]) { both++; dsum += Math.hypot(P[4 * i] - R[4 * i], P[4 * i + 1] - R[4 * i + 1], P[4 * i + 2] - R[4 * i + 2]); }
+    else if (pm[i]) onlyP++; else if (rm[i]) onlyR++;
+  }
+  const all = both + onlyP + onlyR, pic = both + onlyP;
+  S.score = { iou: both / all, missing: onlyP / pic, extra: onlyR / pic, colour: dsum / Math.max(1, both) / 441.7 };
+  S.rmask = rm;
+  draw();
+}
+
+/**
+ * The diff sheet (Dave, 11 Dec: "We definitely need a better way for you to dress the figures with greater fidelity
+ * without me needing to point out the differences"): where the figure and the picture disagree, ranked, so that each
+ * is found and fixed before anyone has to point it out. Three kinds of disagreement, per 16 px cell:
+ *   colour: the mean colour distance where both cover (blurred over the cell: a texture's grain matters less);
+ *   edges: the picture's edges (luminance gradient, Sobel) with none of the figure's within 3 px, and the figure's
+ *     with none of the picture's: a stripe in the wrong place, a break, a curve that should be straight, a missing
+ *     band, show here though their colour is close;
+ *   outline: the picture's figure not covered, or the figure outside it.
+ * The cells are ranked by the sum (weights: colour 1, edges 1.5, outline 1), the ten worst kept, none within two
+ * cells of a worse one. Each comes with its height (m) and its place across (m, + to the picture's right).
+ */
+function sheetData() {
+  const W = lastPix.width, H = lastPix.height, P = S.picPix.data, R = lastPix.data, pm = S.picMask, rm = S.rmask, N = W * H;
+  const lum = (D) => { const L = new Float32Array(N); for (let i = 0; i < N; i++) L[i] = 0.3 * D[4 * i] + 0.59 * D[4 * i + 1] + 0.11 * D[4 * i + 2]; return L; };
+  const edges = (L, m) => { const e = new Uint8Array(N); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!m[i]) continue;
+    const gx = L[i - W + 1] + 2 * L[i + 1] + L[i + W + 1] - L[i - W - 1] - 2 * L[i - 1] - L[i + W - 1], gy = L[i + W - 1] + 2 * L[i + W] + L[i + W + 1] - L[i - W - 1] - 2 * L[i - W] - L[i - W + 1];
+    e[i] = Math.hypot(gx, gy) > 140 ? 1 : 0; } return e; };
+  const dilate = (e, r) => { const a = new Uint8Array(N), b = new Uint8Array(N);
+    for (let y = 0; y < H; y++) { let c = 0; for (let x = -r; x < W; x++) { if (x + r < W && e[y * W + x + r]) c++; if (x - r - 1 >= 0 && e[y * W + x - r - 1]) c--; if (x >= 0) a[y * W + x] = c > 0; } }
+    for (let x = 0; x < W; x++) { let c = 0; for (let y = -r; y < H; y++) { if (y + r < H && a[(y + r) * W + x]) c++; if (y - r - 1 >= 0 && a[(y - r - 1) * W + x]) c--; if (y >= 0) b[y * W + x] = c > 0; } }
+    return b; };
+  const both = new Uint8Array(N); for (let i = 0; i < N; i++) both[i] = pm[i] && rm[i];
+  const ep = edges(lum(P), both), er = edges(lum(R), both), dp = dilate(ep, 3), dr = dilate(er, 3);
+  const C = 16, cw = Math.ceil(W / C), ch = Math.ceil(H / C), cells = [];
+  for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
+    let n = 0, col = 0, eMiss = 0, eExtra = 0, out = 0, pr = [0, 0, 0], rr = [0, 0, 0];
+    for (let y = cy * C; y < Math.min(H, cy * C + C); y++) for (let x = cx * C; x < Math.min(W, cx * C + C); x++) {
+      const i = y * W + x, k = 4 * i;
+      if (both[i]) { n++; for (let j = 0; j < 3; j++) { pr[j] += P[k + j]; rr[j] += R[k + j]; } if (ep[i] && !dr[i]) eMiss++; if (er[i] && !dp[i]) eExtra++; }
+      else if (pm[i] || rm[i]) out++;
+    }
+    if (n) col = Math.hypot(pr[0] - rr[0], pr[1] - rr[1], pr[2] - rr[2]) / n / 441.7;
+    const A = C * C, colour = n > A / 4 ? 2.5 * col : 0, edge = (eMiss + eExtra) / C / 2, outline = out / A;
+    cells.push({ cx, cy, colour, edge, outline, eMiss, eExtra, score: colour + 1.5 * edge + outline, pr: pr.map((v) => Math.round(v / Math.max(1, n))), rr: rr.map((v) => Math.round(v / Math.max(1, n))) });
+  }
+  const ranked = [...cells].sort((a, b) => b.score - a.score), top = [];
+  for (const c of ranked) { if (top.length >= 10) break; if (top.some((t) => Math.abs(t.cx - c.cx) <= 2 && Math.abs(t.cy - c.cy) <= 2)) continue; top.push(c); }
+  const mpp = 2 * cam.hh / H;
+  for (const t of top) {
+    const x = t.cx * C + C / 2, y = t.cy * C + C / 2;
+    t.box = [t.cx * C, t.cy * C, C, C]; t.height = +(cam.T[1] + (H / 2 - y) * mpp).toFixed(3); t.across = +((x - W / 2) * mpp).toFixed(3);
+    t.kind = t.colour >= 1.5 * t.edge && t.colour >= t.outline ? 'colour' : 1.5 * t.edge >= t.outline ? (t.eMiss > t.eExtra ? 'edge missing' : 'edge extra') : 'outline';
+  }
+  return { view, W, H, cells, cw, ch, C, top, ep, er };
+}
+function drawSheet(o) {
+  const D = sheetData(), { W, H, C, cw } = D, d = o.data, R = lastPix.data, P = S.picPix.data, rm = S.rmask;
+  const max = Math.max(1e-6, ...D.top.map((t) => t.score));
+  for (let i = 0; i < W * H; i++) {
+    const k = 4 * i, x = i % W, y = (i / W) | 0, c = D.cells[((y / C) | 0) * cw + ((x / C) | 0)], h = Math.min(1, c.score / max);
+    const L = rm[i] ? (R[k] + R[k + 1] + R[k + 2]) / 3 : (P[k] + P[k + 1] + P[k + 2]) / 3 * 0.4 + 153;
+    let r = L * 0.55 + 100, g = r, b = r;                              // (the figure in grey, the heat over it)
+    r = r * (1 - h) + 255 * h; g = g * (1 - h) + 60 * h; b = b * (1 - h) + 30 * h;
+    if (D.ep[i]) { r = 230; g = 30; b = 30; } if (D.er[i]) { r = 20; g = 160; b = 230; } if (D.ep[i] && D.er[i]) { r = 255; g = 255; b = 255; }
+    d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255;
+  }
+  S.sheet = D;
+  return D;
+}
+
+function draw() {
+  if (!lastPix) return;
+  const W = lastPix.width, H = lastPix.height, P = S.picPix.data, R = lastPix.data, pm = S.picMask, rm = S.rmask;
+  const px = $('pic').getContext('2d'); px.putImageData(S.picPix, 0, 0);
+  const o = new ImageData(W, H), d = o.data, mode = $('mode').value, a = +$('fade').value;
+  for (let i = 0; i < W * H; i++) {
+    const k = 4 * i; let r, g, b;
+    if (mode === 'render') { [r, g, b] = rm[i] ? [R[k], R[k + 1], R[k + 2]] : [255, 255, 255]; }
+    else if (mode === 'fade') { const q = rm[i] ? [R[k], R[k + 1], R[k + 2]] : [255, 255, 255]; r = P[k] * (1 - a) + q[0] * a; g = P[k + 1] * (1 - a) + q[1] * a; b = P[k + 2] * (1 - a) + q[2] * a; }
+    else if (mode === 'outline') {
+      const L = (P[k] + P[k + 1] + P[k + 2]) / 3;
+      [r, g, b] = pm[i] && rm[i] ? [L * 0.5 + 100, L * 0.5 + 100, L * 0.5 + 100] : pm[i] ? [230, 40, 40] : rm[i] ? [40, 90, 230] : [255, 255, 255];
+    } else if (mode === 'sheet') { continue;
+    } else {
+      if (pm[i] && rm[i]) { const e = Math.min(1, Math.hypot(P[k] - R[k], P[k + 1] - R[k + 1], P[k + 2] - R[k + 2]) / 160); [r, g, b] = [255 * Math.min(1, 2 * e), 255 * Math.min(1, 2 - 2 * e), 40]; }
+      else [r, g, b] = pm[i] || rm[i] ? [150, 150, 150] : [255, 255, 255];
+    }
+    d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255;
+  }
+  const D = mode === 'sheet' ? drawSheet(o) : null;
+  $('out').getContext('2d').putImageData(o, 0, 0);
+  if (D) { const x = $('out').getContext('2d'); x.font = 'bold 18px system-ui'; x.lineWidth = 2;
+    D.top.forEach((t, n) => { for (const c of [x, px]) { c.strokeStyle = '#ff0'; c.strokeRect(t.box[0] - 8, t.box[1] - 8, t.box[2] + 16, t.box[3] + 16); c.fillStyle = '#000'; c.fillText(String(n + 1), t.box[0] - 6, t.box[1] - 10); c.fillStyle = '#ff0'; c.fillText(String(n + 1), t.box[0] - 7, t.box[1] - 11); } }); }
+  for (const c of [px, $('out').getContext('2d')]) drawMarks(c);
+  const s = S.score, pc = (x) => `${(100 * x).toFixed(1)}%`;
+  $('scores').innerHTML = `<div>${S.name}, ${view}: camera ${(cam.yaw * 180 / Math.PI).toFixed(0)}°, ${(2 * cam.hh).toFixed(2)} m high${S.views[view] ? ' (fitted)' : view === 'side' ? ' (a guess: Fit camera)' : ' (guide frame)'}</div>
+    <div>Outlines agree: <b>${pc(s.iou)}</b></div><div>Picture not covered: <b>${pc(s.missing)}</b> &nbsp; Figure outside: <b>${pc(s.extra)}</b></div>
+    <div>Colour difference where both: <b>${pc(s.colour)}</b></div>`;
+  $('key').innerHTML = mode === 'sheet' ? '<i style="background:#e61e1e"></i>picture edge<i style="background:#14a0e6"></i>figure edge<i style="background:#fff;border:1px solid #999"></i>both<i style="background:#ff3c1e"></i>worse<br>' + S.sheet.top.map((t, n) => `<div>${n + 1}. ${t.kind}, ${t.height} m up, ${t.across} m across: picture rgb(${t.pr}) figure rgb(${t.rr})</div>`).join('')
+    : mode === 'outline' ? '<i style="background:#e62828"></i>picture only<i style="background:#285ae6"></i>figure only<i style="background:#999"></i>both'
+    : mode === 'colour' ? '<i style="background:#ff0"></i>close … <i style="background:#f00"></i>far' : '';
+  $('fadeL').style.display = mode === 'fade' ? '' : 'none';
+  $('cap2').textContent = { render: 'The figure', fade: 'Faded over the picture', outline: 'Outline difference', colour: 'Colour difference', sheet: 'Diff sheet: edges and the worst places' }[mode];
+}
+function drawMarks(x) {
+  S.marks.forEach((m, n) => {
+    if (m.view !== view) return;
+    const rr = x.canvas.width / 40;                            // (the pictures are drawn scaled down)
+    x.beginPath(); x.arc(m.px[0], m.px[1], rr, 0, 2 * Math.PI); x.fillStyle = 'rgba(230,40,40,0.85)'; x.fill();
+    x.fillStyle = '#fff'; x.font = `bold ${Math.round(rr * 1.2)}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n + 1), m.px[0], m.px[1] + 1);
+  });
+  renderMarkList();
+}
+
+// --- the camera fit (side views; any view can be refitted): for each yaw, the figure drawn, its outline's box
+// matched to the picture's (height, top, middle), the outlines compared; the best yaw kept, refined
+async function fitCamera() {
+  $('fit').disabled = true;
+  const img = S.pics[view], W = img.width, H = img.height, pm = S.picMask;
+  const box = (m) => { let x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; sx += x; n++; } return { x0, x1, y0, y1, cx: sx / Math.max(1, n) }; };
+  const pb = box(pm), base = { hh: 1.1, T: [0, 0.95, 0] };
+  const trial = async (yaw) => {
+    cam = makeCam({ ...base, yaw }, W, H); await frames(2);
+    const rm = renderMask(await grab()), rb = box(rm);
+    const k = (pb.y1 - pb.y0) / Math.max(1, rb.y1 - rb.y0);          // (picture px per render px)
+    // the render's pixel under the picture's centre, and so the camera that puts the figure where the picture has it
+    const ux = rb.cx + (W / 2 - pb.cx) / k, uy = rb.y0 + (H / 2 - pb.y0) / k, m = (2 * base.hh) / H;
+    const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    const T = [base.T[0] + right[0] * (ux - W / 2) * m, base.T[1] - (uy - H / 2) * m, base.T[2] + right[2] * (ux - W / 2) * m];
+    const c = { yaw, hh: base.hh / k, T };
+    // the outlines compared with the render moved by that fit (every 2nd pixel)
+    let both = 0, any = 0;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+      const rx = Math.round(rb.cx + (x - pb.cx) / k), ry = Math.round(rb.y0 + (y - pb.y0) / k);
+      const r = rx >= 0 && rx < W && ry >= 0 && ry < H ? rm[ry * W + rx] : 0, p = pm[y * W + x];
+      if (r && p) both++; if (r || p) any++;
+    }
+    return { c, iou: both / Math.max(1, any) };
+  };
+  let best = null;
+  const tryYaw = async (yaw) => { const t = await trial(yaw); if (!best || t.iou > best.iou) best = t; setStatus(`fitting: ${(yaw * 180 / Math.PI).toFixed(0)}°, best ${(best.c.yaw * 180 / Math.PI).toFixed(0)}° ${(100 * best.iou).toFixed(1)}%`); };
+  for (let d = 0; d < 360; d += 10) await tryYaw((d * Math.PI) / 180);
+  for (let d = -8; d <= 8; d += 2) await tryYaw(best.c.yaw + (d * Math.PI) / 180);
+  for (let d = -1.5; d <= 1.5; d += 0.5) await tryYaw(best.c.yaw + (d * Math.PI) / 180);
+  S.views[view] = { yaw: best.c.yaw, hh: best.c.hh, T: best.c.T };
+  cam = makeCam(S.views[view], W, H);
+  await save('views', S.views);
+  await frames(30); await compare();
+  setStatus(`camera fitted: ${(best.c.yaw * 180 / Math.PI).toFixed(1)}°`); $('fit').disabled = false;
+}
+
+// --- marks
+let draft = null;
+function pick(px) {
+  // the figure's point under the click: of the mesh's vertices (the body's and the garments', at rest) drawn within
+  // 6 px of it, the nearest the camera (the skirt is not in the mesh: its marks have no vertex)
+  const m = S.av.mesh, P = m.position, bones = m.skeleton.bones;
+  let best = -1, bz = Infinity;
+  for (let v = 0; v < m.V; v++) {
+    const q = project(cam, toGame([P[3 * v], P[3 * v + 1], P[3 * v + 2]]));
+    if (Math.hypot(q[0] - px[0], q[1] - px[1]) < 6 && q[2] < bz) { bz = q[2]; best = v; }
+  }
+  if (best < 0) return null;
+  let bw = -1, bb = 0; for (let k = 0; k < 4; k++) { const w = (m.weights[best] >> (8 * k)) & 255; if (w > bw) { bw = w; bb = (m.boneIdx[best] >> (8 * k)) & 255; } }
+  const mi = m.materials.findIndex((mt) => { const t = m.index.subarray(mt.first, mt.first + mt.count); return t.includes(best); });
+  return { vertex: best, rest: [P[3 * best], P[3 * best + 1], P[3 * best + 2]].map((x) => +x.toFixed(4)), bone: bones[bb]?.name, material: m.materials[mi]?.name, garment: best >= (m.baseV ?? Infinity) };
+}
+function clickAt(ev) {
+  const c = ev.currentTarget, r = c.getBoundingClientRect(), px = [((ev.clientX - r.left) / r.width) * c.width, ((ev.clientY - r.top) / r.height) * c.height].map(Math.round);
+  draft = { view, px, at: pick(px), when: new Date().toISOString() };
+  $('noteN').textContent = S.marks.length + 1; $('note').style.display = 'block'; $('noteText').value = ''; $('noteText').focus();
+  draw(); const x = $('pic').getContext('2d'); x.beginPath(); x.arc(px[0], px[1], c.width / 40, 0, 2 * Math.PI); x.strokeStyle = '#e33'; x.lineWidth = c.width / 200; x.stroke();
+}
+$('pic').onclick = clickAt; $('out').onclick = clickAt;
+$('noteText').onkeydown = async (e) => {
+  if (e.key === 'Escape') { draft = null; $('note').style.display = 'none'; draw(); }
+  if (e.key !== 'Enter' || !draft) return;
+  draft.note = $('noteText').value.trim(); S.marks.push(draft); draft = null; $('note').style.display = 'none';
+  await save('marks', S.marks); draw();
+};
+function renderMarkList() {
+  const ul = $('marks'); ul.innerHTML = '';
+  S.marks.forEach((m, n) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="n">${n + 1}</span><div class="t"><div></div><div class="w">${m.view}${m.at ? `, ${m.at.garment ? 'garment' : m.at.material || ''} near ${m.at.bone || '?'}` : ', the skirt or off the figure'}</div></div><button title="Remove">✕</button>`;
+    li.querySelector('.t div').textContent = m.note || '(no note)';
+    li.onclick = (e) => { if (e.target.tagName === 'BUTTON') return; if (m.view !== view) setView(m.view); };
+    li.querySelector('button').onclick = async () => { S.marks.splice(n, 1); await save('marks', S.marks); draw(); };
+    ul.appendChild(li);
+  });
+}
+async function save(kind, data) {
+  try {
+    const r = await fetch('/dev/avatar-fit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ figure: S.name, kind, data }) });
+    setStatus(r.ok ? `saved ${kind}` : `not saved (${r.status}): only on the local server`);
+  } catch (e) { setStatus(`not saved: ${e.message}`); }
+}
+function setStatus(t) { $('status').textContent = t; }
+
+$('figure').onchange = () => loadFigure($('figure').value);
+$('view').onchange = () => setView($('view').value);
+$('mode').onchange = draw; $('fade').oninput = draw;
+$('refresh').onclick = async () => { await frames(10); compare(); };
+$('fit').onclick = fitCamera;
+const q = new URLSearchParams(location.search);
+if (q.get('view')) view = q.get('view');
+$('figure').value = figures.includes(q.get('figure')) ? q.get('figure') : figures[0];
+/** The diff sheet's worst places in each view (the veil drawn or not), for a script: [{view, top: [...]}]. */
+async function sheet({ views = Object.keys(S.pics), sheer = true } = {}) {
+  const res = [];
+  for (const v of views) { await setView(v); if (!sheer) { S.h.draws.filter((d) => d.sheer).forEach((d) => { d.count0 ??= d.count; d.count = 0; }); await frames(3); await compare(); }
+    const D = sheetData(); res.push({ view: v, score: S.score, top: D.top.map(({ kind, height, across, score, pr, rr }) => ({ kind, height, across, score: +score.toFixed(3), picture: pr, figure: rr })) });
+    S.h.draws.filter((d) => d.sheer && d.count0 !== undefined).forEach((d) => { d.count = d.count0; }); }
+  return res;
+}
+window.__fit = { sheet, get S() { return S; }, get cam() { return cam; }, setView, fitCamera, compare, loadFigure, OUTFITS };
+await loadFigure($('figure').value);
+</script>
+</body>
+</html>

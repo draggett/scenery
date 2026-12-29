@@ -1,0 +1,24 @@
+{
+  "format": "scenery-manifest/1",
+  "scene": "room",
+  "components": [
+    {
+      "id": "room",
+      "kind": "model",
+      "file": "room.glb",
+      "title": "Living room (procedural)",
+      "author": "this project",
+      "licence": "ours",
+      "generator": "room-gen",
+      "modified": "generated; includes two procedural textures (floor planks, rug)",
+      "sha256": "37cdc78896d33dc4bb314dbc5b3d9521bdd379d90180cf1d487ee5cef606bc90"
+    },
+    {
+      "id": "room-gen",
+      "kind": "generator",
+      "file": "py/make_room.py",
+      "author": "this project",
+      "licence": "ours"
+    }
+  ]
+}

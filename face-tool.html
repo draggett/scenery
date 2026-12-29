@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face tool: your photos, the figure's head and its texture</title>
+<!--
+  Dave, 21 Dec: "An shape and texture tool could show the image captured from the camera (left/centre/right), the shape in
+  terms of the vertices, with different colours for the figure's own and the positions derived from fitting my face."
+  Stage 2, marking: a brush on the head or the texture says what is skin, hair to remove, hair to keep and lips
+  (js/head-marks.js). Stage 1, looking: the three photos of your last capture, the head (the figure's own points and those fitted to you), and
+  the head's texture, side by side; click a spot in any of them to see it in all, and where its colour came from. The game's
+  own code does the fitting and painting (js/my-face.js). Everything stays in this browser. notes/face-tool.md says more.
+-->
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #1d1f24; color: #ddd; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 8px 12px; background: #2a2d34; }
+  header label, .bar label { display: flex; gap: 6px; align-items: center; }
+  select, button, input { font: inherit; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 280px; gap: 10px; padding: 10px; align-items: start; }
+  #photos { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .cap { font-size: 12.5px; color: #aab; margin-bottom: 4px; }
+  canvas { display: block; background: #111; }
+  #photos canvas, #tex { width: 100%; height: auto; cursor: crosshair; }
+  #photos canvas { max-height: 46vh; object-fit: contain; }
+  #head { position: relative; width: 100%; aspect-ratio: 1; touch-action: none; }
+  #head canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #over { background: none; cursor: grab; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; font-size: 13px; align-items: center; }
+  .own { color: #ffb02e; } .fit { color: #35d0ff; }
+  #where { margin: 8px 10px 0; padding: 8px 12px; background: #3b3322; border-radius: 6px; } #where a { color: #8cf; } #where b { color: #fff; }
+  #marking { grid-column: 1 / 3; background: #2a2d34; border-radius: 6px; padding: 8px 12px; }
+  #marking .bar { margin: 3px 0; }
+  #tools button { border: 2px solid transparent; border-radius: 6px; background: #3a3e48; color: #eee; padding: 4px 10px; cursor: pointer; }
+  #tools button[aria-pressed=true] { border-color: #fff; background: #4a5060; }
+  #hint { color: #aab; font-size: 12.5px; }
+  aside { grid-column: 3; grid-row: 1 / 4; font-size: 13px; }
+  aside h2 { font-size: 13px; margin: 0 0 6px; color: #fff; } aside section { background: #2a2d34; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  aside p { margin: 5px 0; line-height: 1.35; }
+  .sw { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1px solid #0006; }
+  .warn { color: #ffcf70; } .good { color: #8fd694; }
+  #status { color: #9c9; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #photos, #marking, aside { grid-column: 1; grid-row: auto; } #marking { position: sticky; top: 0; z-index: 2; } }
+</style>
+</head>
+<body>
+<header>
+  <label>Figure <select id="figure"></select></label>
+  <label>Hair <select id="hair"><option value="own">its own</option><option value="bald">bald</option></select></label>
+  <label>Capture <select id="capture"></select></label>
+  <button id="open" title="A face-capture-….json saved with ?dev, or the capture.json and three pictures of a saved capture">Open a file…</button><input id="files" type="file" multiple accept=".json,image/*" hidden>
+  <button id="keep" disabled title="Downloads the capture shown as one file, to open in this tool at another address">Save capture</button>
+  <span id="status" role="status"></span>
+</header>
+<p id="where" hidden></p>
+<main>
+  <div id="photos"></div>
+  <aside>
+    <section><h2>This spot</h2><div id="spot"><p>Click a spot in a photo, on the head or in the texture.</p></div></section>
+    <section><h2>Your photos</h2><div id="report"></div></section>
+    <section><h2>The fit</h2><div id="fitinfo"></div></section>
+  </aside>
+  <section id="marking" aria-label="Marking the head">
+    <div class="bar" id="tools" role="group" aria-label="What to do on the head and the texture"></div>
+    <div class="bar">
+      <label>Size <input id="size" type="range" min="2" max="60" value="16"></label>
+      <label title="Paint the same on the other side of the face"><input id="both" type="checkbox" checked> both sides</label>
+      <label title="Within the brush, mark only what is darker than the skin: hairs, not the skin between"><input id="darker" type="checkbox"> only what is darker than skin</label>
+      <button id="undo">Undo</button>
+      <button id="again" title="Fit and paint your photos again with these marks">Repaint my face with the marks</button>
+      <button id="share" title="On your own machine: into data/head-marks, for everybody. Elsewhere: a file to download">Save for everyone</button>
+      <button id="wipe">Remove all marks</button>
+    </div>
+    <div id="hint"></div>
+  </section>
+  <div>
+    <div class="cap">The head: drag to turn it, scroll or pinch to come closer</div>
+    <div id="head"><canvas id="gpu"></canvas><canvas id="over"></canvas></div>
+    <div class="bar">
+      <label class="own"><input id="showOwn" type="checkbox" checked> figure's own points</label>
+      <label class="fit"><input id="showFit" type="checkbox" checked> fitted to you</label>
+      <label><input id="join" type="checkbox" checked> join each pair</label>
+      <label><input id="wire" type="checkbox"> as a mesh</label>
+    </div>
+    <div class="bar"><span>Shape</span><label>figure's own <input id="morph" type="range" min="0" max="1" step="0.01" value="1" aria-label="Shape, from the figure's own to yours"> yours</label>
+      <button data-turn="0">Front</button><button data-turn="-0.9">Its right</button><button data-turn="0.9">Its left</button></div>
+  </div>
+  <div>
+    <div class="cap" id="texcap">The head's texture</div>
+    <canvas id="tex"></canvas>
+    <div class="bar"><label>Show <select id="layer">
+      <option value="painted">as the game shows it</option>
+      <option value="own">the figure's own</option>
+      <option value="erased">its own, brows and beard erased</option>
+      <option value="source">which photo each part comes from</option>
+      <option value="kind">what counts as skin</option>
+    </select></label><label><input id="onhead" type="checkbox" checked> on the head too</label><label><input id="showmarks" type="checkbox" checked> marks</label><label><input id="mesh2" type="checkbox"> mesh over the photos</label></div>
+    <div class="bar" id="key"></div>
+    <div class="bar" id="exprs" hidden><span>Your expressions</span><label>smile <input type="range" min="0" max="1" step="0.01" value="0"></label><label>brows up <input type="range" min="0" max="1" step="0.01" value="0"></label><label>frown <input type="range" min="0" max="1" step="0.01" value="0"></label><label>eyes screwed up <input type="range" min="0" max="1" step="0.01" value="0"></label><label><input id="creases" type="checkbox" checked> creases</label><label><input id="moves" type="checkbox" checked> your movement</label></div>
+  </div>
+</main>
+<script type="module" src="./js/face-tool.js"></script>
+</body>
+</html>

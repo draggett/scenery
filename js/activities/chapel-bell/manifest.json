@@ -1,0 +1,29 @@
+{
+  "id": "chapel-bell",
+  "api": "1.2",
+  "version": "1.0.0",
+  "title": "Ring the chapel bell",
+  "describe": "A rope at the west end of the chapel, its chain passing through the roof to a bell in an open stone arch on the gable. Pull by pull the bell swings further, until it rings across the castle. Everyone is told who rang it, and for five minutes the list of activities says so. First made by a fresh Claude from notes/activity-guide.md alone, as a trial of it (26 Dec 2026).",
+  "where": [7.2, 0, 11],
+  "reach": 12,
+  "roles": {
+    "visitor": { "count": [0, 32], "cast": ["visitor"], "skills": ["walkTo", "step", "reach", "face"] }
+  },
+  "scenery": {
+    "rope": { "prop": "bell-rope", "in": "chapel", "at": [0, 5], "yaw": 90 },
+    "gable": { "prop": "bell-cote", "at": [4, 11], "yaw": 90 }
+  },
+  "script": "chapel-bell.act",
+  "objects": "objects.json",
+  "precedence": {
+    "priority": 10,
+    "channels": { "visitor": ["legs", "hands"] },
+    "yieldsTo": ["safety", "visitor-command"],
+    "onVacate": { "visitor": "release" }
+  },
+  "licence": "CC0-1.0",
+  "credits": [
+    { "file": "bell-cote.glb", "by": "This project (tools/build_bellcote.py); its stone is the castle's wall picture, made by Dave with Gemini", "licence": "ours" },
+    { "file": "bell.glb", "by": "This project (tools/build_bellcote.py)", "licence": "CC0-1.0" }
+  ]
+}

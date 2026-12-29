@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Wardrobe</title><style>html{background:#0b0e14}</style>
+<!-- the wardrobe by itself: the scene player with no world loaded (scenes/wardrobe); ?back=scene%3Dpark: where Done goes, or else the castle -->
+<script>{ const q = new URLSearchParams(location.search); q.set('scene', 'wardrobe'); if (!q.has('back')) q.set('back', 'scene=castle'); location.replace('scene-player.html?' + q); }</script>
+</head><body><a href="scene-player.html?scene=wardrobe&amp;back=scene%3Dcastle">Wardrobe</a></body></html>

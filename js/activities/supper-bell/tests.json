@@ -1,0 +1,20 @@
+{
+  "tests": [
+    { "name": "everyone is called, and it ends by itself", "steps": [
+      { "who": "Ann", "taps": "bell" },
+      { "who": "Bea", "told": "Ann rings for supper" },
+      { "later": "2 seconds" },
+      { "who": "Bea", "hears": "bell" },
+      { "later": "10 seconds" },
+      { "expect": "bell.ringing", "is": false },
+      { "who": "Bea", "status": "supper is ready" },
+      { "later": "11 minutes" },
+      { "who": "Bea", "status": "quiet" }
+    ] },
+    { "name": "two pull at the same moment", "steps": [
+      { "who": "Ann", "taps": "bell", "at-once": true },
+      { "who": "Bea", "taps": "bell" },
+      { "who": "Bea", "told": "The bell is already ringing" }
+    ] }
+  ]
+}

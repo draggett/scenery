@@ -1,0 +1,50 @@
+# Scenery
+
+**Worlds that people visit together in a web browser**, on a computer, tablet or phone, with nothing to install. Everyone is a full figure with a face and fingers. You walk about, talk, and do things with others: pour ale at a long table, play medieval chess, feed the horses, ring the chapel bell.
+
+It is drawn with WebGPU in plain JavaScript: no framework and no build step. The server is one Python program. It is a research project, still changing.
+
+![The castle](docs/castle.jpg)
+
+| | |
+| --- | --- |
+| ![The alehouse](docs/alehouse.jpg) | ![The park](docs/park.jpg) |
+| *Visitors in the castle's alehouse* | *The city park* |
+
+## Try it
+
+You need Python 3.9 or later, and a browser with WebGPU: a recent Chrome or Edge, or Safari 26. (Made and tried mostly on Macs, iPads and Android phones; not yet on Windows.)
+
+```
+mkdir worlds
+cd worlds
+git clone --depth 1 https://github.com/draggett/scenery.git
+cd scenery
+python3 py/serve.py
+```
+
+The copy is about 350 MB. Keep it in a folder of its own, named `scenery`: the server serves the folder above it, to this machine only. Then open:
+
+- the castle: <http://localhost:8770/scenery/scene-player.html?scene=castle&activities=1>
+- the park: <http://localhost:8770/scenery/scene-player.html?scene=park>
+- a small sample world to copy: <http://localhost:8770/scenery/scene-player.html?scene=starter>
+- the wardrobe: <http://localhost:8770/scenery/wardrobe.html>
+- the pose tool: <http://localhost:8770/scenery/pose-tool.html>
+
+Click or tap the ground to walk there, a door to open it, a seat to sit down. A second browser window is a second visitor.
+
+## Join in
+
+- **Come to a meeting.** We need people to try the worlds together, on all sorts of devices. Say hello in [Discussions](https://github.com/draggett/scenery/discussions); meetings are for adults, by invitation.
+- **Make an activity.** You bring the idea and the judgement, an AI assistant writes the files with you, and no programming is needed: [the tutorial](notes/activity-tutorial.md).
+- **Make a world, a movement, or mend something:** [CONTRIBUTING.md](CONTRIBUTING.md) and [the developers' guide](notes/developer-guide.md).
+
+## Privacy
+
+If you turn your camera on, your face is followed inside your own browser and the picture never leaves it; what others are sent is the movement. A captured likeness stays in your browser, and is shown to others in the same world only if you choose to wear it.
+
+## Licence
+
+[Apache License 2.0](LICENSE) for the project's own work. Figures, movements, sounds and some other files were made by others and keep their own licences: [NOTICE](NOTICE), and in the page itself, `credits.html`.
+
+This is a personal project of Dave Raggett's, made with Claude, an AI by Anthropic. Many comments in the code quote Dave's requests with their dates: they record why a thing is as it is. Some name working notes that aren't included here.

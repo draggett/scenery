@@ -1,0 +1,67 @@
+{
+  "id": "chess",
+  "api": "1.2",
+  "version": "0.8.0",
+  "title": "Chess",
+  "describe": "A game of chess in the alehouse, at a small table for two, by modern rules or the medieval ones of Alfonso X's Book of Games (1283), as an activity script (notes/chess-activity-plan.md). Two visitors take a side each (or one plays both), from the stool or the bench; tap a piece, then its square. The board's card offers the rules, resigning, a draw and a new game.",
+  "where": "place:alehouse",
+  "reach": 8,
+  "roles": {
+    "visitor": {
+      "count": [
+        0,
+        16
+      ],
+      "cast": [
+        "visitor"
+      ],
+      "skills": [
+        "walkTo",
+        "face",
+        "step",
+        "play"
+      ]
+    }
+  },
+  "script": "chess.act",
+  "objects": "objects.js",
+  "precedence": {
+    "priority": 10,
+    "channels": {
+      "visitor": [
+        "legs",
+        "hands"
+      ]
+    },
+    "yieldsTo": [
+      "safety",
+      "visitor-command"
+    ],
+    "preempts": [
+      "ambient"
+    ],
+    "onVacate": {
+      "visitor": "release"
+    }
+  },
+  "licence": "Code, pieces and board: this project's own (procedural). The medieval rules as read from H. J. R. Murray, A History of Chess (1913).",
+  "credits": [
+    { "file": "lewis-atlas.jpg", "by": "This project: painted from pictures Dave made with Gemini, on shapes made by TripoSG (py/lewis_set.py)", "licence": "ours" }
+  ],
+  "scenery": {
+    "table": {
+      "in": "west-range",
+      "at": [
+        8,
+        14
+      ],
+      "top": 0.74,
+      "own": [
+        1.2,
+        0.6
+      ],
+      "whiteYaw": 0,
+      "palette": "red"
+    }
+  }
+}

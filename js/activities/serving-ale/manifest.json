@@ -1,0 +1,301 @@
+{
+ "id": "serving-ale",
+ "api": "1.2",
+ "version": "1.0.0",
+ "title": "Serving ale",
+ "describe": "In the alehouse, take a jug from the serving board, or the one on the long table, fill it at a cask and pour ale into the mugs on the tables: four mugs to a jug. Anyone may take a full mug, and sips from it now and then until it is empty. A jug may be set down on a table; someone whose mug is low can ask for it, and it is passed along to them. Made-up people keep the alehouse busy, and leave one by one as real visitors come. Ale is brown, and its level shows from above.",
+ "where": [
+  -49.5,
+  0,
+  12.2
+ ],
+ "reach": 9,
+ "roles": {
+  "visitor": {
+   "count": [
+    0,
+    32
+   ],
+   "cast": [
+    "visitor"
+   ],
+   "skills": [
+    "walkTo",
+    "step",
+    "reach",
+    "face"
+   ]
+  }
+ },
+ "scenery": {
+  "jug-1": {
+   "in": "west-range",
+   "at": [
+    6.4,
+    0.95,
+    21.07
+   ],
+   "yaw": 0
+  },
+  "jug-2": {
+   "in": "west-range",
+   "at": [
+    7.2,
+    0.95,
+    21.07
+   ],
+   "yaw": 0
+  },
+  "jug-3": {
+   "in": "west-range",
+   "at": [
+    8.0,
+    0.95,
+    21.07
+   ],
+   "yaw": 0
+  },
+  "mug-1": {
+   "in": "west-range",
+   "at": [
+    4.52,
+    0.74,
+    18.75
+   ],
+   "yaw": 15
+  },
+  "mug-2": {
+   "in": "west-range",
+   "at": [
+    4.68,
+    0.74,
+    19.25
+   ],
+   "yaw": -165
+  },
+  "mug-3": {
+   "in": "west-range",
+   "at": [
+    9.975,
+    0.78,
+    17.8
+   ],
+   "yaw": -75
+  },
+  "mug-4": {
+   "in": "west-range",
+   "at": [
+    10.375,
+    0.78,
+    18.2
+   ],
+   "yaw": 105
+  },
+  "cask-1": {
+   "in": "west-range",
+   "at": [
+    3.58,
+    10.7
+   ],
+   "yaw": 0
+  },
+  "cask-2": {
+   "in": "west-range",
+   "at": [
+    4.26,
+    10.7
+   ],
+   "yaw": 0
+  },
+  "cask-3": {
+   "in": "west-range",
+   "at": [
+    4.94,
+    10.7
+   ],
+   "yaw": 0
+  },
+  "cask-4": {
+   "in": "west-range",
+   "at": [
+    5.62,
+    10.7
+   ],
+   "yaw": 0
+  },
+  "board": {
+   "in": "west-range",
+   "at": [
+    7.2,
+    21.25
+   ],
+   "yaw": 180
+  },
+  "seat-1": {
+   "in": "west-range",
+   "at": [
+    4.08,
+    19
+   ],
+   "yaw": 90
+  },
+  "seat-2": {
+   "in": "west-range",
+   "at": [
+    5.12,
+    19
+   ],
+   "yaw": -90
+  },
+  "seat-3": {
+   "in": "west-range",
+   "at": [
+    8.225,
+    17.28
+   ],
+   "yaw": 0
+  },
+  "own-farmer": {
+   "in": "west-range",
+   "at": [
+    4.42,
+    0.74,
+    19.22
+   ],
+   "yaw": 15
+  },
+  "own-maid": {
+   "in": "west-range",
+   "at": [
+    4.78,
+    0.74,
+    18.78
+   ],
+   "yaw": -165
+  },
+  "own-groom": {
+   "in": "west-range",
+   "at": [
+    8.025,
+    0.78,
+    17.8
+   ],
+   "yaw": -75
+  },
+  "own-rider": {
+   "in": "west-range",
+   "at": [
+    8.675,
+    0.78,
+    17.8
+   ],
+   "yaw": -75
+  },
+  "own-alewife": {
+   "in": "west-range",
+   "at": [
+    9.725,
+    0.78,
+    18.2
+   ],
+   "yaw": 105
+  },
+  "table-1": {
+   "in": "west-range",
+   "at": [
+    4.6,
+    0.74,
+    19.0
+   ],
+   "yaw": 0
+  },
+  "table-2": {
+   "in": "west-range",
+   "at": [
+    9.2,
+    0.78,
+    18.0
+   ],
+   "yaw": 0
+  },
+  "seat-4": {
+   "in": "west-range",
+   "at": [
+    8.875,
+    17.28
+   ],
+   "yaw": 0
+  },
+  "seat-5": {
+   "in": "west-range",
+   "at": [
+    9.525,
+    18.72
+   ],
+   "yaw": 180
+  },
+  "seat-6": {
+   "in": "west-range",
+   "at": [
+    10.175,
+    17.28
+   ],
+   "yaw": 0
+  },
+  "seat-7": {
+   "in": "west-range",
+   "at": [
+    10.175,
+    18.72
+   ],
+   "yaw": 180
+  },
+  "mug-5": {
+   "in": "west-range",
+   "at": [
+    9.075,
+    0.78,
+    18.2
+   ],
+   "yaw": 105
+  },
+  "mug-6": {
+   "in": "west-range",
+   "at": [
+    9.325,
+    0.78,
+    17.8
+   ],
+   "yaw": -75
+  },
+  "jug-4": {
+   "in": "west-range",
+   "at": [
+    8.5,
+    0.78,
+    18
+   ],
+   "yaw": 0
+  }
+ },
+ "script": "serving-ale.act",
+ "objects": "objects.json",
+ "precedence": {
+  "priority": 10,
+  "channels": {
+   "visitor": [
+    "legs",
+    "hands"
+   ]
+  },
+  "yieldsTo": [
+   "safety",
+   "visitor-command"
+  ],
+  "onVacate": {
+   "visitor": "release"
+  }
+ },
+ "licence": "CC0-1.0",
+ "credits": []
+}

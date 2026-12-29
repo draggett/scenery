@@ -1,0 +1,41 @@
+{
+ "clips": [
+  {
+   "id": "walk_neutral",
+   "label": "walking: neutral",
+   "duration": 2.7,
+   "speed": {
+    "f": 0.7991,
+    "m": 0.7693
+   }
+  },
+  {
+   "id": "walk_proud",
+   "label": "walking: proud",
+   "duration": 2.5,
+   "speed": {
+    "f": 1.0132,
+    "m": 0.9754
+   }
+  },
+  {
+   "id": "walk_strutting",
+   "label": "walking: strutting",
+   "duration": 2.733,
+   "speed": {
+    "f": 0.6663,
+    "m": 0.6415
+   }
+  },
+  {
+   "id": "walk_armsbyside",
+   "label": "walking: arms by side",
+   "duration": 2.433,
+   "speed": {
+    "f": 0.8249,
+    "m": 0.7941
+   }
+  }
+ ],
+ "credit": "100STYLE, Mason, Starke and Komura (CC BY 4.0), retargeted by py/retarget_walks.py"
+}

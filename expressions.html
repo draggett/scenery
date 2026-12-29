@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressions: photos of your face, to judge and to measure</title>
+<!--
+  Dave, 22 Dec: "start on expressions. Will you show me the photos you make, so I can judge the lighting and the effect of
+  switching cameras? This is perhaps worth doing as a separate web page, and we can later consider whether we want to keep it. For
+  regular users, I want to keep things as simple as feasible." Nothing in the game links here. Everything stays in this
+  browser until you save it. js/expressions.js; notes/face-tool.md says more.
+-->
+<style>
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #1d1f24; color: #ddd; }
+  main { max-width: 1240px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #fff; } h2 { font-size: 16px; margin: 0 0 6px; color: #fff; }
+  p { margin: 4px 0; line-height: 1.4; } .dim { color: #aab; font-size: 13px; }
+  section { background: #2a2d34; border-radius: 8px; padding: 12px; margin-top: 12px; }
+  select, button { font: inherit; } select { max-width: 100%; }
+  button { border: 0; border-radius: 6px; background: #3f4552; color: #eee; padding: 7px 14px; cursor: pointer; } button.main { background: #1677c7; } button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, select:focus-visible { outline: 2px solid #8cf; outline-offset: 2px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
+  #live { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  #view { position: relative; background: #111; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; }
+  #view video { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); display: block; }
+  #say { position: absolute; left: 0; right: 0; top: 0; padding: 10px; font-size: 22px; text-align: center; background: #000a; color: #fff; } #say:empty { display: none; }
+  #meter { position: absolute; left: 0; bottom: 0; height: 8px; background: #58c26a; width: 0; }
+  .good { color: #8fd694; } .warn { color: #ffcf70; }
+  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .card { background: #22252b; border-radius: 6px; padding: 8px; font-size: 13px; } .card canvas, .card .none { width: 100%; display: block; border-radius: 4px; background: #111; }
+  .card .none { aspect-ratio: 4 / 5; display: grid; place-items: center; color: #778; } .card h3 { font-size: 14px; margin: 0 0 6px; color: #fff; overflow-wrap: anywhere; } .card canvas + canvas { margin-top: 6px; }
+  .card button { padding: 4px 10px; margin-top: 6px; }
+  @media (max-width: 760px) { #live { grid-template-columns: minmax(0, 1fr); } .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your expressions</h1>
+  <p class="dim">The photos stay in this browser until you save them.</p>
+  <section>
+    <div class="bar"><button id="cam" class="main">Start the camera</button><label id="which" hidden>Camera <select id="dev"></select></label><span id="status" role="status" class="dim"></span></div>
+    <div id="live"><div id="view"><video id="video" muted playsinline></video><div id="say" aria-live="assertive"></div><div id="meter"></div></div><div id="checks"><p class="dim">Start the camera to see how the light and the picture do.</p></div></div>
+  </section>
+  <section>
+    <h2>1. Try the light and your cameras</h2>
+    <p class="dim">Take a photo, change the light or the camera, and take another. Below each face is a close-up at the same size for all, to compare the detail.</p>
+    <div class="bar"><button id="test" class="main" disabled>Take a test photo</button></div>
+    <div id="tests" class="row"></div>
+  </section>
+  <section>
+    <h2>2. Your expressions</h2>
+    <p class="dim">Five photos, about half a minute. Each is taken by itself: a low beep to make the face, a high one when it is done.</p>
+    <div class="bar"><button id="all" class="main" disabled>Take all five</button><button id="stop" hidden>Stop</button>
+      <label>Show <select id="layer"><option value="photo">the photos</option><option value="lines">lines that appear (red)</option><option value="moves">how the face moves (yellow)</option></select></label></div>
+    <div id="faces" class="row"></div>
+  </section>
+  <section>
+    <h2>3. On your avatar</h2>
+    <p class="dim">Put on your avatar once all five are taken. It then moves as far as you do, and your lines come and go with your live face.</p>
+    <div class="bar"><button id="wear" class="main" disabled>Use on my avatar</button><button id="off" hidden>Stop using them</button><span id="worn" role="status" class="dim"></span></div>
+  </section>
+  <section>
+    <h2>4. Keep the photos</h2>
+    <div class="bar"><button id="save" disabled>Save my photos</button><button id="open">Open saved photos</button><input id="files" type="file" multiple accept=".json,image/png" hidden><button id="wipe" disabled>Delete all of them</button><span id="saved" role="status" class="dim"></span></div>
+    <p class="dim" id="savehelp"></p>
+  </section>
+</main>
+<script type="module" src="./js/expressions.js"></script>
+</body>
+</html>

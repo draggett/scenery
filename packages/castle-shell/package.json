@@ -1,0 +1,25 @@
+{
+  "format": "scenery-package/1",
+  "name": "castle-shell",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "a castle's masonry: a Blender model placed from the scene's folder, the walker kept out of it from the same description (curtain, towers, blocks)",
+  "runtime": "scenery-runtime/1 (js/gltf.js, js/site-kit.js, js/mesh-gpu.js procId 5)",
+  "entry": "packages/castle-shell/index.js",
+  "builds": [
+    {
+      "object": "castle-shell",
+      "type": "structure.castle.shell",
+      "order": 50
+    }
+  ],
+  "requires": [],
+  "files": [
+    {
+      "path": "packages/castle-shell/index.js",
+      "sha256": "fd9bd8f9f664ccd4cd4bf2103812e2d086818491f13bd3bff976d21b7dd2c4ca"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project"
+}

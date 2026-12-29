@@ -1,0 +1,26 @@
+{
+  "format": "scenery-package/1",
+  "name": "hedges",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "hedges swept along polylines, clipped or informal, with leafy shading",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/hedges/index.js",
+  "builds": [
+    {
+      "object": "hedge",
+      "type": "boundary.hedge",
+      "from": "hedges",
+      "order": 10
+    }
+  ],
+  "requires": [],
+  "files": [
+    {
+      "path": "packages/hedges/index.js",
+      "sha256": "bc71ae9b4c53981c1f5118ab27adb7850373f5930d4ba9b4209cffdc55d6b9e9"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project"
+}

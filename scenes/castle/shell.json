@@ -1,0 +1,356 @@
+{
+ "format": "castle-shell/1",
+ "notes": "The castle's shell (stages 3 and 4 of notes/castle-plan.md): read by py/blender/castle.py, which models it (scenes/castle/castle-shell.glb), and by packages/castle-shell, which places that model and keeps the walker out of the masonry. Metres; x east, z south; heights above the courtyards (y = 0). Traced from Dave's sketch at 7.5 px per metre. A curtain opening is on edge `edge` of the centreline (from its point edge to edge + 1), `along` metres from that edge's start. A block whose id is a site building is hollow: js/buildings.js fits its rooms inside (shell mode); `arch`: a round-arched passage through the block along z; `roof`: gable; `crenellated`: merlons round its top; a tower's `cap`: cone. A block's `portcullis`: a raised grid (oak bars, iron straps and spikes) across its arch at z, its spikes' tips at `bottom` (packages/castle-shell).",
+ "curtain": {
+  "centreline": [
+   [
+    -23.19,
+    36.05
+   ],
+   [
+    -42.39,
+    36.05
+   ],
+   [
+    -56.75,
+    28.54
+   ],
+   [
+    -56.75,
+    -2.95
+   ],
+   [
+    -52.75,
+    -3.65
+   ],
+   [
+    -52.75,
+    -26.05
+   ],
+   [
+    -15.51,
+    -26.05
+   ],
+   [
+    -7.07,
+    -33.86
+   ],
+   [
+    -2.0,
+    -40.62
+   ],
+   [
+    3.26,
+    -33.6
+   ],
+   [
+    36.45,
+    -24.93
+   ],
+   [
+    42.28,
+    -13.95
+   ],
+   [
+    47.39,
+    -8.85
+   ],
+   [
+    44.13,
+    17.98
+   ],
+   [
+    36.83,
+    22.81
+   ],
+   [
+    10.45,
+    27.47
+   ],
+   [
+    -21.9,
+    34.86
+   ]
+  ],
+  "thickness": 2.5,
+  "height": 8,
+  "openings": [
+   {
+    "id": "gate",
+    "edge": 0,
+    "along": [
+     6.8,
+     11.8
+    ]
+   }
+  ],
+  "merlons": {
+   "width": 1.0,
+   "gap": 0.8,
+   "height": 1.1,
+   "depth": 0.5
+  }
+ },
+ "towers": [
+  {
+   "id": "north-watchtower",
+   "at": [
+    -2,
+    -37
+   ],
+   "radius": 6,
+   "sides": 8,
+   "height": 16,
+   "stair": {
+    "at": [
+     -1.28,
+     -34.739
+    ],
+    "radius": 1.6,
+    "side": "in",
+    "edge": 8,
+    "along": 5.138,
+    "dir": [
+     -0.8003,
+     0.5996
+    ],
+    "width": 1.2,
+    "newel": 0.18,
+    "rise": 0.2,
+    "perTurn": 14
+   }
+  },
+  {
+   "id": "east-bastion",
+   "at": [
+    43,
+    -10
+   ],
+   "radius": 5.5,
+   "sides": 24,
+   "height": 13,
+   "stair": {
+    "at": [
+     42.781,
+     -9.282
+    ],
+    "radius": 1.6,
+    "side": "in",
+    "edge": 11,
+    "along": 3.652,
+    "dir": [
+     -0.7064,
+     0.7078
+    ],
+    "width": 1.2,
+    "newel": 0.18,
+    "rise": 0.2,
+    "perTurn": 14
+   }
+  },
+  {
+   "id": "keep-stair",
+   "at": [
+    -14,
+    -1.5
+   ],
+   "radius": 3,
+   "sides": 16,
+   "height": 17,
+   "cap": "cone"
+  },
+  {
+   "id": "sw-tower",
+   "at": [
+    -56,
+    30
+   ],
+   "radius": 4,
+   "sides": 16,
+   "height": 11,
+   "stair": {
+    "at": [
+     -56.982,
+     31.466
+    ],
+    "radius": 1.45,
+    "side": "out",
+    "edge": 1,
+    "along": 15.055,
+    "dir": [
+     -0.4634,
+     0.8861
+    ],
+    "width": 1.2,
+    "newel": 0.18,
+    "rise": 0.2,
+    "perTurn": 14
+   }
+  },
+  {
+   "id": "se-tower",
+   "at": [
+    10,
+    29
+   ],
+   "radius": 3.5,
+   "sides": 16,
+   "height": 11,
+   "stair": {
+    "at": [
+     10.294,
+     30.275
+    ],
+    "radius": 1.45,
+    "side": "out",
+    "edge": 15,
+    "along": 0.776,
+    "dir": [
+     0.2227,
+     0.9749
+    ],
+    "width": 1.2,
+    "newel": 0.18,
+    "rise": 0.2,
+    "perTurn": 14
+   }
+  }
+ ],
+ "blocks": [
+  {
+   "id": "keep",
+   "rect": [
+    -54,
+    -27.3,
+    -16,
+    -4.7
+   ],
+   "height": 15,
+   "crenellated": true
+  },
+  {
+   "id": "gatehouse-west",
+   "rect": [
+    -42,
+    31.5,
+    -35,
+    41
+   ],
+   "height": 12,
+   "crenellated": true
+  },
+  {
+   "id": "gatehouse-east",
+   "rect": [
+    -30,
+    31.5,
+    -23,
+    41
+   ],
+   "height": 12,
+   "crenellated": true
+  },
+  {
+   "id": "gate-arch",
+   "rect": [
+    -35,
+    31.5,
+    -30,
+    41
+   ],
+   "height": 12,
+   "arch": {
+    "spring": 3.0
+   },
+   "portcullis": {
+    "z": 40.1,
+    "bottom": 3.75,
+    "bar": 0.12,
+    "pitch": 0.34
+   }
+  },
+  {
+   "id": "west-range",
+   "rect": [
+    -56.7,
+    -4,
+    -44,
+    27
+   ],
+   "height": 7,
+   "roof": "gable",
+   "pitch": 35
+  },
+  {
+   "id": "kitchens",
+   "rect": [
+    -19,
+    12,
+    3,
+    24
+   ],
+   "height": 7,
+   "roof": "gable",
+   "pitch": 40
+  },
+  {
+   "id": "chapel",
+   "rect": [
+    4,
+    6,
+    28.5,
+    16
+   ],
+   "height": 10,
+   "roof": "gable",
+   "pitch": 50
+  },
+  {
+   "id": "stables",
+   "rect": [
+    34.7,
+    -2.5,
+    43.0,
+    16.5
+   ],
+   "height": 4.2,
+   "roof": "leanTo",
+   "high": 6.6,
+   "against": 12
+  }
+ ],
+ "walk": {
+  "headroom": 2.5,
+  "parapet": {
+   "depth": 0.4,
+   "height": 0.9
+  },
+  "through": [
+   "gatehouse-west",
+   "gate-arch",
+   "gatehouse-east",
+   "sw-tower",
+   "north-watchtower",
+   "east-bastion",
+   "se-tower"
+  ],
+  "stairs": [
+   {
+    "id": "bailey-stair",
+    "edge": 9,
+    "along": 9,
+    "width": 1.5,
+    "rise": 0.2,
+    "going": 0.27
+   },
+   {
+    "id": "ward-stair",
+    "edge": 15,
+    "along": 6,
+    "width": 1.5,
+    "rise": 0.2,
+    "going": 0.27
+   }
+  ]
+ }
+}

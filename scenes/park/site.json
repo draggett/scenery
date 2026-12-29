@@ -1,0 +1,1966 @@
+{
+ "format": "scenery-site/1",
+ "name": "Park",
+ "notes": "Metres; x east, z south (north is -z), y up; yaw in degrees, 0 faces +z (south), 90 faces +x (east). Shapes: polygon, circle [cx, cz, r], ellipse [cx, cz, rx, rz, rotationDeg]; paths: line (smoothed) or circle, with width.",
+ "bounds": [
+  [
+   -60,
+   -40
+  ],
+  [
+   60,
+   40
+  ]
+ ],
+ "sun": {
+  "azimuth": 200,
+  "elevation": 42
+ },
+ "sky": {
+  "clouds": 0.42,
+  "seed": 3
+ },
+ "regions": [
+  {
+   "id": "central-bed",
+   "type": "bed",
+   "circle": [
+    0,
+    0,
+    6
+   ],
+   "flowers": [
+    "mixed"
+   ],
+   "seed": 1
+  },
+  {
+   "id": "north-border-w",
+   "type": "bed",
+   "polygon": [
+    [
+     -56,
+     -37.5
+    ],
+    [
+     -6,
+     -37.5
+    ],
+    [
+     -6,
+     -35
+    ],
+    [
+     -56,
+     -35
+    ]
+   ],
+   "flowers": [
+    "border"
+   ],
+   "seed": 2
+  },
+  {
+   "id": "north-border-e",
+   "type": "bed",
+   "polygon": [
+    [
+     6,
+     -37.5
+    ],
+    [
+     56,
+     -37.5
+    ],
+    [
+     56,
+     -35
+    ],
+    [
+     6,
+     -35
+    ]
+   ],
+   "flowers": [
+    "border"
+   ],
+   "seed": 3
+  },
+  {
+   "id": "oval-east",
+   "type": "bed",
+   "ellipse": [
+    26,
+    15,
+    6,
+    3,
+    20
+   ],
+   "flowers": [
+    "tulip"
+   ],
+   "seed": 4
+  },
+  {
+   "id": "oval-west",
+   "type": "bed",
+   "ellipse": [
+    -22,
+    13,
+    5,
+    2.5,
+    -15
+   ],
+   "flowers": [
+    "lavender"
+   ],
+   "seed": 5
+  },
+  {
+   "id": "round-ne",
+   "type": "bed",
+   "circle": [
+    30,
+    -18,
+    3.5
+   ],
+   "flowers": [
+    "rose"
+   ],
+   "seed": 6
+  },
+  {
+   "id": "gate-bed-w",
+   "type": "bed",
+   "polygon": [
+    [
+     -6.5,
+     28
+    ],
+    [
+     -3.5,
+     28
+    ],
+    [
+     -3.5,
+     36
+    ],
+    [
+     -6.5,
+     36
+    ]
+   ],
+   "flowers": [
+    "marigold"
+   ],
+   "seed": 7
+  },
+  {
+   "id": "gate-bed-e",
+   "type": "bed",
+   "polygon": [
+    [
+     3.5,
+     28
+    ],
+    [
+     6.5,
+     28
+    ],
+    [
+     6.5,
+     36
+    ],
+    [
+     3.5,
+     36
+    ]
+   ],
+   "flowers": [
+    "marigold"
+   ],
+   "seed": 8
+  },
+  {
+   "id": "avenue-n",
+   "type": "path",
+   "line": [
+    [
+     0,
+     -37.6
+    ],
+    [
+     0,
+     -9.5
+    ]
+   ],
+   "width": 4,
+   "surface": "paving"
+  },
+  {
+   "id": "avenue-s",
+   "type": "path",
+   "line": [
+    [
+     0,
+     9.5
+    ],
+    [
+     0,
+     37.6
+    ]
+   ],
+   "width": 4,
+   "surface": "paving"
+  },
+  {
+   "id": "ring",
+   "type": "path",
+   "circle": [
+    0,
+    0,
+    9.5
+   ],
+   "width": 3,
+   "surface": "paving"
+  },
+  {
+   "id": "east-walk",
+   "type": "path",
+   "line": [
+    [
+     9.5,
+     0
+    ],
+    [
+     20,
+     -3
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     45,
+     -1
+    ],
+    [
+     58.0,
+     0
+    ]
+   ],
+   "width": 3,
+   "surface": "paving"
+  },
+  {
+   "id": "west-loop",
+   "type": "path",
+   "line": [
+    [
+     -9.5,
+     0
+    ],
+    [
+     -20,
+     4
+    ],
+    [
+     -30,
+     0
+    ],
+    [
+     -38,
+     -10
+    ],
+    [
+     -48,
+     -14
+    ],
+    [
+     -52,
+     -26
+    ],
+    [
+     -45,
+     -33
+    ],
+    [
+     -30,
+     -31
+    ],
+    [
+     -22,
+     -21
+    ],
+    [
+     -19,
+     -8
+    ],
+    [
+     -9.5,
+     0
+    ]
+   ],
+   "width": 2.2,
+   "surface": "gravel"
+  },
+  {
+   "id": "south-west-walk",
+   "type": "path",
+   "line": [
+    [
+     0,
+     25
+    ],
+    [
+     -15,
+     27
+    ],
+    [
+     -30,
+     22
+    ],
+    [
+     -40,
+     12
+    ],
+    [
+     -35,
+     -3
+    ]
+   ],
+   "width": 2,
+   "surface": "gravel"
+  },
+  {
+   "id": "cafe-walk",
+   "type": "path",
+   "line": [
+    [
+     19.75,
+     21.2
+    ],
+    [
+     19.75,
+     18.0
+    ],
+    [
+     16,
+     12
+    ],
+    [
+     13.5,
+     5
+    ],
+    [
+     13,
+     -1
+    ]
+   ],
+   "width": 2,
+   "surface": "gravel"
+  },
+  {
+   "id": "dance-floor",
+   "type": "paving",
+   "circle": [
+    17,
+    -25,
+    4.5
+   ],
+   "note": "Dave, 4 Dec: a paved clearing off the avenue where a group dances (scene player: Dance)"
+  },
+  {
+   "id": "dance-spur",
+   "type": "path",
+   "line": [
+    [
+     2,
+     -25
+    ],
+    [
+     13,
+     -25
+    ]
+   ],
+   "width": 2.4,
+   "surface": "paving"
+  }
+ ],
+ "hedges": [
+  {
+   "id": "boundary",
+   "line": [
+    [
+     0,
+     -39
+    ],
+    [
+     59,
+     -39
+    ],
+    [
+     59,
+     39
+    ],
+    [
+     -59,
+     39
+    ],
+    [
+     -59,
+     -39
+    ],
+    [
+     0,
+     -39
+    ]
+   ],
+   "height": 1.8,
+   "width": 1.0,
+   "style": "clipped",
+   "species": "yew",
+   "note": "closed all round (Dave, 1 Dec: the gateways showed grey rectangles beyond); starts mid-north so the ends meet on a straight run"
+  },
+  {
+   "id": "ring-low-1",
+   "line": [
+    [
+     12.5,
+     -8
+    ],
+    [
+     15.5,
+     -12
+    ],
+    [
+     20,
+     -14
+    ]
+   ],
+   "height": 0.9,
+   "width": 0.7,
+   "style": "informal",
+   "species": "box"
+  },
+  {
+   "id": "west-screen",
+   "line": [
+    [
+     -30,
+     30
+    ],
+    [
+     -42,
+     28
+    ],
+    [
+     -50,
+     22
+    ]
+   ],
+   "height": 2.4,
+   "width": 1.6,
+   "style": "informal",
+   "species": "laurel"
+  }
+ ],
+ "objects": [
+  {
+   "id": "oak-1",
+   "type": "tree",
+   "species": "oak",
+   "at": [
+    -40,
+    22
+   ],
+   "height": 15,
+   "seed": 11
+  },
+  {
+   "id": "oak-2",
+   "type": "tree",
+   "species": "oak",
+   "at": [
+    42,
+    26
+   ],
+   "height": 13,
+   "seed": 12
+  },
+  {
+   "id": "oak-3",
+   "type": "tree",
+   "species": "oak",
+   "at": [
+    -12,
+    -26
+   ],
+   "height": 14,
+   "seed": 13
+  },
+  {
+   "id": "birch-1",
+   "type": "tree",
+   "species": "birch",
+   "at": [
+    36,
+    -28
+   ],
+   "height": 12,
+   "seed": 21
+  },
+  {
+   "id": "birch-2",
+   "type": "tree",
+   "species": "birch",
+   "at": [
+    40,
+    -24
+   ],
+   "height": 11,
+   "seed": 22
+  },
+  {
+   "id": "birch-3",
+   "type": "tree",
+   "species": "birch",
+   "at": [
+    33,
+    -23
+   ],
+   "height": 10,
+   "seed": 23
+  },
+  {
+   "id": "willow-1",
+   "type": "tree",
+   "species": "willow",
+   "at": [
+    -36,
+    -18
+   ],
+   "height": 10,
+   "seed": 31
+  },
+  {
+   "id": "cherry-1",
+   "type": "tree",
+   "species": "cherry",
+   "at": [
+    -4.5,
+    -30
+   ],
+   "height": 6,
+   "seed": 41
+  },
+  {
+   "id": "cherry-2",
+   "type": "tree",
+   "species": "cherry",
+   "at": [
+    4.5,
+    -30
+   ],
+   "height": 6,
+   "seed": 42
+  },
+  {
+   "id": "cherry-3",
+   "type": "tree",
+   "species": "cherry",
+   "at": [
+    -4.5,
+    -20
+   ],
+   "height": 6,
+   "seed": 43
+  },
+  {
+   "id": "cherry-4",
+   "type": "tree",
+   "species": "cherry",
+   "at": [
+    4.5,
+    -20
+   ],
+   "height": 6,
+   "seed": 44
+  },
+  {
+   "id": "lime-1",
+   "type": "tree",
+   "species": "lime",
+   "at": [
+    50,
+    12
+   ],
+   "height": 16,
+   "seed": 51
+  },
+  {
+   "id": "lime-2",
+   "type": "tree",
+   "species": "lime",
+   "at": [
+    50,
+    -14
+   ],
+   "height": 15,
+   "seed": 52
+  },
+  {
+   "id": "pine-1",
+   "type": "tree",
+   "species": "pine",
+   "at": [
+    -52,
+    31
+   ],
+   "height": 14,
+   "seed": 61
+  },
+  {
+   "id": "pine-2",
+   "type": "tree",
+   "species": "pine",
+   "at": [
+    -47,
+    35
+   ],
+   "height": 12,
+   "seed": 62
+  },
+  {
+   "id": "bench-ring-1",
+   "type": "bench",
+   "at": [
+    8.2,
+    -8.2
+   ],
+   "faceToward": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bench-ring-2",
+   "type": "bench",
+   "at": [
+    8.2,
+    8.2
+   ],
+   "faceToward": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bench-ring-3",
+   "type": "bench",
+   "at": [
+    -8.2,
+    8.2
+   ],
+   "faceToward": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bench-ring-4",
+   "type": "bench",
+   "at": [
+    -8.2,
+    -8.2
+   ],
+   "faceToward": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bench-east",
+   "type": "bench",
+   "at": [
+    26,
+    -3.2
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "bench-willow",
+   "type": "bench",
+   "at": [
+    -29,
+    -22
+   ],
+   "faceToward": [
+    -36,
+    -18
+   ]
+  },
+  {
+   "id": "bench-avenue",
+   "type": "bench",
+   "at": [
+    -3,
+    -25
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "cafe",
+   "type": "building",
+   "at": [
+    22,
+    26
+   ],
+   "yaw": 0,
+   "size": [
+    14,
+    9
+   ],
+   "seed": 7,
+   "surround": {
+    "surface": "gravel",
+    "width": 2
+   },
+   "walls": {
+    "material": "brick",
+    "colour": "#b8925e",
+    "inside": "#efe6d6"
+   },
+   "roof": {
+    "pitch": 32,
+    "ridge": "x",
+    "colour": "#5d3a2e",
+    "overhang": 0.4
+   },
+   "doorColour": "#2e4f3e",
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "id": "cafe",
+       "rect": [
+        0,
+        0,
+        9.5,
+        9
+       ],
+       "floor": "wood",
+       "floorColour": "#9a6b43"
+      },
+      {
+       "id": "kitchen",
+       "rect": [
+        9.5,
+        0,
+        12,
+        5
+       ],
+       "floor": "tiles"
+      },
+      {
+       "id": "lobby",
+       "rect": [
+        9.5,
+        5,
+        12,
+        6.5
+       ],
+       "floor": "tiles"
+      },
+      {
+       "id": "wc",
+       "rect": [
+        9.5,
+        6.5,
+        12,
+        9
+       ],
+       "floor": "tiles",
+       "floorColour": "#e8e6e0",
+       "windowWidth": 0.7,
+       "sill": 1.4
+      },
+      {
+       "id": "hall",
+       "rect": [
+        12,
+        0,
+        14,
+        9
+       ],
+       "floor": "wood",
+       "floorColour": "#9a6b43"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        4.75,
+        0
+       ],
+       "width": 1.1,
+       "hinge": "left"
+      },
+      {
+       "at": [
+        13,
+        0
+       ],
+       "width": 0.9
+      },
+      {
+       "at": [
+        9.5,
+        2.5
+       ],
+       "width": 0.9,
+       "swing": 1
+      },
+      {
+       "at": [
+        9.5,
+        5.75
+       ],
+       "width": 1.2,
+       "leaf": false
+      },
+      {
+       "at": [
+        12,
+        5.75
+       ],
+       "width": 1.0,
+       "leaf": false
+      },
+      {
+       "at": [
+        12,
+        0.75
+       ],
+       "width": 0.85,
+       "swing": 1
+      },
+      {
+       "at": [
+        10.75,
+        6.5
+       ],
+       "width": 0.8,
+       "swing": 1
+      }
+     ],
+     "stairs": {
+      "at": [
+       13.5,
+       1.2
+      ],
+      "dir": "+z",
+      "width": 0.95,
+      "rails": [
+       "left"
+      ]
+     },
+     "furniture": [
+      {
+       "type": "cafeCounter",
+       "at": [
+        6.8,
+        7.6
+       ],
+       "yaw": 180,
+       "length": 3.2
+      },
+      {
+       "type": "menuBoard",
+       "at": [
+        6.8,
+        8.74
+       ],
+       "yaw": 180,
+       "w": 2.0
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        1.4,
+        1.6
+       ],
+       "chairs": 3
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        1.4,
+        4.3
+       ],
+       "chairs": 2
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        1.4,
+        7.0
+       ],
+       "chairs": 3
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        3.9,
+        3.0
+       ],
+       "chairs": 3
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        3.9,
+        5.8
+       ],
+       "chairs": 2
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        6.6,
+        2.4
+       ],
+       "chairs": 3
+      },
+      {
+       "type": "cafeSet",
+       "at": [
+        6.6,
+        5.2
+       ],
+       "chairs": 2
+      },
+      {
+       "type": "pendant",
+       "at": [
+        1.4,
+        1.6
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        1.4,
+        4.3
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        1.4,
+        7.0
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        3.9,
+        3.0
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        3.9,
+        5.8
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        6.6,
+        2.4
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        6.6,
+        5.2
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        6.8,
+        7.6
+       ],
+       "drop": 0.9
+      },
+      {
+       "type": "plant",
+       "at": [
+        0.55,
+        8.4
+       ]
+      },
+      {
+       "type": "plant",
+       "at": [
+        8.95,
+        0.6
+       ]
+      },
+      {
+       "type": "picture",
+       "at": [
+        0.26,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 0.9,
+       "h": 0.6
+      },
+      {
+       "type": "picture",
+       "at": [
+        0.26,
+        5.6
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "radiator",
+       "at": [
+        0.27,
+        8.0
+       ],
+       "yaw": 90,
+       "w": 0.8
+      },
+      {
+       "type": "kitchenRun",
+       "at": [
+        11.68,
+        3.1
+       ],
+       "yaw": -90,
+       "length": 3.4,
+       "colour": "#d8d2c4",
+       "worktop": "#8a8f93"
+      },
+      {
+       "type": "fridge",
+       "at": [
+        9.85,
+        4.55
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "pendant",
+       "at": [
+        10.75,
+        2.5
+       ],
+       "r": 0.15
+      },
+      {
+       "type": "coatHooks",
+       "at": [
+        9.95,
+        6.44
+       ],
+       "yaw": 180,
+       "w": 0.7
+      },
+      {
+       "type": "toilet",
+       "at": [
+        10.2,
+        8.35
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "basin",
+       "at": [
+        11.4,
+        8.5
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "towelRail",
+       "at": [
+        11.94,
+        7.4
+       ],
+       "yaw": -90
+      },
+      {
+       "type": "radiator",
+       "at": [
+        12.06,
+        3.0
+       ],
+       "yaw": 90,
+       "w": 0.6
+      },
+      {
+       "type": "pendant",
+       "at": [
+        12.5,
+        3.0
+       ],
+       "r": 0.15
+      }
+     ]
+    },
+    {
+     "rooms": [
+      {
+       "id": "meeting",
+       "rect": [
+        0,
+        0,
+        9.5,
+        9
+       ],
+       "floor": "carpet",
+       "floorColour": "#5a5f6e"
+      },
+      {
+       "id": "office",
+       "rect": [
+        9.5,
+        0,
+        12,
+        4
+       ],
+       "floor": "wood"
+      },
+      {
+       "id": "sitting",
+       "rect": [
+        9.5,
+        4,
+        12,
+        9
+       ],
+       "floor": "wood"
+      },
+      {
+       "id": "landing",
+       "rect": [
+        12,
+        0,
+        14,
+        9
+       ],
+       "floor": "wood",
+       "floorColour": "#9a6b43"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        9.5,
+        6.5
+       ],
+       "width": 0.9,
+       "swing": -1
+      },
+      {
+       "at": [
+        12,
+        6.5
+       ],
+       "width": 1.4,
+       "leaf": false
+      },
+      {
+       "at": [
+        12,
+        2.0
+       ],
+       "width": 0.85,
+       "swing": -1
+      }
+     ],
+     "furniture": [
+      {
+       "type": "meetingTable",
+       "at": [
+        4.75,
+        4.5
+       ],
+       "w": 4.2,
+       "d": 1.3
+      },
+      {
+       "type": "screen",
+       "at": [
+        0.27,
+        4.5
+       ],
+       "yaw": 90,
+       "w": 2.0,
+       "share": true
+      },
+      {
+       "type": "whiteboard",
+       "at": [
+        9.44,
+        2.4
+       ],
+       "yaw": -90,
+       "w": 1.8
+      },
+      {
+       "type": "bookshelf",
+       "at": [
+        8.0,
+        0.42
+       ],
+       "w": 1.6
+      },
+      {
+       "type": "plant",
+       "at": [
+        0.6,
+        0.6
+       ]
+      },
+      {
+       "type": "plant",
+       "at": [
+        0.6,
+        8.4
+       ]
+      },
+      {
+       "type": "plant",
+       "at": [
+        8.9,
+        8.4
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        3.5,
+        4.5
+       ],
+       "r": 0.3,
+       "drop": 0.6
+      },
+      {
+       "type": "pendant",
+       "at": [
+        6.0,
+        4.5
+       ],
+       "r": 0.3,
+       "drop": 0.6
+      },
+      {
+       "type": "picture",
+       "at": [
+        4.75,
+        8.74
+       ],
+       "yaw": 180,
+       "w": 1.2,
+       "h": 0.8
+      },
+      {
+       "type": "desk",
+       "at": [
+        10.75,
+        0.6
+       ],
+       "w": 1.2
+      },
+      {
+       "type": "bookshelf",
+       "at": [
+        11.84,
+        2.8
+       ],
+       "yaw": -90,
+       "w": 1.0
+      },
+      {
+       "type": "pendant",
+       "at": [
+        10.75,
+        2.0
+       ],
+       "r": 0.15
+      },
+      {
+       "type": "armchair",
+       "at": [
+        10.1,
+        8.15
+       ],
+       "yaw": 160,
+       "colour": "#2f6f73"
+      },
+      {
+       "type": "armchair",
+       "at": [
+        11.4,
+        8.15
+       ],
+       "yaw": 200,
+       "colour": "#2f6f73"
+      },
+      {
+       "type": "coffeeTable",
+       "at": [
+        10.75,
+        7.2
+       ],
+       "w": 0.8,
+       "d": 0.5
+      },
+      {
+       "type": "picture",
+       "at": [
+        9.56,
+        5.2
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "plant",
+       "at": [
+        12.4,
+        8.4
+       ],
+       "h": 0.9
+      },
+      {
+       "type": "pendant",
+       "at": [
+        12.5,
+        7.0
+       ],
+       "r": 0.15
+      }
+     ]
+    }
+   ],
+   "label": "caf\u00e9"
+  },
+  {
+   "id": "cottage",
+   "type": "building",
+   "at": [
+    -14,
+    33
+   ],
+   "yaw": 0,
+   "size": [
+    10,
+    8
+   ],
+   "seed": 11,
+   "surround": {
+    "surface": "gravel",
+    "width": 1.6
+   },
+   "walls": {
+    "material": "render",
+    "colour": "#e6dcc4",
+    "inside": "#f0ebe0"
+   },
+   "roof": {
+    "pitch": 40,
+    "ridge": "x",
+    "colour": "#4a4f55",
+    "overhang": 0.35,
+    "chimney": {
+     "at": 0.9
+    }
+   },
+   "doorColour": "#7a2e2e",
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "id": "living",
+       "rect": [
+        0,
+        0,
+        4.5,
+        8
+       ],
+       "floor": "wood"
+      },
+      {
+       "id": "hall",
+       "rect": [
+        4.5,
+        0,
+        10,
+        2.4
+       ],
+       "floor": "tiles",
+       "floorColour": "#b5654a"
+      },
+      {
+       "id": "kitchen",
+       "rect": [
+        4.5,
+        2.4,
+        10,
+        8
+       ],
+       "floor": "tiles",
+       "floorColour": "#d4cbbb"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        5.5,
+        0
+       ],
+       "width": 1.0,
+       "hinge": "left"
+      },
+      {
+       "at": [
+        7.25,
+        8
+       ],
+       "width": 0.9
+      },
+      {
+       "at": [
+        4.5,
+        0.65
+       ],
+       "width": 0.8,
+       "swing": -1
+      },
+      {
+       "at": [
+        9.5,
+        2.4
+       ],
+       "width": 0.8,
+       "swing": 1
+      }
+     ],
+     "stairs": {
+      "at": [
+       5.2,
+       1.9
+      ],
+      "dir": "+x",
+      "width": 0.9,
+      "rails": [
+       "right"
+      ],
+      "steps": 15,
+      "going": 0.24,
+      "winders": {
+       "side": "right"
+      },
+      "note": "15 risers of 0.2 m, 0.24 m goings, a landing at the top (0.95 m); the foot turns a quarter (two winders, 0 and 45 degrees) to face the front door, the newel at its inner corner (Dave, 3 Dec); the hall 2.4 m deep (was 2), the stairs 0.4 m further from the front door, which hit them as it opened (Dave, 6 Dec)"
+     },
+     "furniture": [
+      {
+       "type": "fireplace",
+       "at": [
+        0.6,
+        4.0
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "sofa",
+       "at": [
+        3.6,
+        4.0
+       ],
+       "yaw": -90,
+       "w": 2.0,
+       "colour": "#8fa38a"
+      },
+      {
+       "type": "armchair",
+       "at": [
+        1.7,
+        1.5
+       ],
+       "yaw": -16,
+       "colour": "#c9962e"
+      },
+      {
+       "type": "armchair",
+       "at": [
+        1.7,
+        6.5
+       ],
+       "yaw": -164,
+       "colour": "#c9962e"
+      },
+      {
+       "type": "rug",
+       "at": [
+        2.3,
+        4.0
+       ],
+       "yaw": 90,
+       "w": 2.6,
+       "d": 1.8,
+       "colour": "#8a3a32"
+      },
+      {
+       "type": "coffeeTable",
+       "at": [
+        2.45,
+        4.0
+       ],
+       "yaw": 90,
+       "w": 1.0
+      },
+      {
+       "type": "bookshelf",
+       "at": [
+        4.34,
+        6.6
+       ],
+       "yaw": -90,
+       "w": 1.2
+      },
+      {
+       "type": "floorLamp",
+       "at": [
+        4.1,
+        2.6
+       ]
+      },
+      {
+       "type": "pendant",
+       "at": [
+        2.3,
+        4.0
+       ]
+      },
+      {
+       "type": "coatHooks",
+       "at": [
+        7.6,
+        0.27
+       ],
+       "w": 0.8
+      },
+      {
+       "type": "pendant",
+       "at": [
+        7.0,
+        0.6
+       ],
+       "r": 0.12,
+       "drop": 0.4
+      },
+      {
+       "type": "kitchenRun",
+       "at": [
+        9.45,
+        5.0
+       ],
+       "yaw": -90,
+       "length": 3.6,
+       "colour": "#5f7a74"
+      },
+      {
+       "type": "fridge",
+       "at": [
+        9.43,
+        7.35
+       ],
+       "yaw": -90
+      },
+      {
+       "type": "diningSet",
+       "at": [
+        6.2,
+        5.0
+       ],
+       "yaw": 90,
+       "w": 1.6,
+       "d": 0.9
+      },
+      {
+       "type": "pendant",
+       "at": [
+        6.2,
+        5.0
+       ]
+      },
+      {
+       "type": "drawers",
+       "at": [
+        4.73,
+        3.2
+       ],
+       "yaw": 90,
+       "w": 0.9
+      },
+      {
+       "type": "plant",
+       "at": [
+        4.95,
+        7.45
+       ]
+      },
+      {
+       "type": "picture",
+       "at": [
+        7.0,
+        2.46
+       ],
+       "w": 0.6,
+       "h": 0.45
+      },
+      {
+       "type": "picture",
+       "at": [
+        0.26,
+        4.0
+       ],
+       "yaw": 90,
+       "w": 0.8,
+       "h": 0.55,
+       "y": 1.75
+      }
+     ]
+    },
+    {
+     "rooms": [
+      {
+       "id": "bedroom",
+       "rect": [
+        0,
+        0,
+        4.5,
+        8
+       ],
+       "floor": "carpet",
+       "floorColour": "#8a7d6e"
+      },
+      {
+       "id": "landing",
+       "rect": [
+        4.5,
+        0,
+        10,
+        2.4
+       ],
+       "floor": "wood"
+      },
+      {
+       "id": "bathroom",
+       "rect": [
+        4.5,
+        2.4,
+        7,
+        8
+       ],
+       "floor": "tiles",
+       "floorColour": "#e8e6e0",
+       "windowWidth": 0.8,
+       "sill": 1.2
+      },
+      {
+       "id": "bedroom2",
+       "rect": [
+        7,
+        2.4,
+        10,
+        8
+       ],
+       "floor": "carpet",
+       "floorColour": "#6e7d8a"
+      }
+     ],
+     "doors": [
+      {
+       "at": [
+        4.5,
+        0.65
+       ],
+       "width": 0.8,
+       "swing": -1
+      },
+      {
+       "at": [
+        9.5,
+        2.4
+       ],
+       "width": 0.8,
+       "swing": 1
+      },
+      {
+       "at": [
+        7,
+        4.5
+       ],
+       "width": 0.75,
+       "swing": -1
+      }
+     ],
+     "furniture": [
+      {
+       "type": "bed",
+       "at": [
+        1.3,
+        4.0
+       ],
+       "yaw": 90,
+       "w": 1.5
+      },
+      {
+       "type": "bedside",
+       "at": [
+        0.5,
+        2.85
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "bedside",
+       "at": [
+        0.5,
+        5.15
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "wardrobe",
+       "at": [
+        4.2,
+        6.4
+       ],
+       "yaw": -90,
+       "w": 1.4
+      },
+      {
+       "type": "drawers",
+       "at": [
+        2.5,
+        7.5
+       ],
+       "yaw": 180
+      },
+      {
+       "type": "rug",
+       "at": [
+        2.9,
+        4.0
+       ],
+       "yaw": 90,
+       "w": 1.6,
+       "d": 1.2,
+       "colour": "#3a4f7a"
+      },
+      {
+       "type": "picture",
+       "at": [
+        0.26,
+        4.0
+       ],
+       "yaw": 90,
+       "w": 1.0,
+       "h": 0.6,
+       "y": 1.6
+      },
+      {
+       "type": "pendant",
+       "at": [
+        2.3,
+        4.0
+       ],
+       "drop": 0.5
+      },
+      {
+       "type": "bath",
+       "at": [
+        5.75,
+        7.37
+       ],
+       "yaw": 180,
+       "length": 1.7
+      },
+      {
+       "type": "toilet",
+       "at": [
+        4.9,
+        3.9
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "basin",
+       "at": [
+        4.83,
+        5.6
+       ],
+       "yaw": 90
+      },
+      {
+       "type": "towelRail",
+       "at": [
+        6.94,
+        3.0
+       ],
+       "yaw": -90
+      },
+      {
+       "type": "pendant",
+       "at": [
+        5.75,
+        5.0
+       ],
+       "r": 0.15,
+       "drop": 0.4
+      },
+      {
+       "type": "bed",
+       "at": [
+        8.7,
+        6.9
+       ],
+       "yaw": -90,
+       "w": 0.9,
+       "colour": "#c9962e"
+      },
+      {
+       "type": "bedside",
+       "at": [
+        9.5,
+        5.75
+       ],
+       "yaw": -90
+      },
+      {
+       "type": "desk",
+       "at": [
+        7.9,
+        2.75
+       ],
+       "w": 1.2
+      },
+      {
+       "type": "wardrobe",
+       "at": [
+        9.45,
+        4.1
+       ],
+       "yaw": -90,
+       "w": 1.0
+      },
+      {
+       "type": "rug",
+       "at": [
+        8.3,
+        5.2
+       ],
+       "w": 1.4,
+       "d": 1.0,
+       "colour": "#2f6f73"
+      },
+      {
+       "type": "pendant",
+       "at": [
+        8.5,
+        5.0
+       ],
+       "drop": 0.5
+      },
+      {
+       "type": "plant",
+       "at": [
+        9.6,
+        0.6
+       ],
+       "h": 0.8
+      }
+     ]
+    }
+   ],
+   "label": "cottage"
+  },
+  {
+   "id": "dance-floor",
+   "type": "dancefloor",
+   "label": "the dance floor",
+   "at": [
+    17,
+    -25
+   ],
+   "radius": 4.5,
+   "gaps": [
+    270
+   ],
+   "bollards": 14
+  }
+ ],
+ "spawns": [
+  {
+   "id": "north-gate",
+   "at": [
+    0,
+    -37
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "south-gate",
+   "at": [
+    0,
+    37
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "east-gate",
+   "at": [
+    57,
+    0
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "centre",
+   "at": [
+    0,
+    -12
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "cafe-door",
+   "at": [
+    19.75,
+    18.6
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "cottage-door",
+   "at": [
+    -13.5,
+    26.8
+   ],
+   "yaw": 0
+  }
+ ]
+}

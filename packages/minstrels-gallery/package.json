@@ -1,0 +1,24 @@
+{
+  "format": "scenery-package/1",
+  "name": "minstrels-gallery",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "a minstrels' gallery: an oak balcony on a carved screen with a stair up to it, an item of furniture for buildings",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/minstrels-gallery/index.js",
+  "builds": [],
+  "furniture": [
+    "minstrelGallery"
+  ],
+  "requires": [
+    "buildings"
+  ],
+  "files": [
+    {
+      "path": "packages/minstrels-gallery/index.js",
+      "sha256": "177f3eb491802dd2c445095cfde883de1a1125d2d2481ea0ce01fa2be351ad44"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project"
+}

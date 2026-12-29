@@ -1,0 +1,75 @@
+{
+  "format": "scenery-catalogue/1",
+  "packages": [
+    {
+      "name": "buildings",
+      "version": "1.0.0",
+      "id": "01be7ccb8a2bc1db49932597d178f4277d891cafd0e19a5b46e6ec6df547eb3d",
+      "builds": [
+        "structure.building"
+      ]
+    },
+    {
+      "name": "castle-shell",
+      "version": "1.0.0",
+      "id": "8df26744bb13970530cc276b67ca4a8fb957f9c177de2b4999568643b3fa30e5",
+      "builds": [
+        "structure.castle.shell"
+      ]
+    },
+    {
+      "name": "dance-floor",
+      "version": "1.0.0",
+      "id": "885150e802ff50e9bc907ff5eddb06495d9e7b0a2ca7941abd1172e6b62bb8e5",
+      "builds": [
+        "place.dancefloor"
+      ]
+    },
+    {
+      "name": "flower-beds",
+      "version": "1.0.0",
+      "id": "862b57e5b2d54099fdc5a90b5487326953572551160db296294ff45e5da1c7f8",
+      "builds": [
+        "nature.bed"
+      ]
+    },
+    {
+      "name": "hedges",
+      "version": "1.0.0",
+      "id": "f21115f0739cb7002135e08b54ab46ccc64e67e6f110e01c3fdfeb3d2189440e",
+      "builds": [
+        "boundary.hedge"
+      ]
+    },
+    {
+      "name": "minstrels-gallery",
+      "version": "1.0.0",
+      "id": "da943940d5bff248b565731b255a8f49383fa230832d45099c58b127bfef0e62",
+      "builds": []
+    },
+    {
+      "name": "mountain-terrain",
+      "version": "1.0.0",
+      "id": "5a14064ff1496d217cf8c1202da032dab5a896501719648d131c9111ff757286",
+      "builds": [
+        "nature.terrain.mountain"
+      ]
+    },
+    {
+      "name": "park-bench",
+      "version": "1.0.1",
+      "id": "6fd3418fc65e0cab530900d3b479413e43b57c76d80174cfdfa322a730347fb3",
+      "builds": [
+        "furniture.seating.bench"
+      ]
+    },
+    {
+      "name": "trees",
+      "version": "1.0.0",
+      "id": "8b190f4b4520a03f8e4f9fc8562218d441312c9209d9d62b4000dbd498fd070d",
+      "builds": [
+        "nature.tree"
+      ]
+    }
+  ]
+}

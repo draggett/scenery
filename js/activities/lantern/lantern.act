@@ -1,0 +1,16 @@
+# Light the lantern: the starter package. One thing, tapped to light it and tapped again to put it out.
+
+uses
+  lantern: one
+
+when visitor taps lantern
+  if lantern is lit
+    visitor: play "reach out" at lantern.wick
+      on "touch"
+        set lantern.lit = no
+    say "You put the lantern out"
+  else
+    visitor: play "reach out" at lantern.wick
+      on "touch"
+        set lantern.lit = yes for 5 minutes
+    say "You light the lantern"

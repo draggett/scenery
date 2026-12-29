@@ -1,0 +1,780 @@
+{
+ "tests": [
+  {
+   "name": "taken, filled, poured and drunk",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "told": "Take a jug"
+    },
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "status": "ale is being served"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "told": "jug is empty"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-2"
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 4
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "expect": "mug-3.ale",
+     "is": 6
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 3
+    },
+    {
+     "who": "Bea",
+     "sees": "A mug of ale",
+     "on": "mug-3"
+    },
+    {
+     "who": "Bea",
+     "taps": "mug-3"
+    },
+    {
+     "expect": "mug-3.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "sees": "Your mug",
+     "on": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "sees": "Someone is drinking",
+     "on": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "told": "drinking from it"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "later": "40 seconds"
+    },
+    {
+     "expect": "mug-3.ale",
+     "is": 0
+    },
+    {
+     "who": "Bea",
+     "leaves": true
+    },
+    {
+     "who": "Ann",
+     "taps": "board"
+    },
+    {
+     "who": "Ann",
+     "sees": "An empty mug",
+     "on": "mug-3"
+    }
+   ]
+  },
+  {
+   "name": "four mugs to a jug, and it goes back empty",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-2"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-2"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-4"
+    },
+    {
+     "expect": "mug-4.ale",
+     "is": 6
+    },
+    {
+     "expect": "jug-2.ale",
+     "is": 0
+    },
+    {
+     "expect": "jug-2.taken",
+     "is": true
+    },
+    {
+     "who": "Ann",
+     "told": "last of the jug"
+    },
+    {
+     "who": "Ann",
+     "taps": "board"
+    },
+    {
+     "expect": "jug-2.taken",
+     "is": false
+    }
+   ]
+  },
+  {
+   "name": "a jug left behind by someone who has gone is back at its place, and empty",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 4
+    },
+    {
+     "who": "Ann",
+     "leaves": true
+    },
+    {
+     "expect": "jug-1.away",
+     "is": false
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 0
+    }
+   ]
+  },
+  {
+   "name": "a jug put away is emptied, and a mug nobody drinks is empty after ten minutes",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "board"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": false
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 0
+    },
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-1"
+    },
+    {
+     "who": "Ann",
+     "told": "already full"
+    },
+    {
+     "later": "11 minutes"
+    },
+    {
+     "expect": "mug-1.ale",
+     "is": 0
+    },
+    {
+     "who": "Bea",
+     "sees": "An empty mug",
+     "on": "mug-1"
+    }
+   ]
+  },
+  {
+   "name": "two want one jug, and there is another",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1",
+     "at-once": true
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "told": "Someone else took the jug first"
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-2"
+    },
+    {
+     "expect": "jug-2.taken",
+     "is": true
+    }
+   ]
+  },
+  {
+   "name": "the cards know who has a jug",
+   "steps": [
+    {
+     "who": "Ann",
+     "sees": "Take a jug from the serving board",
+     "on": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "sees": "your jug can fill it",
+     "on": "mug-1"
+    },
+    {
+     "who": "Bea",
+     "sees": "An empty mug",
+     "on": "mug-1"
+    },
+    {
+     "who": "Bea",
+     "sees": "take a jug to serve",
+     "on": "board"
+    }
+   ]
+  },
+  {
+   "name": "two want one mug",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "board"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-1",
+     "at-once": true
+    },
+    {
+     "who": "Bea",
+     "taps": "mug-1"
+    },
+    {
+     "expect": "mug-1.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "told": "Someone else took the mug first"
+    }
+   ]
+  },
+  {
+   "name": "whoever leaves lets go of the jug",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "leaves": true
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": false
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": true
+    }
+   ]
+  },
+  {
+   "name": "put down again",
+   "steps": [
+    {
+     "who": "Bea",
+     "taps": "board"
+    },
+    {
+     "who": "Bea",
+     "told": "You have no jug"
+    },
+    {
+     "who": "Bea",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Bea",
+     "told": "Take a jug"
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-3"
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-3"
+    },
+    {
+     "expect": "jug-3.taken",
+     "is": false
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-3"
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Bea",
+     "told": "already have a jug"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": false
+    },
+    {
+     "who": "Bea",
+     "taps": "cask-3"
+    },
+    {
+     "who": "Bea",
+     "taps": "mug-2"
+    },
+    {
+     "who": "Bea",
+     "taps": "board"
+    },
+    {
+     "who": "Bea",
+     "taps": "mug-2"
+    },
+    {
+     "expect": "mug-2.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "taps": "mug-2"
+    },
+    {
+     "expect": "mug-2.taken",
+     "is": false
+    },
+    {
+     "later": "11 minutes"
+    },
+    {
+     "expect": "mug-2.ale",
+     "is": 0
+    }
+   ]
+  },
+  {
+   "name": "a jug set down on a table, and taken up again with its ale",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "later": "5 seconds"
+    },
+    {
+     "who": "Ann",
+     "presses": "Set the jug down",
+     "on": "mug-3"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": false
+    },
+    {
+     "expect": "jug-1.away",
+     "is": true
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 3
+    },
+    {
+     "who": "Bea",
+     "sees": "set down here",
+     "on": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "expect": "mug-3.taken",
+     "is": true
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": true
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 3
+    },
+    {
+     "who": "Ann",
+     "told": "You take up the jug"
+    },
+    {
+     "later": "5 seconds"
+    },
+    {
+     "who": "Ann",
+     "presses": "Set the jug down",
+     "on": "mug-3"
+    },
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": true
+    },
+    {
+     "who": "Bea",
+     "taps": "mug-4"
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 2
+    }
+   ]
+  },
+  {
+   "name": "a jug left on a table is back on the board after ten minutes",
+   "steps": [
+    {
+     "who": "Ann",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "later": "5 seconds"
+    },
+    {
+     "who": "Ann",
+     "presses": "Set the jug down",
+     "on": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "leaves": true
+    },
+    {
+     "expect": "jug-1.away",
+     "is": true
+    },
+    {
+     "later": "11 minutes"
+    },
+    {
+     "expect": "jug-1.away",
+     "is": false
+    },
+    {
+     "who": "Bea",
+     "sees": "An empty jug",
+     "on": "jug-1"
+    }
+   ]
+  },
+  {
+   "name": "a jug asked for, and passed along by a neighbour",
+   "steps": [
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Bea",
+     "taps": "cask-1"
+    },
+    {
+     "who": "Bea",
+     "sits": "seat-5"
+    },
+    {
+     "later": "8 seconds"
+    },
+    {
+     "who": "Bea",
+     "presses": "Set the jug down"
+    },
+    {
+     "later": "3 seconds"
+    },
+    {
+     "expect": "jug-1.away",
+     "is": true
+    },
+    {
+     "who": "Ann",
+     "sits": "seat-6"
+    },
+    {
+     "who": "Ann",
+     "sees": "An empty mug",
+     "on": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "presses": "Ask for the jug",
+     "on": "mug-3"
+    },
+    {
+     "who": "Ann",
+     "told": "You ask Bea for the jug"
+    },
+    {
+     "who": "Bea",
+     "sees": "Ann would like the jug"
+    },
+    {
+     "who": "Bea",
+     "presses": "Pass it along"
+    },
+    {
+     "later": "5 seconds"
+    },
+    {
+     "who": "Ann",
+     "told": "Here is the jug: take it up, and pour"
+    },
+    {
+     "expect": "jug-1.ale",
+     "is": 4
+    },
+    {
+     "who": "Ann",
+     "presses": "Take up the jug",
+     "on": "mug-3"
+    },
+    {
+     "expect": "jug-1.taken",
+     "is": true
+    },
+    {
+     "who": "Ann",
+     "taps": "mug-3"
+    },
+    {
+     "expect": "mug-3.ale",
+     "is": 6
+    }
+   ]
+  },
+  {
+   "name": "a jug asked for, and not passed",
+   "steps": [
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Bea",
+     "sits": "seat-5"
+    },
+    {
+     "later": "8 seconds"
+    },
+    {
+     "who": "Bea",
+     "presses": "Set the jug down"
+    },
+    {
+     "later": "3 seconds"
+    },
+    {
+     "who": "Ann",
+     "sits": "seat-6"
+    },
+    {
+     "who": "Ann",
+     "presses": "Ask for the jug",
+     "on": "mug-3"
+    },
+    {
+     "later": "26 seconds"
+    },
+    {
+     "who": "Ann",
+     "told": "Bea did not pass the jug"
+    }
+   ]
+  },
+  {
+   "name": "an empty jug comes with the asking to fill it",
+   "steps": [
+    {
+     "who": "Bea",
+     "taps": "jug-1"
+    },
+    {
+     "who": "Bea",
+     "sits": "seat-5"
+    },
+    {
+     "later": "8 seconds"
+    },
+    {
+     "who": "Ann",
+     "sits": "seat-6"
+    },
+    {
+     "who": "Ann",
+     "presses": "Ask for the jug",
+     "on": "mug-3"
+    },
+    {
+     "who": "Bea",
+     "presses": "Pass it along"
+    },
+    {
+     "later": "5 seconds"
+    },
+    {
+     "who": "Ann",
+     "told": "it is empty: take it up, and fill it"
+    }
+   ]
+  }
+ ]
+}

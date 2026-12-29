@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess: the medieval set and the rules scroll</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1d22; color: #e6e6e6; font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #gpu { position: fixed; inset: 0 380px 0 0; width: calc(100% - 380px); height: 100%; touch-action: none; cursor: grab; }
+  #side { position: fixed; top: 0; right: 0; bottom: 0; width: 360px; padding: 14px 10px; overflow: auto; background: #20232a; border-left: 1px solid #333; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  fieldset { border: 1px solid #444; border-radius: 6px; margin: 0 0 12px; padding: 8px 10px; }
+  legend { color: #aaa; font-size: 12px; }
+  label { display: block; margin: 3px 0; }
+  button { font: inherit; padding: 4px 10px; margin: 2px 4px 2px 0; border-radius: 4px; border: 1px solid #666; background: #2d3038; color: #eee; cursor: pointer; }
+  input[type=range] { width: 100%; }
+  #text { background: #e8d8b0; color: #2a1d12; padding: 12px 14px; border-radius: 4px; font-family: Georgia, serif; font-size: 13.5px; }
+  #text h2 { color: #9a2216; text-align: center; margin: 0 0 2px; font-size: 19px; }
+  #text .by { text-align: center; font-style: italic; margin-bottom: 8px; }
+  #text b { color: #9a2216; }
+  #text .src { font-style: italic; font-size: 12px; margin-top: 8px; opacity: 0.8; }
+  .hint { color: #999; font-size: 12px; }
+</style>
+</head>
+<body>
+<canvas id="gpu"></canvas>
+<div id="side">
+  <h1>The medieval chess set and the rules scroll</h1>
+  <p class="hint">Drag to look round, the wheel to come nearer. The Lewis-style figures (after the 12th-century Lewis chessmen, as Gemini pictured them; shapes by TripoSG: <code>lewis.js</code>), or abstract pieces, as most of Europe played with before the 13th century (<code>pieces.js</code>).</p>
+  <fieldset><legend>the pieces</legend>
+    <label>pieces: <select id="kind"><option value="lewis">Lewis figures</option><option value="abstract">abstract</option></select></label>
+    <label>sides: <select id="pal"><option value="red">bone and red</option><option value="black">bone and black</option></select></label>
+    <label>show: <select id="show"><option value="start">the start</option><option value="line">each kind in a row, named</option></select></label>
+    <div id="names" class="hint"></div>
+  </fieldset>
+  <fieldset><legend>the scroll</legend>
+    <input type="range" id="open" min="0" max="1" step="0.01" value="0.15" aria-label="how far the scroll is unrolled">
+    <button id="unroll">unroll it</button><button id="rollup">roll it up</button><button id="read">look at it</button><button id="board">look at the board</button>
+    <label><input type="checkbox" id="oDouble"> pawns may step two at first ("some are accustomed")</label>
+    <label><input type="checkbox" id="oOnly" checked> a new fers only once the fers is lost</label>
+    <label><input type="checkbox" id="oKing"> the king's leap (later Spanish custom)</label>
+    <label><input type="checkbox" id="oBare" checked> a bare king loses</label>
+    <label>stalemate: <select id="oStale"><option value="draw">a draw</option><option value="win">a win for the side that stalemates</option><option value="loss">a loss for the side that stalemates</option></select></label>
+  </fieldset>
+  <div id="text"></div>
+</div>
+<script type="module">
+import { MeshRenderer } from '../../mesh-gpu.js';
+import { lookAt, perspective, multiply } from '../../mat4.js';
+import { primitive, place, PATTERN } from '../props.js';
+import * as P from './pieces.js';
+import * as C from './chess-rules.js';
+import { lewisMesh, lewisAtlas, LEWIS_ATLAS } from './lewis.js';
+const $ = (i) => document.getElementById(i);
+const gpu = $('gpu');
+const renderer = await MeshRenderer.create(gpu);
+renderer.noShadows = true;
+renderer.clearColor = { r: 0.16, g: 0.15, b: 0.14, a: 1 };
+renderer.setLights({ sun: { direction: [-0.4, -0.8, -0.45], colour: [1, 0.95, 0.86], intensity: 1.2 }, sky: [0.55, 0.55, 0.58], ground: [0.32, 0.28, 0.24] }, 1);
+
+const TABLE_H = 0.74, BOARD_AT = [-0.24, TABLE_H, 0], SCROLL_AT = [0.43, TABLE_H + 0.001, -0.29];
+const opts = () => C.optionsOf({ set: 'medieval', doubleStep: $('oDouble').checked, onlyWithoutFers: $('oOnly').checked, kingLeap: $('oKing').checked, bareKing: $('oBare').checked, stalemate: $('oStale').value });
+const parts = P.scrollParts(), sheet = document.createElement('canvas');
+let layout = [];
+
+function build() {
+  const pal = $('pal').value, st = C.initial('medieval'), prims = [];
+  P.paintScroll(sheet, opts());
+  prims.push(primitive('floor', new (P.boardMesh().constructor)().box([-3, -0.02, -3], [3, 0, 3], [0.18, 0.14, 0.1]), { pattern: PATTERN.stone }));
+  prims.push(primitive('table', P.tableMesh(1.32, 0.72, TABLE_H), { pattern: PATTERN.wood }));
+  for (const z of [-0.62, 0.62]) prims.push(primitive(`stool:${z}`, P.stoolMesh(), { matrix: place([BOARD_AT[0], 0, z]), pattern: PATTERN.wood }));
+  prims.push(primitive('board', P.boardMesh(), { matrix: place(BOARD_AT), pattern: PATTERN.plain }));
+  // the pieces: the start, or a row of each kind
+  layout = [];
+  if ($('show').value === 'start') st.board.forEach((p, s) => { if (p) layout.push({ p, s }); });
+  else ['K', 'Q', 'B', 'N', 'R', 'P'].forEach((t, i) => { layout.push({ p: 'w' + t, s: 8 + i + 1 }); layout.push({ p: 'b' + t, s: 48 + i + 1 }); });
+  const lewis = $('kind').value === 'lewis' && LEWIS_ATLAS, make = lewis ? lewisMesh : P.pieceMesh;
+  const meshes = {}; for (const { p } of layout) meshes[p] ??= make(p[1], p[0], pal);
+  layout.forEach(({ p, s }, k) => { const q = P.squareAt(s); prims.push(primitive(`pc:${k}`, meshes[p], { matrix: place([BOARD_AT[0] + q[0], BOARD_AT[1] + q[1], BOARD_AT[2] + q[2]], p[0] === 'w' ? Math.PI : 0), pattern: PATTERN.plain, twoSided: !lewis, image: lewis ? lewisAtlas(p[0]) : null })); });
+  // the scroll
+  parts.strips.forEach((m, i) => prims.push(primitive(`strip:${i}`, m, { image: sheet, pattern: PATTERN.plain })));
+  for (const [k, m] of [['top', parts.roller], ['bottom', parts.roller], ['topKnobs', parts.knobs], ['bottomKnobs', parts.knobs]]) prims.push(primitive(`scroll:${k}`, m, { pattern: PATTERN.wood, twoSided: true }));
+  renderer.setScene({ primitives: [], materials: [] }, prims);
+  $('names').textContent = $('show').value === 'line' && lewis ? 'From the left: the king on his throne with a sword across his knees, the queen (the fers) with her hand to her cheek, the bishop (the aufin) with crozier and book, the knight on his horse, the rook a warder with sword and shield, the pawn a foot soldier. After the Lewis chessmen (12th century), as Gemini pictured them; shapes by TripoSG.' : $('show').value === 'line' ? 'From the left: the king (a raised back, like a seat), the fers (a knob), the aufin (two tusks: the elephant, later the bishop’s mitre), the knight (a horse’s head), the rook (split into two horns), the pawn.' : '';
+  const T = P.scrollText(opts());
+  $('text').innerHTML = `<h2>${T.title}</h2><div class="by">${T.by}</div>${T.lines.map((L) => `<p><b>${L.head}</b> ${L.text}</p>`).join('')}<div class="src">${T.source}</div>`;
+  placeScroll();
+}
+const HIDE = new Float32Array([0.001, 0, 0, 0, 0, 0.001, 0, 0, 0, 0, 0.001, 0, 0, -1000, 0, 1]);
+function placeScroll() {
+  const M = P.scrollPlace(place(SCROLL_AT), +$('open').value, multiply);
+  for (const [k, m] of Object.entries(M)) renderer.setDrawMatrix(k.startsWith('strip:') ? k : `scroll:${k}`, m || HIDE);
+}
+
+// the camera: orbit by dragging, nearer by the wheel; flights to the board and the scroll
+const cam = { T: [0, 0.82, 0], yaw: 0.55, pitch: 0.62, dist: 1.6 };
+let fly = null;
+const goTo = (T, yaw, pitch, dist) => { fly = { from: { ...cam, T: cam.T.slice() }, to: { T, yaw, pitch, dist }, t0: performance.now() }; };
+$('read').onclick = () => goTo([SCROLL_AT[0], TABLE_H, SCROLL_AT[2] + 0.26], 0.0, 1.25, 0.75);
+$('board').onclick = () => goTo([BOARD_AT[0], TABLE_H + 0.03, 0], 0.35, 0.75, 0.85);
+let drag = null;
+gpu.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch }; gpu.setPointerCapture(e.pointerId); fly = null; };
+gpu.onpointermove = (e) => { if (!drag) return; cam.yaw = drag.yaw - (e.clientX - drag.x) * 0.006; cam.pitch = Math.max(0.05, Math.min(1.5, drag.pitch + (e.clientY - drag.y) * 0.005)); };
+gpu.onpointerup = () => { drag = null; };
+gpu.onwheel = (e) => { e.preventDefault(); cam.dist = Math.max(0.25, Math.min(5, cam.dist * Math.exp(e.deltaY * 0.001))); fly = null; };
+
+// unrolling, as an avatar would: the bottom roller drawn away at a steady pace
+let roll = null;
+$('unroll').onclick = () => { roll = { from: +$('open').value, to: 1, t0: performance.now() }; };
+$('rollup').onclick = () => { roll = { from: +$('open').value, to: 0, t0: performance.now() }; };
+$('open').oninput = () => { roll = null; placeScroll(); };
+for (const id of ['kind', 'pal', 'show', 'oDouble', 'oOnly', 'oKing', 'oBare', 'oStale']) $(id).onchange = build;
+
+function frame() {
+  const w = gpu.clientWidth * devicePixelRatio | 0, h = gpu.clientHeight * devicePixelRatio | 0;
+  if (gpu.width !== w || gpu.height !== h) renderer.resize(w, h);
+  if (roll) { const u = Math.min(1, (performance.now() - roll.t0) / 2600), e = u * u * (3 - 2 * u); $('open').value = roll.from + (roll.to - roll.from) * e; placeScroll(); if (u >= 1) roll = null; }
+  if (fly) { const u = Math.min(1, (performance.now() - fly.t0) / 1100), e = u * u * (3 - 2 * u), L = (a, b) => a + (b - a) * e; cam.T = fly.from.T.map((v, k) => L(v, fly.to.T[k])); cam.yaw = L(fly.from.yaw, fly.to.yaw); cam.pitch = L(fly.from.pitch, fly.to.pitch); cam.dist = L(fly.from.dist, fly.to.dist); if (u >= 1) fly = null; }
+  const cp = Math.cos(cam.pitch), eye = [cam.T[0] + cam.dist * Math.sin(cam.yaw) * cp, cam.T[1] + cam.dist * Math.sin(cam.pitch), cam.T[2] + cam.dist * Math.cos(cam.yaw) * cp];
+  const asp = w / Math.max(1, h), fov = asp < 1 ? 2 * Math.atan(Math.tan(0.36) / asp) : 0.72;   // (as wide across in a tall window)
+  const view = lookAt(eye, cam.T, [0, 1, 0]), proj = perspective(fov, asp, 0.03, 40);
+  renderer.render({ view, proj, eye, vp: multiply(proj, view) });
+  requestAnimationFrame(frame);
+}
+build(); requestAnimationFrame(frame);
+window.__set = { renderer, cam, build, placeScroll };
+</script>
+</body>
+</html>

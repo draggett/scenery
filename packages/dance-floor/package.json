@@ -1,0 +1,28 @@
+{
+  "format": "scenery-package/1",
+  "name": "dance-floor",
+  "version": "1.0.0",
+  "kind": "generator",
+  "title": "a dance floor: iron bollards round a paved circle, where groups dance (scenes/park/parts/dance.js)",
+  "runtime": "scenery-runtime/1 (js/site-kit.js, js/site.js, js/nav.js, js/mat4.js)",
+  "entry": "packages/dance-floor/index.js",
+  "builds": [
+    {
+      "object": "dancefloor",
+      "type": "place.dancefloor",
+      "order": 20
+    }
+  ],
+  "requires": [],
+  "files": [
+    {
+      "path": "packages/dance-floor/index.js",
+      "sha256": "2cf01fa2a1b90a8cf590efecdaf132e53d89a42765213e407875f0290c536d96"
+    }
+  ],
+  "licence": "ours",
+  "credits": "this project",
+  "affords": {
+    "dance": "danceFloors"
+  }
+}

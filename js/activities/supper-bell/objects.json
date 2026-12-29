@@ -1,0 +1,39 @@
+{
+  "about": "Metres; x to the right, y up, z out from the wall towards whoever stands before it.",
+  "kinds": {
+    "bell": {
+      "count": "one",
+      "props": {
+        "ringing": { "type": "yes/no", "start": false, "seen": "everyone" },
+        "ready": { "type": "yes/no", "start": false, "seen": "everyone" },
+        "ringer": { "type": "text", "start": "", "seen": "everyone" }
+      },
+      "points": ["cord", "stand-here"]
+    }
+  },
+  "clips": {
+    "pull the cord": { "markers": { "touch": "reach" }, "variants": [{ "tag": "only", "stand": [0, 0.5], "face": [0, -1] }] }
+  },
+  "things": [
+    {
+      "id": "bell", "kind": "bell", "name": "the supper bell", "place": "wall",
+      "centre": [0, 1.45, 0.2],
+      "points": { "cord": [0, 1.3, 0.2], "stand-here": [0, 0, 0.7] },
+      "tap": { "r": 0.4, "near": 2.5, "label": "The supper bell", "verb": "Ring for supper" },
+      "parts": [
+        { "shape": "box", "from": [-0.05, 1.7, 0], "to": [0.05, 1.95, 0.02], "colour": "#5e3f2a", "look": "wood" },
+        { "shape": "box", "from": [-0.01, 1.85, 0.02], "to": [0.01, 1.87, 0.24], "colour": "#2e2b2a" },
+        { "shape": "turned", "at": [0, 1.7, 0.2], "profile": [[0.1, 0], [0.08, 0.025], [0.06, 0.07], [0.052, 0.11], [0.03, 0.14], [0.008, 0.16]], "colour": "#d0a848", "swing": { "while": "ringing", "about": [0, 1.86, 0.2], "axis": "x", "degrees": 28, "seconds": 0.8 } },
+        { "shape": "cylinder", "at": [0, 1.0, 0.2], "radius": 0.008, "height": 0.72, "colour": "#d8c08c", "look": "fabric", "slide": { "while": "ringing", "by": [0, -0.07, 0], "seconds": 0.8 } }
+      ],
+      "hands": { "while": "ringing", "at": "cord", "by": [0, -0.07, 0], "seconds": 0.8, "watch": [2.2, 1.65, 1.7] },
+      "sounds": [{ "when": "ringing", "make": "bell", "pitch": 1250, "every": 0.8, "level": 0.5, "reach": 40 }],
+      "card": [
+        { "when": "ringing", "say": "The bell is ringing", "verb": null },
+        { "when": "ready", "say": "Supper is ready", "verb": "Ring again" },
+        { "say": "The kitchen's supper bell", "verb": "Ring for supper" }
+      ]
+    }
+  ],
+  "status": [{ "when": "bell.ringing", "say": "the bell is ringing" }, { "when": "bell.ready", "say": "supper is ready" }, { "say": "quiet" }]
+}

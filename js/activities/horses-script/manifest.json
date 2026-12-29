@@ -1,0 +1,27 @@
+{
+  "id": "horses-script",
+  "api": "1.2",
+  "version": "0.1.0",
+  "title": "Feed the horses",
+  "describe": "The horse feeding, as an activity script on trial (notes/activity-scripts.md): the same as the horses activity, its behaviour written in horses.act. Load it with ?activities=horses-script.",
+  "where": "place:stable",
+  "reach": 18,
+  "roles": {
+    "visitor": { "count": [0, 32], "cast": ["visitor"], "skills": ["walkTo", "carry", "face", "reach", "shot", "step", "play"] }
+  },
+  "scenery": {
+    "stables": { "find": { "building": "stables" } },
+    "horses": { "find": { "animals": "horse", "in": "stables" } },
+    "bin": { "prop": "oat-bin", "in": "stables", "at": [2.2, 1.15], "yaw": 0 }
+  },
+  "script": "horses.act",
+  "objects": "objects.js",
+  "precedence": {
+    "priority": 20,
+    "channels": { "visitor": ["legs", "hands"], "horse": ["body"] },
+    "yieldsTo": ["safety", "visitor-command"],
+    "preempts": ["ambient"],
+    "onVacate": { "visitor": "release" }
+  },
+  "licence": "Code and props: this project's own (procedural). The horses' clips: Quaternius (CC0), as the site's."
+}
