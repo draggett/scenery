@@ -24,6 +24,7 @@ Worlds that people visit together in a web browser, on a computer, tablet or pho
 | make or mend a movement | **`pose-tool-guide.md`** |
 | understand the figures, hair, faces and expressions | **`figures-and-faces.md`** |
 | keep it fast, or serve more people | **`speed-and-scale.md`** |
+| see where it could go, and where to help | **`looking-ahead.md`** |
 | understand the clothes as cloth | `cloth-physics-lessons.md` |
 | run the server for others | `running-a-server.md` |
 

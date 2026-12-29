@@ -84,7 +84,7 @@ Then, live, the page finds the mix of the four nearest to what the camera sees, 
 
 **Why only five.** Each has to be posed, and few people can make forty faces on request. These four bring out most of a face's lines.
 
-**Its limits.** A frown and raised cheeks are hard for the face finder to see on plain skin, so a frown's fall of the brows is set by eye. Bones can't make skin fold: creases are painted. Squinting is easily lost to reflections in glasses.
+**Its limits.** A frown and raised cheeks are hard for the face finder to see on plain skin, so a frown's fall of the brows is set by eye. Bones can't make skin fold: creases are painted. Squinting is easily lost to reflections in glasses. What would take it further is in `looking-ahead.md`.
 
 ## Not Rocketbox's own
 

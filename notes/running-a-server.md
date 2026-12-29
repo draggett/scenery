@@ -13,4 +13,4 @@
 - An administrator's password is set with `python3 py/serve.py 8770 .. --set-admin-password`; accounts for people who add to the pose tool's library with `--set-mail` or `--invite=NAME`.
 - Voices need their UDP ports open: `py/audio_hub.py` and `py/voices.py` say which.
 
-**Before you invite people you don't know:** there is no way yet to mute, block or report someone. Invite adults you know, and have someone there who can stop the server.
+**Before you invite people you don't know:** there is no way yet to mute, block or report someone. The server also trusts what each visitor's page tells it, so someone who changes their page could listen where they shouldn't (`looking-ahead.md`). Invite adults you know, and have someone there who can stop the server.

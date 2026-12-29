@@ -39,6 +39,19 @@ Click or tap the ground to walk there, a door to open it, a seat to sit down. A 
 - **Make an activity.** You bring the idea and the judgement, an AI assistant writes the files with you, and no programming is needed: [the tutorial](notes/activity-tutorial.md).
 - **Make a world, a movement, or mend something:** [CONTRIBUTING.md](CONTRIBUTING.md) and [the developers' guide](notes/developer-guide.md).
 
+## Guides
+
+| I want to… | read |
+| --- | --- |
+| make an activity with an AI's help | [the tutorial](notes/activity-tutorial.md). The AI reads [the coach](notes/activity-coach.md), [the full guide](notes/activity-guide.md) and [the scripting language](notes/activity-scripts.md) |
+| make a world | [making a world](notes/world-guide.md) |
+| make or mend a movement | [the pose tool](notes/pose-tool-guide.md), and [poses from written steps](notes/pose-steps.md) |
+| understand the figures, hair and faces | [figures and faces](notes/figures-and-faces.md); [lessons from the cloth](notes/cloth-physics-lessons.md) |
+| know how it stays fast, and shared | [speed and scale](notes/speed-and-scale.md); [how everyone sees the same world](notes/shared-scene.md) |
+| run it for others | [running the server](notes/running-a-server.md) |
+| see all the tools | [the developers' guide](notes/developer-guide.md) |
+| **see where it could go, and where to help** | **[looking ahead](notes/looking-ahead.md)** |
+
 ## Privacy
 
 If you turn your camera on, your face is followed inside your own browser and the picture never leaves it; what others are sent is the movement. A captured likeness stays in your browser, and is shown to others in the same world only if you choose to wear it.
