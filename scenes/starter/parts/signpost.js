@@ -1,4 +1,4 @@
-// A part of a world (js/world-parts.js, notes/world-guide.md): a wooden sign on two posts, its words painted on. Settings, from scene.json:
+// A part of a world (js/world-parts.js, docs/world-guide.md): a wooden sign on two posts, its words painted on. Settings, from scene.json:
 // at [x, z], face [x, z] (where it is read from), title, lines [...] (under it, smaller).
 import { Mesh, primitive, place, hex, PATTERN } from '../../../js/activities/props.js';
 

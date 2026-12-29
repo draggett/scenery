@@ -38,7 +38,7 @@ messages: on joining, a person gets those from or to their name ({"type": "chat-
 [{"t", "from", "to": [names], "all"?, "group"?, "text"}]}), a group's included while they were away.
 
 The shared world (Dave, 5 Dec: "all users should see the same changes to the world state";
-notes/shared-scene.md). Per scene (its name in the page's ?scene=), the server keeps:
+docs/shared-scene.md). Per scene (its name in the page's ?scene=), the server keeps:
   doors: {door id: open (true/false)}: set by anyone, {"type": "door", "scene", "id", "open"};
   figures: {walkers: {n, t} | null, groups: {group id: {n, t}}, dance, danceGone}: set only by admins,
     {"type": "figures", "scene", "figures": {the parts changed}}; null removes a part (or a group). t:
@@ -189,7 +189,7 @@ class World:
 
     @staticmethod
     def dance(f, d, t):
-        """The dance record (step 2 of notes/shared-scene.md; scenes/park/parts/dance.js mergeDance does the same in a page on
+        """The dance record (step 2 of docs/shared-scene.md; scenes/park/parts/dance.js mergeDance does the same in a page on
         its own): { floor, seed, events: [{t, n, dance, layout, timing}], stop? }. Every page plays the dancers
         from it and the shared clock, so they are in step everywhere. A change on the floor they dance on is
         one more event (a restyle); None stops them (stop: the time), and None again clears them; a dance

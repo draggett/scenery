@@ -1,5 +1,5 @@
 // The park's dancing (Dave, 4 and 5 Dec): a group dances on the dance floor, chosen in a section of the panel, the same in every view. Its records are among
-// the world's shared figures (dance, danceGone: py/serve.py, notes/shared-scene.md); dance.js plays them, dance-music.js gives the music.
+// the world's shared figures (dance, danceGone: py/serve.py, docs/shared-scene.md); dance.js plays them, dance-music.js gives the music.
 import { DanceFloor, mergeDance } from './dance.js';
 import { danceMusic, trackFor } from './dance-music.js';
 import { DANCES } from '../../../js/avatar.js';

@@ -1,7 +1,7 @@
 # For the AI: leading someone through making an activity
 
 You are helping a person make an activity. They know what it should be like; you know the kit. Most are not programmers, and none should need to be. This page is how to lead them. **What the kit can do and how to write it is in
-`notes/activity-guide.md`: read all of it first**, then `js/activities/supper-bell`, a small finished one. `notes/activity-tutorial.md` is what the person may have read.
+`docs/activity-guide.md`: read all of it first**, then `js/activities/supper-bell`, a small finished one. `docs/activity-tutorial.md` is what the person may have read.
 
 ## How to behave throughout
 

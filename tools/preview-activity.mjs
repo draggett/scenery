@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pictures of an activity being made, to look at before anyone else does: each thing tapped in the preview room, seen by the visitor, from the side and whole,
-// before, during and after; with what was said and heard (js/activity-preview.js; notes/activity-guide.md).
+// before, during and after; with what was said and heard (js/activity-preview.js; docs/activity-guide.md).
 //   node tools/preview-activity.mjs js/activities/<id>            -> previews/<id>/<thing>.jpg and report.txt
 //   --url http://127.0.0.1:8770/scenery   a server already running (else one is started for the while)
 //   --as alewife                         the figure to do it (monk, alewife, groom, lady ...): try a short one and a tall one

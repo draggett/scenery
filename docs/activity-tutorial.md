@@ -6,7 +6,7 @@ is in `js/activities/supper-bell` to look at or copy.
 
 You need a copy of this project, and an AI working in its folder. Start with:
 
-> Read `notes/activity-coach.md` and help me make an activity. My idea: a bell in the castle's kitchen that calls everyone to supper.
+> Read `docs/activity-coach.md` and help me make an activity. My idea: a bell in the castle's kitchen that calls everyone to supper.
 
 The AI then leads. What follows is what to expect, and what is wanted of you.
 
@@ -76,7 +76,7 @@ and then show them to you. The first ones of the supper bell showed two faults i
 
 So the visitor now keeps hold of the cord, which goes up and down with the bell, and sees themselves from the side while it rings:
 
-![The visitor rings the bell, as they see it and close to](../docs/supper-bell.jpg)
+![The visitor rings the bell, as they see it and close to](pictures/supper-bell.jpg)
 
 Say what is wrong in your own words: "the bell is too small", "nobody would stand there", "she should look at it". You needn't know how it is mended. One or two things at a time are easier to get right than ten.
 
@@ -99,4 +99,4 @@ asks where each came from and writes it in the credits.
 ## Something of your own
 
 Good first ideas have one thing, one act and an end: a sundial to read, a gate bell, a wishing well, a candle. Next, things to carry and fill (`js/activities/serving-ale`). Games with rules, such as chess, take real programming and a closer
-review. People who walk about and answer, and movements of your own making, aren't in the kit yet; `notes/activity-guide.md` ends with a list.
+review. People who walk about and answer, and movements of your own making, aren't in the kit yet; `docs/activity-guide.md` ends with a list.

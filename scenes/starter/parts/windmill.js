@@ -1,4 +1,4 @@
-// A part of a world: what this one has that the player doesn't (js/world-parts.js, notes/world-guide.md). A windmill: a round stone tower with
+// A part of a world: what this one has that the player doesn't (js/world-parts.js, docs/world-guide.md). A windmill: a round stone tower with
 // a door at the ground, and a cone of boards on it that turns to bring the arms into the wind (Dave, 28 Dec). The wind and the arms go by the
 // clock everyone shares, so that all see them alike. Settings, from scene.json: at [x, z], height (m, to the tip of the roof), turn (the arms,
 // degrees a second), door [x, z] (what it faces), wind (degrees from north, east 90: where it mostly blows from; the sky's clouds come from 109).

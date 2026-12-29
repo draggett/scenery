@@ -4,11 +4,11 @@
 
 It is drawn with WebGPU in plain JavaScript: no framework and no build step. The server is one Python program. It is a research project, still changing.
 
-![The castle](docs/castle.jpg)
+![The castle](docs/pictures/castle.jpg)
 
 | | |
 | --- | --- |
-| ![The alehouse](docs/alehouse.jpg) | ![The park](docs/park.jpg) |
+| ![The alehouse](docs/pictures/alehouse.jpg) | ![The park](docs/pictures/park.jpg) |
 | *Visitors in the castle's alehouse* | *The city park* |
 
 ## Try it
@@ -36,21 +36,21 @@ Click or tap the ground to walk there, a door to open it, a seat to sit down. A 
 ## Join in
 
 - **Come to a meeting.** We need people to try the worlds together, on all sorts of devices. Say hello in [Discussions](https://github.com/draggett/scenery/discussions); meetings are for adults, by invitation.
-- **Make an activity.** You bring the idea and the judgement, an AI assistant writes the files with you, and no programming is needed: [the tutorial](notes/activity-tutorial.md).
-- **Make a world, a movement, or mend something:** [CONTRIBUTING.md](CONTRIBUTING.md) and [the developers' guide](notes/developer-guide.md).
+- **Make an activity.** You bring the idea and the judgement, an AI assistant writes the files with you, and no programming is needed: [the tutorial](docs/activity-tutorial.md).
+- **Make a world, a movement, or mend something:** [CONTRIBUTING.md](CONTRIBUTING.md) and [the developers' guide](docs/developer-guide.md).
 
 ## Guides
 
 | I want to… | read |
 | --- | --- |
-| make an activity with an AI's help | [the tutorial](notes/activity-tutorial.md). The AI reads [the coach](notes/activity-coach.md), [the full guide](notes/activity-guide.md) and [the scripting language](notes/activity-scripts.md) |
-| make a world | [making a world](notes/world-guide.md) |
-| make or mend a movement | [the pose tool](notes/pose-tool-guide.md), and [poses from written steps](notes/pose-steps.md) |
-| understand the figures, hair and faces | [figures and faces](notes/figures-and-faces.md); [lessons from the cloth](notes/cloth-physics-lessons.md) |
-| know how it stays fast, and shared | [speed and scale](notes/speed-and-scale.md); [how everyone sees the same world](notes/shared-scene.md) |
-| run it for others | [running the server](notes/running-a-server.md) |
-| see all the tools | [the developers' guide](notes/developer-guide.md) |
-| **see where it could go, and where to help** | **[looking ahead](notes/looking-ahead.md)** |
+| make an activity with an AI's help | [the tutorial](docs/activity-tutorial.md). The AI reads [the coach](docs/activity-coach.md), [the full guide](docs/activity-guide.md) and [the scripting language](docs/activity-scripts.md) |
+| make a world | [making a world](docs/world-guide.md) |
+| make or mend a movement | [the pose tool](docs/pose-tool-guide.md), and [poses from written steps](docs/pose-steps.md) |
+| understand the figures, hair and faces | [figures and faces](docs/figures-and-faces.md); [lessons from the cloth](docs/cloth-physics-lessons.md) |
+| know how it stays fast, and shared | [speed and scale](docs/speed-and-scale.md); [how everyone sees the same world](docs/shared-scene.md) |
+| run it for others | [running the server](docs/running-a-server.md) |
+| see all the tools | [the developers' guide](docs/developer-guide.md) |
+| **see where it could go, and where to help** | **[looking ahead](docs/looking-ahead.md)** |
 
 ## Privacy
 

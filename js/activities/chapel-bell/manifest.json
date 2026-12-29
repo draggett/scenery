@@ -3,7 +3,7 @@
   "api": "1.2",
   "version": "1.0.0",
   "title": "Ring the chapel bell",
-  "describe": "A rope at the west end of the chapel, its chain passing through the roof to a bell in an open stone arch on the gable. Pull by pull the bell swings further, until it rings across the castle. Everyone is told who rang it, and for five minutes the list of activities says so. First made by a fresh Claude from notes/activity-guide.md alone, as a trial of it (26 Dec 2026).",
+  "describe": "A rope at the west end of the chapel, its chain passing through the roof to a bell in an open stone arch on the gable. Pull by pull the bell swings further, until it rings across the castle. Everyone is told who rang it, and for five minutes the list of activities says so. First made by a fresh Claude from docs/activity-guide.md alone, as a trial of it (26 Dec 2026).",
   "where": [7.2, 0, 11],
   "reach": 12,
   "roles": {

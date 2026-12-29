@@ -53,11 +53,11 @@
       }
     },
     "bind": {"type": "object", "description": "Roles to scenery: { role: { seat | near, r } }."},
-    "script": {"type": "string", "pattern": "^[\\w-]+\\.act$", "description": "The activity script in its folder (notes/activity-scripts.md)."},
+    "script": {"type": "string", "pattern": "^[\\w-]+\\.act$", "description": "The activity script in its folder (docs/activity-scripts.md)."},
     "objects": {
       "type": "string",
       "pattern": "^[\\w-]+\\.(json|js)$",
-      "description": "Its things: objects.json, plain data (notes/activity-guide.md), or a JavaScript module, which needs a closer review."
+      "description": "Its things: objects.json, plain data (docs/activity-guide.md), or a JavaScript module, which needs a closer review."
     },
     "scripts": {
       "type": "string",

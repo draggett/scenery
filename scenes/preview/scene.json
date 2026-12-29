@@ -1,6 +1,6 @@
 {
   "name": "Preview room", "credit": "This project", "licence": "CC0",
-  "about": "A bare paved floor for looking at an activity being made (notes/activity-guide.md). plan: the world whose buildings' places it uses, so that a package's things stand where they would there; the buildings themselves aren't drawn.",
+  "about": "A bare paved floor for looking at an activity being made (docs/activity-guide.md). plan: the world whose buildings' places it uses, so that a package's things stand where they would there; the buildings themselves aren't drawn.",
   "site": "site.json",
   "world": { "noun": "preview room", "preview": true, "plan": "castle", "cloth": "sheet", "knees": true, "wear": "medieval", "looks": ["monk", "alewife", "groom"] },
   "lights": { "sun": { "colour": [1.0, 0.96, 0.9], "intensity": 2.0 }, "sky": [0.42, 0.46, 0.55], "ground": [0.16, 0.16, 0.15] },

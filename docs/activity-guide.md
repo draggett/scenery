@@ -4,7 +4,7 @@ Draft of 26 Dec 2026, mended the same day after a first trial (a fresh Claude ma
 a lantern. It is a folder of small files, checked by one command and reviewed by a person before a world takes it. You do not need to change
 the world or the player.
 
-**New to this?** `notes/activity-tutorial.md` follows one small activity from its first sentence to a world. **For an agent helping a person:** `notes/activity-coach.md` says how to lead them, stage by stage; this page is the reference for both. **Movements:** `notes/pose-tool-guide.md`, for people and agents.
+**New to this?** `docs/activity-tutorial.md` follows one small activity from its first sentence to a world. **For an agent helping a person:** `docs/activity-coach.md` says how to lead them, stage by stage; this page is the reference for both. **Movements:** `docs/pose-tool-guide.md`, for people and agents.
 
 **For an agent:** read this page, ask the author the questions below, then copy the starter. Run the checker after every change, and once it says "ready" take the
 pictures (step 6), look at them yourself, and show them to the author. Do not edit anything outside the package's folder. If the activity needs something this page doesn't
@@ -56,7 +56,7 @@ Then hand over the folder for review. A world takes it by adding its id to `acti
 | --- | --- |
 | `manifest.json` | the title, where it happens, its scenery (where each thing stands), licence and credits. All fields: `schemas/activity.schema.json` |
 | `objects.json` | the things: their kinds, properties, points, looks and words |
-| `<id>.act` | the script: when this happens, do that. The whole language: `notes/activity-scripts.md` |
+| `<id>.act` | the script: when this happens, do that. The whole language: `docs/activity-scripts.md` |
 | `tests.json` | what two visitors do, and what must then be so |
 | `*.glb`, `*.png`, `*.jpg` | models and pictures, each with an entry in `credits` |
 

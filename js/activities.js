@@ -31,7 +31,7 @@ export function wanted(scene, params, { drafts = false } = {}) {
   if (!accepted.length || !ask || ask === '0') return [];
   if (ask === '1' || ask === 'all') return accepted;
   const want = ask.split(',').map((s) => s.trim());
-  // (an activity rewritten as an activity script, on trial: "<id>-script" in place of <id>; notes/activity-scripts.md)
+  // (an activity rewritten as an activity script, on trial: "<id>-script" in place of <id>; docs/activity-scripts.md)
   return [...accepted.filter((id) => want.includes(id)), ...want.filter((w) => /^[\w-]+-script$/.test(w) && accepted.includes(w.slice(0, -7)))];
 }
 

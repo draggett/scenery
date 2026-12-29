@@ -3,7 +3,7 @@
   "api": "1.2",
   "version": "0.1.0",
   "title": "Feed the horses",
-  "describe": "The horse feeding, as an activity script on trial (notes/activity-scripts.md): the same as the horses activity, its behaviour written in horses.act. Load it with ?activities=horses-script.",
+  "describe": "The horse feeding, as an activity script on trial (docs/activity-scripts.md): the same as the horses activity, its behaviour written in horses.act. Load it with ?activities=horses-script.",
   "where": "place:stable",
   "reach": 18,
   "roles": {

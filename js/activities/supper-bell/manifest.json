@@ -3,7 +3,7 @@
   "api": "1.2",
   "version": "1.0.0",
   "title": "Ring for supper",
-  "describe": "The worked example of notes/activity-tutorial.md. A small bell on the kitchen wall: whoever pulls its cord calls everyone to supper, and for ten minutes the list of activities says that supper is ready.",
+  "describe": "The worked example of docs/activity-tutorial.md. A small bell on the kitchen wall: whoever pulls its cord calls everyone to supper, and for ten minutes the list of activities says that supper is ready.",
   "where": [-14.5, 0, 21.2],
   "reach": 8,
   "roles": {

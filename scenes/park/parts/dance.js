@@ -4,7 +4,7 @@
 // in step or each a little behind the one before. Asked to stop, they walk off again.
 // The dances are openly licensed motion capture (Rocketbox, MIT; the CMU Graphics Lab Motion Capture Database); their credits are in data/clips/dances.json and credits.html.
 //
-// The same in every view (Dave, 5 Dec: step 2 of notes/shared-scene.md). What the dancers do is a pure
+// The same in every view (Dave, 5 Dec: step 2 of docs/shared-scene.md). What the dancers do is a pure
 // function of a dance record and the shared clock (the server's time):
 //   record: { floor, seed, events: [{ t, n, dance, layout, timing }], stop? }   (t, stop: server ms)
 // The first event starts the dance; each later one restyles it (the number, the dance, the arrangement or

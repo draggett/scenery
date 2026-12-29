@@ -1,4 +1,4 @@
-# Ring for supper: the worked example of notes/activity-tutorial.md. "ringing" is the bell swinging and sounding; "ready" is the news of it.
+# Ring for supper: the worked example of docs/activity-tutorial.md. "ringing" is the bell swinging and sounding; "ready" is the news of it.
 
 uses
   bell: one

@@ -1,7 +1,7 @@
 // An activity's things described as plain data (objects.json) in place of a JavaScript module (Dave, 26 Dec 2026: "providing a detailed
 // recipe for creating new activity packages"): the kinds and clips as js/ascript/package.js has them, and each thing with its place, its
 // named points, what can be tapped and what it looks like, made of simple shapes or glTF models. Data can't do anything but be shown, so
-// a package without JavaScript is one a reviewer can read through. How to write it: notes/activity-guide.md.
+// a package without JavaScript is one a reviewer can read through. How to write it: docs/activity-guide.md.
 //
 //   problems(data, manifest)     → [text]   what is wrong with it, for the checker (tools/check-activity.mjs) and before it is loaded
 //   objectsOf(data, models)      → { kinds, clips, layout, props, draw, card, status }   as an objects.js exports

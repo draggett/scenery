@@ -3,7 +3,7 @@
   "api": "1.2",
   "version": "0.1.0",
   "title": "Light a candle",
-  "describe": "The chapel's votive candles, as an activity script on trial (notes/activity-scripts.md): the same as the candles activity, its behaviour written in candles.act. Load it with ?activities=candles-script.",
+  "describe": "The chapel's votive candles, as an activity script on trial (docs/activity-scripts.md): the same as the candles activity, its behaviour written in candles.act. Load it with ?activities=candles-script.",
   "where": "place:chapel",
   "reach": 15,
   "roles": {

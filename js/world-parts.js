@@ -11,7 +11,7 @@
 //   figures(f)       the world's shared figures changed; change(f, patch, t): a change to them with no server
 //   animals()        what activities may move (js/activities.js ctx.animals)
 //   remove()         another world is loaded: take away all it added
-// `page` is what the player lends it (scene-player.html); notes/world-guide.md says what is in it. A part that fails is reported and left out: the world loads
+// `page` is what the player lends it (scene-player.html); docs/world-guide.md says what is in it. A part that fails is reported and left out: the world loads
 // without it. Parts are the world's own code and can do what the page can, so a world is reviewed before it is taken in.
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;

@@ -1,4 +1,4 @@
-// Activity scripts (notes/activity-scripts.md; Dave, 19 Dec: "Start stage 1 of the activity scripts"): reading a script into its
+// Activity scripts (docs/activity-scripts.md; Dave, 19 Dec: "Start stage 1 of the activity scripts"): reading a script into its
 // tree, and checking the tree against the objects it uses. No AI anywhere: a fixed grammar, verbs matched against the
 // patterns objects declare, and errors made from those declarations (section 15 of the note).
 //

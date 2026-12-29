@@ -2,7 +2,7 @@
 
 Draft, 28 Dec 2026. `pose-tool.html` poses one figure, joins poses into a movement (a **clip**), checks it, and shares it through a library. A person can work by dragging; an AI can work by writing steps and asking questions with numbers for answers. They work best together. How the parts were built and measured: `pose-steps.md`.
 
-![A figure at the chess table lifting a rook, with its joints as dots, a side view, and the clip's poses along the foot](../docs/pose-tool-rook.jpg)
+![A figure at the chess table lifting a rook, with its joints as dots, a side view, and the clip's poses along the foot](pictures/pose-tool-rook.jpg)
 
 *Made from one line, "move the rook from a1 to a3". Numbered dots along the foot are the poses; the orange ones mark when the hand takes hold and lets go.*
 

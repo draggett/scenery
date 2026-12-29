@@ -1,4 +1,4 @@
-// An activity written as an activity script (notes/activity-scripts.md; Dave, 19 Dec: "Start stage 1 of the activity
+// An activity written as an activity script (docs/activity-scripts.md; Dave, 19 Dec: "Start stage 1 of the activity
 // scripts"), made into what js/activities.js expects of any activity: { rules, stage }. The package's manifest names its
 // script ("script": "x.act") and its objects ("objects": "objects.js"); the objects module is ours for now (made in
 // the workshop later) and says what the things are, where, and how they look (or "objects.json", the same as plain data: plain-objects.js):
@@ -66,7 +66,7 @@ export async function makePackage(manifest, base) {
     /** A shared property's entry, its lifetime over or not. */
     const entry = (thing, p) => { const e = ctx.state()?.p?.[`${thing.id}.${p}`]; return e && !e.reset && (e.until == null || ctx.now() < e.until) ? e : null; };
     /** When a shared property took the value it has now, by the server's clock: the entry's time, or its lifetime's end
-     * (notes/activity-scripts.md 10.2). Every page has the same, so random choices made from it are the same. */
+     * (docs/activity-scripts.md 10.2). Every page has the same, so random choices made from it are the same. */
     const since = (thing, p) => { const e = ctx.state()?.p?.[`${thing.id}.${p}`]; return !e ? null : e.reset || e.until == null || ctx.now() < e.until ? e.t : e.until; };
     /** The server's stamp of a shared property's value (0: never set), as a change to it is judged on. */
     const stamp = (thing, p) => { const e = ctx.state()?.p?.[`${thing.id}.${p}`]; return e ? e.st ?? e.t : 0; };

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Is a world whole, before anyone opens it: its files, words, places, furniture, packages, parts and activities (notes/world-guide.md).
+// Is a world whole, before anyone opens it: its files, words, places, furniture, packages, parts and activities (docs/world-guide.md).
 //   node tools/check-world.mjs starter [castle ...]     (no name: every world here)
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

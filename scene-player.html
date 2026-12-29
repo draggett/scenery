@@ -1198,12 +1198,12 @@ function keepSetting(id) {
 for (const id of PANEL_KEPT) keepSetting(id);
 
 // ---- the shared world (Dave, 5 Dec: "all users should see the same changes to the world state";
-// notes/shared-scene.md, py/serve.py). Per scene the server keeps the doors (anyone may open or shut one)
+// docs/shared-scene.md, py/serve.py). Per scene the server keeps the doors (anyone may open or shut one)
 // and the figures' settings: the walkers, the seated groups and the dancers (admins only). Every page acts
 // on the world as it comes: a change by me goes to the server and comes back to everyone, me included,
 // and only then is acted on, so all pages act alike. Not connected (no server, or before joining): here
 // only, as the server would. The dancers are in step in every view (scenes/park/parts/dance.js); the walkers and seated
-// groups are still each page's own (steps 3 and 4 of notes/shared-scene.md).
+// groups are still each page's own (steps 3 and 4 of docs/shared-scene.md).
 let whoami = null;                                      // who the server says I am: { role, signedIn, canSignIn } (refreshRole)
 let world = {};                                         // scene name → { v, doors: {id: open}, figures, acts }
 const sceneKey = () => $('scene-select').value || 'scene';
@@ -1682,7 +1682,7 @@ let me = null, meGpu = null, inLobby = false, lobbyNext = null;
 const face = { tracker: null, driver: new FaceDriver(), stream: null, on: false, last: 0, state: null, info: '' };
 // What a world says about itself (scene.json "world"; notes/castle-plan.md stage 2): its name for
 // "Enter the …", where the lobby's mirror stands, where one enters and which way one faces, the building
-// with music, the settings the voices talk about, and its own code (parts). notes/world-guide.md lists them all.
+// with music, the settings the voices talk about, and its own code (parts). docs/world-guide.md lists them all.
 const worldDesc = () => scene?.world || {};
 const worldNoun = () => worldDesc().noun || 'world';
 /** A sample to copy, not a place to meet (scene.json world.sample; Dave, 28 Dec: "a sample for inspiration, not a world for people to congregate in"): each looks round it alone, joined to nobody. */

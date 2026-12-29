@@ -1,12 +1,12 @@
 # Making a world
 
 A **world** is a folder in `scenes/`. The player knows none by name: what is particular to the castle or the park is in
-their folders, and yours is in yours. Nothing outside your folder needs changing. The tools and the other guides are listed in `notes/developer-guide.md`.
+their folders, and yours is in yours. Nothing outside your folder needs changing. The tools and the other guides are listed in `docs/developer-guide.md`.
 
 ## Start
 
 1. **Copy `scenes/starter`** to a folder named with small letters, digits and hyphens, and give its `manifest.json` that name as `scene`. It is a green with a hut, a bench, two trees and a windmill whose roof turns into the wind.
-2. **Look at it:** `python3 py/serve.py` (`notes/running-a-server.md`), then `http://localhost:8770/scenery/scene-player.html?scene=<name>`. On your own machine it needn't be listed anywhere.
+2. **Look at it:** `python3 py/serve.py` (`docs/running-a-server.md`), then `http://localhost:8770/scenery/scene-player.html?scene=<name>`. On your own machine it needn't be listed anywhere.
 3. **Make it a place to meet:** take `"sample": true` out of `world` in `scene.json`, and the `signpost` out of its `parts` (or give it words of your own). The starter is only a sample to copy: whoever opens it looks round alone.
 4. **Change it**, a little at a time, reloading the page.
 5. **Check it:** `node tools/check-world.mjs <name>` says in plain words what is wrong; `python3 py/check_manifest.py scenes/<name>` that every file has its author and licence (`--update` fills in the files' checksums and packages' versions).
@@ -44,7 +44,7 @@ All optional.
 | `lobby` | `{ "at": [x, y, z] }`: where one stands while choosing an avatar. The view looks north, so what is behind you there is seen. Without it, where one comes in |
 | `entry` | `{ "spawn", "face" }`: where one comes in, and the spawn one looks towards. Without it, `camera.walk.spawn` |
 | `looks`, `wear` | the ready-made avatars offered first (`js/looks.js`), and the wardrobe's set of clothes (`modern`, `medieval`) |
-| `activities` | what can be done there, by name (`js/activities/<id>`; `notes/activity-tutorial.md`) |
+| `activities` | what can be done there, by name (`js/activities/<id>`; `docs/activity-tutorial.md`) |
 | `parts` | its own code, see below |
 | `music` | `{ "building", "tracks": [...], "where" }`: played in that building's room; `where` says it on the button |
 | `birds`, `chant` | `{ "tracks", "level" }` outdoors; `{ "building", "tracks", "level" }` indoors |

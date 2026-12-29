@@ -1,4 +1,4 @@
-// node js/ascript/lang.test.mjs: activity scripts (notes/activity-scripts.md): reading, checking and running, with a host
+// node js/ascript/lang.test.mjs: activity scripts (docs/activity-scripts.md): reading, checking and running, with a host
 // made of plain objects (no world).
 import { parse, compile, src } from './lang.js';
 import { Script } from './run.js';

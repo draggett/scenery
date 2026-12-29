@@ -7,7 +7,7 @@
 // Looks at: the manifest (schemas/activity.schema.json), the things (objects.json), the script against them, the files (kinds, sizes,
 // models whole in one file, licences), then plays tests.json, or taps everything once if there is none. In each test Ann and Bea are in
 // two pages sharing one pretend server, which refuses a stale change as py/serve.py does; at the end a late visitor must find things as
-// they do. Exit status 1 if anything is wrong. The guide for authors and their agents: notes/activity-guide.md.
+// they do. Exit status 1 if anything is wrong. The guide for authors and their agents: docs/activity-guide.md.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, basename, extname, join, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -227,7 +227,7 @@ export async function checkActivity(folder, { patience = 20000 } = {}) {
   if (wrong.length) return { id, wrong, notes, tests: 0 };
   for (const e of compile(read(join(dir, m.script)), declsOf(m, objects)).errors) bad(`${m.script}:${e.line}: ${e.msg}`);
   const { ACTION_NAMES } = await import('../js/avatar.js');
-  for (const [c, C] of Object.entries(objects.clips || {})) for (const v of C.variants || []) for (const a of [v.action, v.play]) if (a && !ACTION_NAMES.includes(a)) bad(`${m.objects}: the clip "${c}" uses the movement "${a}", which the player doesn't have (${ACTION_NAMES.join(', ')}: what each does is in notes/activity-guide.md)`);
+  for (const [c, C] of Object.entries(objects.clips || {})) for (const v of C.variants || []) for (const a of [v.action, v.play]) if (a && !ACTION_NAMES.includes(a)) bad(`${m.objects}: the clip "${c}" uses the movement "${a}", which the player doesn't have (${ACTION_NAMES.join(', ')}: what each does is in docs/activity-guide.md)`);
   if (wrong.length) return { id, wrong, notes, tests: 0 };
 
   // played

@@ -1,4 +1,4 @@
-// Sounds an activity's things make (objects.json "sounds"; notes/activity-guide.md): one struck or played at a place, fainter with distance and
+// Sounds an activity's things make (objects.json "sounds"; docs/activity-guide.md): one struck or played at a place, fainter with distance and
 // from the side it is on. A small bell is made in Web Audio, nothing to download; others are the package's own .mp3 files. As the other
 // sounds here: they follow the music button, and are silent till the first tap or key (browsers allow none before).
 

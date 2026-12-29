@@ -4,7 +4,7 @@ Ideas, questions and offers of help are welcome in [Discussions](https://github.
 
 ## An activity
 
-Something visitors do together. Follow [the tutorial](notes/activity-tutorial.md) with an AI assistant that can read files and run commands. It is ready to send when
+Something visitors do together. Follow [the tutorial](docs/activity-tutorial.md) with an AI assistant that can read files and run commands. It is ready to send when
 
 1. `node tools/check-activity.mjs js/activities/<id>` says so (Node 22 or later),
 2. you have done it yourself in a world, with a second window as a second visitor,
@@ -12,11 +12,11 @@ Something visitors do together. Follow [the tutorial](notes/activity-tutorial.md
 
 ## A world, a movement, a figure
 
-[Making a world](notes/world-guide.md) · [the pose tool](notes/pose-tool-guide.md) · [figures and faces](notes/figures-and-faces.md)
+[Making a world](docs/world-guide.md) · [the pose tool](docs/pose-tool-guide.md) · [figures and faces](docs/figures-and-faces.md)
 
 ## Code
 
-Start with [the developers' guide](notes/developer-guide.md). Keep to plain modules, with no build step and no new dependencies unless there is no other way. The tests are the files named `*.test.mjs` (run with `node`) and `py/test_*.py` (run with `python3`); run those near what you changed. Everything must work by a tap, on a phone too, and look the same to everyone in the world.
+Start with [the developers' guide](docs/developer-guide.md). Keep to plain modules, with no build step and no new dependencies unless there is no other way. The tests are the files named `*.test.mjs` (run with `node`) and `py/test_*.py` (run with `python3`); run those near what you changed. Everything must work by a tap, on a phone too, and look the same to everyone in the world.
 
 ## Licences
 

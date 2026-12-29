@@ -47,7 +47,7 @@ export const kinds = {
 /** What each visitor has in hand: the piece they chose, seen only by them. */
 export const figure = { props: { chosen: { type: 'piece', start: null, seen: 'holder' } }, points: [] };
 /**
- * The chess player's clips, made in the pose tool (its library's group "Playing chess", CC0; notes/pose-steps.md): each a move
+ * The chess player's clips, made in the pose tool (its library's group "Playing chess", CC0; docs/pose-steps.md): each a move
  * from white's stool, or a look over the board. Dave, 21 Dec: "The pose tool has created a suite of clips for chess players,
  * please take a look and use them to improve the chess activity." The times of `grasp` and `release` are the library's own
  * where the server has it (js/ascript/package.js), so a clip changed there is followed here.

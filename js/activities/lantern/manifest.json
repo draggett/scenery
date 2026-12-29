@@ -3,7 +3,7 @@
   "api": "1.2",
   "version": "1.0.0",
   "title": "Light the lantern",
-  "describe": "The starter package: one thing, one script and one test, to copy when making an activity (notes/activity-guide.md). Tap the lantern to light it for everyone; it goes out by itself after five minutes, or when tapped again.",
+  "describe": "The starter package: one thing, one script and one test, to copy when making an activity (docs/activity-guide.md). Tap the lantern to light it for everyone; it goes out by itself after five minutes, or when tapped again.",
   "where": [-28.4, 0, 15.5],
   "reach": 12,
   "roles": {

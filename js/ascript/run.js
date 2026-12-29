@@ -1,4 +1,4 @@
-// Activity scripts: running a checked tree (notes/activity-scripts.md, sections 5–10). The interpreter knows nothing of
+// Activity scripts: running a checked tree (docs/activity-scripts.md, sections 5–10). The interpreter knows nothing of
 // worlds: everything it does to one goes through the host it is given (js/ascript/package.js lends the activity host's):
 //
 //   host.objects(kind)                → the world's objects of a kind, in its order ({ id, kind })

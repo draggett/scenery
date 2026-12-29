@@ -3,7 +3,7 @@
 // times a second: feet position, facing, speed. Everyone else's state arrives the same way; js code
 // in the page turns each peer into an avatar that stands or walks. No audio yet (WebRTC later).
 //
-// The shared world (Dave, 5 Dec; notes/shared-scene.md, py/serve.py): the welcome brings my role ("admin" or
+// The shared world (Dave, 5 Dec; docs/shared-scene.md, py/serve.py): the welcome brings my role ("admin" or
 // "guest"), the server's time and the world (per scene: doors, and the figures' settings), and changes to
 // them arrive as they happen (onWorld). serverNow(): the server's clock here (ms), from pings: the offset
 // from the ping with the shortest round trip, so within a few tens of ms.

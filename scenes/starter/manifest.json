@@ -31,7 +31,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "a stone windmill whose roof turns its arms into the wind, by the shared clock",
-      "sha256": "3aecd927aea1a20fd41235c37b79f60552bae5cfc8bef488a4a47f208a33ac12"
+      "sha256": "98f7ccd1bcc38b58c5f5b43f6d07eec2decfc300ba5bc0ef8545e9405815425e"
     },
     {
       "id": "signpost",
@@ -40,7 +40,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "a wooden sign with words painted on it",
-      "sha256": "ad4ef9e6faa54143c517b151b611d21e6cfb7a145b201d3edd197ebac80810b2"
+      "sha256": "f73ddaebd75fd1a3afa859503f1ac76d4e67d6cc6d0c2555fbad07885a65c465"
     }
   ]
 }
