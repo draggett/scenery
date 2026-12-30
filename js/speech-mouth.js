@@ -10,6 +10,7 @@ import { decodeBundle, ModelRuntime } from './modelb-runtime.js';
 import { MouthBackend } from './mouth-backend.js';
 
 const HOP = 160, RATE = 16000, PREROLL = 20;
+const AT_ONCE = 8, WAITING = 30;       // hops sent to the chip together; hops waiting at most (0.3 s: a chip that can't keep up lets the oldest sound go, where it had piled up without end)
 const STATES = ['rest', 'open', 'mid', 'spread', 'rounded', 'w', 'r', 'bilabial', 'labiodental', 'dental', 'alveolar', 'velar', 'jaw'];
 const OUTS = ['reg', 'pitch', 'ev', 'phone2'];
 const WORKLET = `registerProcessor('tap', class extends AudioWorkletProcessor {
@@ -25,7 +26,7 @@ const POSES = {
   rounded: { jawOpen: 0.25, mouthPucker: 0.7, mouthFunnel: 0.5 },
   w: { jawOpen: 0.1, mouthPucker: 1 },
   r: { jawOpen: 0.2, mouthPucker: 0.4, tongueBack: 0.6, tongueUp: 0.4 },
-  bilabial: { mouthClose: 1, mouthRollUpper: 0.3, mouthRollLower: 0.3 },
+  bilabial: { mouthClose: 1, mouthRollUpper: 0.3, mouthRollLower: 0.3, mouthPressLeft: 0.3, mouthPressRight: 0.3 },
   labiodental: { jawOpen: 0.12, mouthRollLower: 0.8, mouthUpperUpLeft: 0.3, mouthUpperUpRight: 0.3 },
   dental: { jawOpen: 0.2, tongueOut: 1 },
   alveolar: { jawOpen: 0.15, tongueUp: 1 },
@@ -83,12 +84,10 @@ export class SpeechMouth {
       for (const k of Object.keys(this.values)) this.values[k] *= 0.8;
       return;
     }
-    if (this.busy) return; this.busy = true;
+    if (this.busy || !this.queue.length) return; this.busy = true;
     try {
-      while (this.queue.length) {
-        this.rt.step({ x: this.queue.shift() });
-        this.backend.update(await this.rt.readOutputs(OUTS));
-      }
+      if (this.queue.length > WAITING) this.queue.splice(0, this.queue.length - WAITING);
+      for (const out of await this.rt.tickMany('x', this.queue.splice(0, AT_ONCE), OUTS, AT_ONCE)) this.backend.update(out);
       const v = {};
       STATES.forEach((s, i) => { const w = this.backend.w[i]; if (w) for (const [k, a] of Object.entries(POSES[s])) v[k] = (v[k] || 0) + w * a; });
       for (const k of MOUTH_NAMES) v[k] = Math.max(0, Math.min(1, v[k] || 0));

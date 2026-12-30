@@ -6,7 +6,7 @@
 // makes each, and near the camera only (js/mesh-gpu.js D.crease; js/pose-tools.js takes the movement).
 import { bitmapOf } from './pixels.js';
 import { tps, inside, OVAL, EYES, MOUTH_IN } from './face-texture.js';
-import { BS } from './face-drive.js';
+import { BS, BS_FIRST, BS_MORE } from './face-drive.js';
 import { anchorPoint } from './head-anchors.js';
 import { graphOf } from './head-warp.js';
 import { faceNudges } from './pose-tools.js';
@@ -136,12 +136,13 @@ export async function packExpressions(photos, others = []) {
   const S = moved('smile'), Up = moved('browsup'), Sc = moved('screwed'), corner = S([61], [291]);
   const mv = [corner[0], corner[1], S([50, 205], [280, 425])[1], Up([107, 66], [336, 296])[1], Up([105, 63], [334, 293])[1], Sc([50, 205], [280, 425])[1], Sc([145], [374])[1]].map((v) => Math.round(10 * Math.max(-2, Math.min(12, v))));
   const blob = await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 }), jpg = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
-  return { jpg, lm: base.lm.slice(0, 468).flatMap((_, i) => place(i).map((v) => Math.round(v * 10))), bs, mv };
+  const more = bs.map((b) => b.slice(BS_FIRST));   // (apart, so servers and pages from before 31 Dec still take the rest)
+  return { jpg, more, lm: base.lm.slice(0, 468).flatMap((_, i) => place(i).map((v) => Math.round(v * 10))), bs: bs.map((b) => b.slice(0, BS_FIRST)), mv };
 }
 /** A pack as expected (kept here, or from someone else)? */
 export function isPack(p) {
   const nums = (a, n, m) => Array.isArray(a) && a.length === n && a.every((v) => Number.isInteger(v) && Math.abs(v) <= m);
-  return !!p && typeof p.jpg === 'string' && p.jpg.startsWith('data:image/jpeg;base64,') && p.jpg.length < 300000 && nums(p.lm, 936, 20000) && Array.isArray(p.bs) && p.bs.length === 4 && p.bs.every((b) => nums(b, 0, 0) || nums(b, BS.length, 100)) && nums(p.mv, 7, 120);
+  return !!p && typeof p.jpg === 'string' && p.jpg.startsWith('data:image/jpeg;base64,') && p.jpg.length < 300000 && nums(p.lm, 936, 20000) && Array.isArray(p.bs) && p.bs.length === 4 && p.bs.every((b) => nums(b, 0, 0) || nums(b, BS_FIRST, 100)) && (p.more === undefined || (Array.isArray(p.more) && p.more.length === 4 && p.more.every((b) => nums(b, 0, 0) || nums(b, BS_MORE, 100)))) && nums(p.mv, 7, 120);
 }
 const KEY = 'scenery.expressions';
 export function keptPack() { try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); return isPack(p) ? p : null; } catch { return null; } }
@@ -190,12 +191,14 @@ export async function wearExpressions(av, anchors, pack) {
   }
   av.creases = { slot, map: await bitmapOf(out), pixels: out };
   // the movement still wanted over what the rig makes of the photo's own values (js/pose-tools.js), at full strength
-  const vals = pack.bs.map((b) => b.map((v) => v / 100)), made = vals.map((b) => (b.length ? strengths(b) : null)), n = (e) => (k) => (vals[e].length ? at(vals[e], k) : 0), mv = pack.mv.map((v, i) => v / 10 / [0.65, 0.65, 0.18, 0.75, 0.65, 0.18, 1][i]);   // (a bone carries that much of the skin at these places, the head the rest: much the same on all the figures)
+  const vals = pack.bs.map((b, e) => (b.length ? BS.map((_, i) => ((i < BS_FIRST ? b[i] : pack.more?.[e]?.[i - BS_FIRST]) || 0) / 100) : [])), made = vals.map((b) => (b.length ? strengths(b) : null)), n = (e) => (k) => (vals[e].length ? at(vals[e], k) : 0), mv = pack.mv.map((v, i) => v / 10 / [0.65, 0.65, 0.18, 0.75, 0.65, 0.18, 1][i]);   // (a bone carries that much of the skin at these places, the head the rest: much the same on all the figures)
   const rig = [0, 1, 2, 3].map((e) => faceNudges(n(e), 'Left', 1)), more = (want, has) => Math.max(0, want - has);   // (never less than the rig's own)
   // (Dave, 22 Dec: "The mouth is okay, but I can't see any changes elsewhere in the face": beside his photos the eyes did not open with the brows,
   // and a frown hardly showed. The upper lids go with the brows, 0.3 of their rise as in his photos. A frown's fall of the brows is too small to
   // measure (the resting face has its lines too), so that is set by eye, a little more than life)
-  av.ownFace = { made, vals, add: [
+  // (short: kept before the last ten values were, so what the photos had of them is not known: js/avatar.js then leaves the live ones out as far as
+  // these expressions are made, or a smile's dimples would count twice)
+  av.ownFace = { made, vals, values: n, short: !pack.more, add: [
     { corner: [more(mv[0], rig[0].corner[0]), more(mv[1], rig[0].corner[1]), 0], cheek: [0, more(Math.min(8, mv[2]), rig[0].cheek[1]), 0], mouthBottom: [0.5 * more(mv[0], rig[0].corner[0]), 0.4 * more(mv[1], rig[0].corner[1]), 0], lidBottom: [0, 0.8, 0] },
     { browIn: [0, more(mv[3], rig[1].browIn[1]), 0], browOut: [0, more(mv[4], rig[1].browOut[1]), 0], lidTop: [0, Math.min(3.5, 0.03 * Math.max(0, pack.mv[3])), 0] },
     { browIn: [-2.5, -3.5, 0], browOut: [0, -1.5, 0], lidTop: [0, -1.2, 0], lidBottom: [0, 0.8, 0] },

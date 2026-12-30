@@ -47,7 +47,7 @@ self.onmessage = async ({ data: { id, ...ask } }) => {
     const d = await make(ask), P = (await ready)[2];
     // the pixels each picture was made from go along (the renderer uses them: js/pixels.js); its own are handed over, what the caches here keep is copied
     const src = d.images.map((x) => (x ? P.sourceOf(x) : null)), { made, skirtMade, hasSkirt, ...rest } = d;
-    const own = new Set(); for (const x of [...d.images, d.skirtImage, ...src, ...d.pixels ?? []]) if (x && !P.isShared(x)) own.add(x.data ? x.data.buffer : x);
+    const own = new Set(); for (const x of [...d.images, d.skirtImage, ...src, ...d.pixels ?? []]) if (x && !P.isShared(x) && (x.data || x instanceof ImageBitmap)) own.add(x.data ? x.data.buffer : x);
     self.postMessage({ id, ...rest, src }, [...own]);
   } catch (e) { self.postMessage({ id, error: String(e?.message ?? e) }); }
 };

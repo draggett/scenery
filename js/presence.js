@@ -28,7 +28,7 @@ export class Presence {
   join(name, body, extra = {}) {
     this.leave();
     const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
-    const ws = this.ws = new WebSocket(url);
+    const ws = this.ws = new WebSocket(url); this.askedAt = performance.now();
     this.cb.onStatus?.('connecting…');
     ws.onopen = () => { ws.send(JSON.stringify({ type: 'hello', name, body, ...extra })); };
     ws.onmessage = (e) => {
@@ -66,6 +66,10 @@ export class Presence {
     ws.onclose = () => { if (this.ws === ws) { this.ws = null; this.id = null; this.name = null; this.#stopPings(); this.cb.onStatus?.(this.full ? `the meeting is full${this.full > 1 ? ` (${this.full} people)` : ''}: trying again until there is room` : 'not connected'); } };
     ws.onerror = () => this.cb.onStatus?.('could not connect (is py/serve.py running?)');
   }
+
+  /** A try to join that has come to nothing: no answer for 12 s, or no welcome for 60 (a hello with photos may take a while to send), or a link that
+   *  never finishes closing. The browser may say nothing of it for minutes (Dave, 30 Dec: after the server was started again, no one there and no chat). */
+  stuck(now = performance.now()) { return !!this.ws && this.id === null && now - this.askedAt > (this.connected ? 60000 : 12000) || (!!this.ws && this.id !== null && this.ws.readyState > 1); }
 
   leave() { this.#closeAudio(); this.#stopPings(); if (this.ws) { const ws = this.ws; this.ws = null; ws.close(); this.id = null; } }
 
@@ -185,10 +189,10 @@ export class Presence {
   /** state: { p: [x, y, z] feet, yaw, v: speed m/s }; sent at most 15 times a second. */
   send(state, now) {
     if (!this.connected || this.id === null || now - this.lastSent < 66) return;
-    // f: the live face (js/face-drive.js packFace), when the camera is on; k: speaking; w: waving
+    // f: the live face (js/face-drive.js packFace; fx: packMore), when the camera is on; k: speaking; w: waving
     // [to whom (peer id), which wave, 1 if waving back]
     // (standing or sitting still, twice a second is enough: the others see no difference, and the server has much less to pass on)
-    const text = JSON.stringify({ type: 'state', p: state.p.map((x) => +x.toFixed(3)), yaw: +state.yaw.toFixed(3), v: +state.v.toFixed(2), ...(state.f ? { f: state.f } : {}), ...(state.s ? { s: state.s } : {}), ...(state.k ? { k: 1 } : {}), ...(state.w ? { w: state.w } : {}), ...(state.g ? { g: state.g } : {}) });
+    const text = JSON.stringify({ type: 'state', p: state.p.map((x) => +x.toFixed(3)), yaw: +state.yaw.toFixed(3), v: +state.v.toFixed(2), ...(state.f ? { f: state.f } : {}), ...(state.f && state.fx ? { fx: state.fx } : {}), ...(state.s ? { s: state.s } : {}), ...(state.k ? { k: 1 } : {}), ...(state.w ? { w: state.w } : {}), ...(state.g ? { g: state.g } : {}) });
     if (text === this.lastText && now - this.lastSent < 500) return;
     this.lastSent = now; this.lastText = text; this.ws.send(text);
   }

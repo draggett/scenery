@@ -7,13 +7,17 @@
 // (the canvas format is not an -srgb one). Alpha MASK by discard; BLEND is drawn as MASK for now.
 // GPU time comes from timestamp queries when the adapter has them.
 import { prune } from './shader-prune.js';
-import { sourceOf } from './pixels.js';
+import { sourceOf, SMALL_CHIP } from './pixels.js';
 import { Skirt, underGown } from './skirt.js';
 import { cardNormals } from './hair-colour.js';
+import { wantShapes } from './face-shapes.js';
+import { viewOf, drawn, keepFresh } from './fresh-views.js';   // (Safari: a view kept too long fills its graphics process)
 
 const FRAME_BYTES = 608;
 const AVATAR_SHADOW = 1024;
-const SHADOW_SIZE = 4096;
+// (half as fine on an iPad or iPhone: 50 MB less for its browser, which is stopped if it takes too much; Dave, 30 Dec: the iPad stops drawing after a while)
+export { SMALL_CHIP };
+const SHADOW_SIZE = SMALL_CHIP ? 2048 : 4096;
 const MAX_ROOM_LIGHTS = 128, ROOM_UNROLL = 10;
 // figures whose hair cards lie on hair painted on the head's own mesh, in the same colours: lit as it is, in their own colour too, not only recoloured
 // (a ponytail with a solid core: Dave, 27 Dec: "the hair cards appear to be different brightness from the underlying mesh")
@@ -1052,12 +1056,16 @@ struct V { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
 @fragment fn fs(v: V) -> @location(0) vec4f { return textureSample(src, samp, v.uv); }
 `;
 
+/** For finding what stops a browser's graphics: ?less=time,sight,shadows leaves these out (the chip's own timings, the check of whose names are behind a wall, the shadows). */
+const LESS = new Set((new URLSearchParams(globalThis.location?.search ?? '').get('less') || '').split(',').filter(Boolean));
+
 export class MeshRenderer {
   static async create(canvas) {
     if (!navigator.gpu) throw new Error('WebGPU is not available in this browser');
+    keepFresh();
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) throw new Error('no WebGPU adapter');
-    const features = adapter.features.has('timestamp-query') ? ['timestamp-query'] : [];
+    const features = adapter.features.has('timestamp-query') && !LESS.has('time') ? ['timestamp-query'] : [];
     const device = await adapter.requestDevice({ requiredFeatures: features });
     const r = new MeshRenderer(canvas, device); r.adapterInfo = adapter.info || null; return r;
   }
@@ -1069,8 +1077,9 @@ export class MeshRenderer {
     this.format = navigator.gpu.getPreferredCanvasFormat();
     this.context.configure({ device, format: this.format, alphaMode: 'opaque' });
     this.clearColor = { r: 0.6, g: 0.7, b: 0.85, a: 1 };
-    this.lost = null;
-    device.lost.then((info) => { this.lost = info; });
+    this.lost = null; this.noShadows = LESS.has('shadows'); this.less = [...LESS].join(' ');
+    device.lost.then((info) => { this.lost = info; this.lostAt = performance.now(); this.#whichEnd(); });
+    device.addEventListener?.('uncapturederror', (e) => { this.wrong = `${e.error?.constructor?.name || 'error'}: ${String(e.error?.message || '').slice(0, 160)}`; });
     this.draws = [];
     this.gpuMs = null;
 
@@ -1262,8 +1271,26 @@ export class MeshRenderer {
     this.unfinished = Math.min(2, (this.unfinished || 0) + 1); this.askedAt = performance.now();
     return false;
   }
+  /**
+   * After the graphics ended: did the browser's graphics process end (then it gives this page no more, and leaves a com.apple.WebKit.GPU file), or did it only
+   * take this page's device away, as Safari does when a piece of work comes back with an error it calls non-fatal (Queue.mm)? Told by asking for another device.
+   */
+  async #whichEnd() {
+    this.after = 'no answer about another';
+    try { const a = await navigator.gpu.requestAdapter(), d = await a?.requestDevice(); if (!d) { this.after = 'no other given'; return; } let gone = false; d.lost.then(() => { gone = true; }); await d.queue.onSubmittedWorkDone(); this.after = gone ? 'another given but lost too' : 'another given'; d.destroy(); } catch (e) { this.after = `no other given (${String(e?.message || e).slice(0, 60)})`; }
+  }
+  /** How long the chip has owed an answer, s (0: none owed). Many seconds: its part of the browser has stopped, which not every browser tells (device.lost). */
+  get quiet() { return this.waitsSince ? (performance.now() - this.waitsSince) / 1000 : 0; }
   /** Called once a frame, after everything is drawn. */
-  sent() { const done = () => { this.unfinished = Math.max(0, this.unfinished - 1); }; this.device.queue.onSubmittedWorkDone().then(done, done); }
+  sent() {
+    drawn();
+    const t = performance.now(); this.waitsSince ??= t; (this.owed ??= []).push(t); if (this.owed.length > 60) this.owed.shift();
+    const done = () => { this.unfinished = Math.max(0, this.unfinished - 1); this.waitsSince = this.unfinished ? performance.now() : null; };
+    this.device.queue.onSubmittedWorkDone().then(() => { const now = performance.now(), i = this.owed.indexOf(t); if (i >= 0) this.owed.splice(0, i + 1); this.answers = [...(this.answers ?? []).filter((a) => now - a[0] < 30000 && a[1] > now - t), [now, now - t]]; done(); }, done);
+  }
+  /** For the page's note of how it stopped (js/last-visit.js), s: how long the oldest frame not yet done had been with the chip when its graphics ended (or now), and the
+   *  slowest frame of the last half minute. Safari 27 ends its graphics by design when a piece of work isn't done 3 s after it is sent (WebKit bug 333642, mended 1 Dec). */
+  get waits() { const now = this.lostAt ?? performance.now(); return { owed: this.owed?.length ? Math.max(0, now - this.owed[0]) / 1000 : 0, slowest: Math.max(0, ...(this.answers ?? []).filter((a) => now - a[0] < 30000).map((a) => a[1])) / 1000 }; }
 
   /**
    * How many times as long a pixel takes with four samples as with one: about 1, but in Safari 27 on a Mac 4 to 8, as it runs the whole
@@ -1299,7 +1326,7 @@ export class MeshRenderer {
     width = Math.max(1, Math.floor(width)); height = Math.max(1, Math.floor(height));
     if (this.canvas.width === width && this.canvas.height === height && this.depthTex) return;
     this.canvas.width = width; this.canvas.height = height;
-    this.main ??= { color: () => this.context.getCurrentTexture().createView(), main: true };
+    this.main ??= { color: () => viewOf(this.context.getCurrentTexture()), main: true };
     this.#targets(this.main, width, height);
     this.depthTex = this.main.depthTex;
   }
@@ -1314,8 +1341,8 @@ export class MeshRenderer {
     if (canvas) {
       v.context = canvas.getContext('webgpu');
       v.context.configure({ device: this.device, format: this.format, alphaMode: 'opaque' });
-      v.color = () => v.context.getCurrentTexture().createView();
-    } else v.color = () => v.colorTex.createView();
+      v.color = () => viewOf(v.context.getCurrentTexture());
+    } else v.color = () => viewOf(v.colorTex);
     this.resizeView(v, w, h);
     return v;
   }
@@ -1351,7 +1378,7 @@ export class MeshRenderer {
     }));
     v.skyPrevGroups = v.skyTexes.map((t, i) => this.device.createBindGroup({
       layout: this.drawLayout,
-      entries: [{ binding: 0, resource: { buffer: this.skyPrevBuf } }, { binding: 1, resource: v.skyTexes[1 - i].createView() }, { binding: 2, resource: this.skySampler }, { binding: 3, resource: this.white.createView() }]
+      entries: [{ binding: 0, resource: { buffer: this.skyPrevBuf } }, { binding: 1, resource: viewOf(v.skyTexes[1 - i]) }, { binding: 2, resource: this.skySampler }, { binding: 3, resource: viewOf(this.white) }]
     }));
     v.prevVP = null; v.skyIdx = 0;
   }
@@ -1591,7 +1618,7 @@ export class MeshRenderer {
       shared, buffers: [ownPos || shared.buffers[0], ownNrm || shared.buffers[1], ...shared.buffers.slice(2)], index: shared.index, ownPos, ownNrm,
       skinBuf: device.createBuffer({ size: m.skeleton.bones.length * 64, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }),
       drawBuf: device.createBuffer({ size: m.materials.length * DRAW_STRIDE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }),
-      textures: [], draws: [], av
+      textures: [], draws: [], av, nrm: cn ?? m.normal
     };
     h.animBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     h.skinBG = device.createBindGroup({ layout: this.skinLayout, entries: [{ binding: 0, resource: { buffer: h.skinBuf } }, { binding: 1, resource: { buffer: h.animBuf } }] });
@@ -1648,7 +1675,7 @@ export class MeshRenderer {
    * Which of these points in the world (x, y, z each; at most SIGHT) show in the next main view, not behind anything drawn there:
    * cb(Uint8Array, 1: in sight), a frame or two later. false if the last question is still open.
    */
-  askSight(points, cb) { if (this.sightBusy || this.sightAsk) return false; this.sightAsk = { points, cb }; return true; }
+  askSight(points, cb) { if (LESS.has('sight')) return true; if (this.sightBusy || this.sightAsk) return false; this.sightAsk = { points, cb }; return true; }
   #sightPass(enc, vp, V) {
     const { points, cb } = this.sightAsk, n = Math.min(SIGHT, points.length / 3), dev = this.device; this.sightAsk = null;
     const S = (this.sightGPU ??= { ask: dev.createBuffer({ size: 16 * SIGHT, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }), out: dev.createBuffer({ size: 4 * SIGHT, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }), read: dev.createBuffer({ size: 4 * SIGHT, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }) });
@@ -1672,7 +1699,7 @@ export class MeshRenderer {
     }
     dev.queue.writeBuffer(S.ask, 0, a);
     const cp = enc.beginComputePass(); cp.setPipeline(S.pipe);
-    cp.setBindGroup(0, dev.createBindGroup({ layout: S.pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: V.depthTex.createView() }, { binding: 1, resource: { buffer: S.ask } }, { binding: 2, resource: { buffer: S.out } }] }));
+    cp.setBindGroup(0, dev.createBindGroup({ layout: S.pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: viewOf(V.depthTex) }, { binding: 1, resource: { buffer: S.ask } }, { binding: 2, resource: { buffer: S.out } }] }));
     cp.dispatchWorkgroups(Math.ceil(n / 64)); cp.end();
     enc.copyBufferToBuffer(S.out, 0, S.read, 0, 4 * SIGHT);
     this.sightBusy = true;
@@ -1692,6 +1719,24 @@ export class MeshRenderer {
   }
 
   /**
+   * The head's points as its face shapes move them (js/face-shapes.js), in buffers of its own, near the camera only: whole to 3 m, gone at 5 m (av.shapeK,
+   * which the bones, js/pose-tools.js, make up for). off: back to the figure's own.
+   */
+  #faceShapes(h, off = false) {
+    const av = h.av, m = av.mesh, q = this.device.queue, rest = () => { h.buffers[0] = h.hat?.worn || h.ownPos || h.shared.buffers[0]; h.buffers[1] = h.ownNrm || h.shared.buffers[1]; h.shaped = false; };
+    if (!off && !h.baked && av.faceState) wantShapes(av);   // (a live face; blinks alone need none)
+    const s = off || h.baked ? null : av.shapes, near = !s ? 0 : this.eye ? Math.max(0, Math.min(1, (5 - Math.hypot(av.pos[0] - this.eye[0], av.pos[1] + 1.6 - this.eye[1], av.pos[2] - this.eye[2])) / 2)) : 1, k = av.shapeK ?? 0;
+    av.shapeK = near;   // (the bones' share follows in the next frame's pose)
+    if (!s || !k || !av.faceW || (!h.shaped && !Object.keys(av.faceW).length)) { if (h.shaped) rest(); return; }
+    const P = h.hat?.points ?? av.ownPositions ?? m.position, N = h.nrm;
+    if (!h.facePos) { [h.facePos, h.faceNrm] = [P, N].map((a) => this.device.createBuffer({ size: (a.byteLength + 3) & ~3, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST })); s.whole = true; }
+    s.rest(P, N); const made = s.make(av.faceW, k), [a, b] = s.range;
+    if (s.whole) { q.writeBuffer(h.facePos, 0, s.pos); q.writeBuffer(h.faceNrm, 0, s.nrm); s.whole = false; }
+    else if (made) { q.writeBuffer(h.facePos, 12 * a, s.pos, 3 * a, 3 * (b - a)); q.writeBuffer(h.faceNrm, 4 * a, s.nrm, a, b - a); }
+    h.buffers[0] = h.facePos; h.buffers[1] = h.faceNrm; h.shaped = true;
+  }
+
+  /**
    * Upload the avatar's skin matrices and placement; indoor: ambient factor (0 outdoors). cloth (js/crowd.js): 'sim', its skirt
    * simulated; 'hang', hung by rule; 'stride', a stride of it played back; 'as it is', left to ride on the hips.
    */
@@ -1705,6 +1750,7 @@ export class MeshRenderer {
       h.index = (!h.baked && !(cloth !== 'stride' && h.skirt.legsShow) && h.shared.under) || h.shared.index;   // (its gown not drawn, or swung up off them: the legs whole)
     }
     if (!h.baked) device.queue.writeBuffer(h.skinBuf, 0, h.av.skin);
+    if (h.av.richFace ?? h.av.constructor.richFaces) this.#faceShapes(h); else if (h.shaped) this.#faceShapes(h, true);
     // its creases, as strongly as its face is made up, and only near the camera: whole to 2.5 m, gone (and not looked up) at 5 m
     const own = h.av.creases && h.av.ownFace?.w, near = own && this.eye ? Math.max(0, Math.min(1, (5 - Math.hypot(h.av.pos[0] - this.eye[0], h.av.pos[1] + 1.6 - this.eye[1], h.av.pos[2] - this.eye[2])) / 2.5)) : 1;
     const crease = own && near > 0 ? own.map((w, e) => w * near * CREASE[e]) : null;
@@ -1810,7 +1856,7 @@ export class MeshRenderer {
     this.hatSampler ??= device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear', maxAnisotropy: 8 });
     const T = (this.hatTextures ??= new Map()), tex = T.get(image) ?? T.set(image, this.#texture(image)).get(image);   // (one for all who wear it)
     const bindGroup = device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: 0, size: 240 } }, { binding: 1, resource: tex.createView() }, { binding: 2, resource: this.hatSampler }, { binding: 3, resource: this.white.createView() }] });
-    h.hat = { buffers: [hat.position, hat.normal, hat.uv, hat.boneIdx, hat.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)), index: mk(hat.index, GPUBufferUsage.INDEX), count: hat.index.length, drawBuf, bindGroup, worn: mk(hat.worn, GPUBufferUsage.VERTEX) };
+    h.hat = { buffers: [hat.position, hat.normal, hat.uv, hat.boneIdx, hat.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)), index: mk(hat.index, GPUBufferUsage.INDEX), count: hat.index.length, drawBuf, bindGroup, worn: mk(hat.worn, GPUBufferUsage.VERTEX), points: hat.worn };
     h.buffers[0] = h.hat.worn;
     this.updateAvatar(h, h.lastIndoor || 0, h.lastLights || [0, 0]);
   }
@@ -1818,7 +1864,7 @@ export class MeshRenderer {
   removeAvatar(h) {
     this.avatars = this.avatars.filter((x) => x !== h);
     this.setAccessory(h, null); this.setCloth(h, null); this.setHat(h, null);
-    h.skinBuf.destroy(); h.drawBuf.destroy(); h.animBuf.destroy(); h.ownPos?.destroy(); h.ownNrm?.destroy(); h.ownTex?.forEach((t) => t.destroy());
+    h.skinBuf.destroy(); h.drawBuf.destroy(); h.animBuf.destroy(); h.ownPos?.destroy(); h.ownNrm?.destroy(); h.facePos?.destroy(); h.faceNrm?.destroy(); h.ownTex?.forEach((t) => t.destroy());
     if (--h.shared.refs <= 0) {
       h.shared.buffers.forEach((b) => b.destroy()); h.shared.index.destroy(); h.shared.under?.destroy(); h.shared.textures.forEach((t) => t?.destroy());
       for (const [k, v] of this.bodyCache) if (v === h.shared) this.bodyCache.delete(k);
@@ -1983,7 +2029,7 @@ export class MeshRenderer {
     const timing = this.querySet && !this.queryBusy && V === this.main;
     let shadowTimed = false;
     if (this.shadowDirty && f[120]) {
-      const sp = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: this.shadowTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
+      const sp = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: viewOf(this.shadowTex), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
       sp.setPipeline(this.shadowPipeline);
       sp.setBindGroup(0, this.lightBindGroup);
       for (const d of this.draws) {
@@ -2006,7 +2052,7 @@ export class MeshRenderer {
       device.queue.writeBuffer(this.lightBuf2, 0, lvp2);
       f.set(lvp2, 124); f[140] = 1; f[141] = 1 / AVATAR_SHADOW;
       device.queue.writeBuffer(this.frameBuf, 124 * 4, f.subarray(124, 144));
-      const ap = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: this.avatarShadowTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
+      const ap = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: viewOf(this.avatarShadowTex), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
         ...(timing ? { timestampWrites: { querySet: this.querySet, beginningOfPassWriteIndex: 2, endOfPassWriteIndex: 3 } } : {}) });
       shadowTimed = true;
       ap.setPipeline(this.avatarShadowPipeline);
@@ -2046,7 +2092,7 @@ export class MeshRenderer {
       uw[40] = V.skyFrame; uw[41] = this.skyReuse; uw[42] = V.prevVP && this.skyReuse > 1 ? 1 : 0;
       device.queue.writeBuffer(this.skyPrevBuf, 0, u);
       const sp = enc.beginRenderPass({
-        colorAttachments: [{ view: V.skyTexes[skyNow].createView(), loadOp: 'clear', clearValue: { r: 0, g: 0, b: 0, a: 1 }, storeOp: 'store' }],
+        colorAttachments: [{ view: viewOf(V.skyTexes[skyNow]), loadOp: 'clear', clearValue: { r: 0, g: 0, b: 0, a: 1 }, storeOp: 'store' }],
         ...(timing ? { timestampWrites: { querySet: this.querySet, beginningOfPassWriteIndex: 0 } } : {})
       });
       sp.setPipeline(this.skyLowPipeline); sp.setBindGroup(0, this.frameBindGroup); sp.setBindGroup(1, V.skyPrevGroups[skyNow]); sp.draw(3); sp.end();
@@ -2054,10 +2100,10 @@ export class MeshRenderer {
     } else V.prevVP = null;
     const pass = enc.beginRenderPass({
       colorAttachments: [V.msaaTex ? {
-        view: V.msaaTex.createView(), resolveTarget: V.color(),
+        view: viewOf(V.msaaTex), resolveTarget: V.color(),
         clearValue: this.clearColor, loadOp: 'clear', storeOp: 'discard'
       } : { view: V.color(), clearValue: this.clearColor, loadOp: 'clear', storeOp: 'store' }],
-      depthStencilAttachment: { view: V.depthTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
+      depthStencilAttachment: { view: viewOf(V.depthTex), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
       ...(timing ? { timestampWrites: sky && !skyHidden ? { querySet: this.querySet, endOfPassWriteIndex: 1 } : { querySet: this.querySet, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {})
     });
     pass.setBindGroup(0, this.frameBindGroup);

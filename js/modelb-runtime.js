@@ -1,4 +1,5 @@
 // Copied from ../head/js/modelb-runtime.js (3 Dec 2026) for the speech-driven mouths (PLAN.md stage P, step 2).
+// (tickMany is this project's own, 30 Dec; the rest is as copied)
 // Copied unchanged from Model B (~/Research/neural/cogai/scribe/modelB/src/runtime/runtime.js, commit 435b49e) on 24 Nov 2026.
 // Model B runtime: the only code that needs to ship (restart brief §14.1).
 // Loads a bundle compiled ahead of time by src/gpu/bundle.js and runs ticks on a GPUDevice.
@@ -103,6 +104,29 @@ export class ModelRuntime {
 
   step(inputs) { const enc = this.device.createCommandEncoder(); this.encodeStep(enc, inputs); this.device.queue.submit([enc.finish()]); }
 
+  /**
+   * Several ticks in one submit, and their outputs in one answer, with buffers kept for it: as step() and readOutputs() for each, the same numbers. Tick by
+   * tick, speech made 100 buffers, 200 submits and 100 waits a second (Dave, 30 Dec: the iPad's graphics stopped after some minutes with the microphone on).
+   * list: per tick its input `name` (Float32Array), at most `most`; one call at a time. -> [{ output: Float32Array }]
+   */
+  async tickMany(name, list, outs, most = 8) {
+    const io = this.manifest.arenas.io * 4, t = this.manifest.io.inputs[name], D = this.device, n = list.length;
+    if (n > most) throw new Error('too many ticks at once');
+    const B = (this.many ??= { most, put: D.createBuffer({ size: most * (t.size * 4 + 16), usage: GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }), back: D.createBuffer({ size: most * io, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }) });
+    const row = t.size * 4 + 16, data = new ArrayBuffer(n * row), enc = D.createCommandEncoder();
+    list.forEach((x, i) => {
+      if (x.length !== t.size) throw new Error(`input '${name}' needs ${t.size} values`);
+      new Float32Array(data, i * row, t.size).set(x); new Uint32Array(data, i * row + t.size * 4, 4).set([this.parity, this.tick, 0, 0]);
+      enc.copyBufferToBuffer(B.put, i * row, this.buffers.io, t.offset * 4, t.size * 4); enc.copyBufferToBuffer(B.put, i * row + t.size * 4, this.uniform, 0, 16);
+      const pass = enc.beginComputePass(); for (const s of this.pipelines.get(this.schedule)) { pass.setPipeline(s.pipeline); pass.setBindGroup(0, this.bindGroup); pass.dispatchWorkgroups(...s.wg); } pass.end();
+      enc.copyBufferToBuffer(this.buffers.io, 0, B.back, i * io, io); this.parity ^= 1; this.tick++;
+    });
+    D.queue.writeBuffer(B.put, 0, data); D.queue.submit([enc.finish()]);
+    await B.back.mapAsync(GPUMapMode.READ, 0, n * io);
+    const got = B.back.getMappedRange(0, n * io).slice(0); B.back.unmap();
+    return list.map((_, i) => Object.fromEntries(outs.map((k) => { const o = this.manifest.io.outputs[k]; return [k, new Float32Array(got, i * io + o.offset * 4, o.size).slice()]; })));
+  }
+
   async _read(arena, offset, count) {
     const stage = this.device.createBuffer({ size: count * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     const enc = this.device.createCommandEncoder();
@@ -160,5 +184,5 @@ export class ModelRuntime {
     return { schedule: results[0].schedule, results };
   }
 
-  destroy() { for (const b of Object.values(this.buffers)) b.destroy(); this.uniform.destroy(); }
+  destroy() { for (const b of Object.values(this.buffers)) b.destroy(); this.uniform.destroy(); this.many?.put.destroy(); this.many?.back.destroy(); }
 }

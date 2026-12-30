@@ -6,7 +6,7 @@ this licence is meant. Files made by others keep their own licences, listed here
 scenes/<world>/manifest.json and data/clips/catalogue.json. credits.html says more about each.
 
 Figures, their textures, skeletons and most movements
-  Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, MIT licence: data/bodies/LICENSE.md and
+  Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, MIT licence (figures, movements, and the face shapes in data/face-shapes/): data/bodies/LICENSE.md and
   data/clips/LICENSE-rocketbox.md. Changed: hair and glasses made removable, heads made bald, clothes built round the bodies.
 Standing and walking styles
   100STYLE, Ian Mason, Sebastian Starke and Taku Komura, CC BY 4.0. Changed: retargeted onto the Rocketbox skeletons.

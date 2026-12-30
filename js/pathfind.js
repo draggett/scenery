@@ -9,6 +9,7 @@ const CELL = 0.2, CLEAR = 0.27;         // grid cell; clearance (walker radius 0
 const STEP = 0.45, HEAD = 1.75;
 
 export class Planner {
+  #search = 0; #marks = []; #heap = new Heap();
   constructor(nav, bounds) {
     this.nav = nav;
     const [[bx0, , bz0], [bx1, , bz1]] = bounds;
@@ -140,7 +141,7 @@ export class Planner {
         const cs = [[b.min[0], b.min[2]], [b.max[0], b.min[2]], [b.min[0], b.max[2]], [b.max[0], b.max[2]]].map(([a, c]) => nav.toWorld(zn, a, c));
         const xs = cs.map((c) => c[0]), zs = cs.map((c) => c[1]);
         mark(Math.min(...xs) - CLEAR, Math.min(...zs) - CLEAR, Math.max(...xs) + CLEAR, Math.max(...zs) + CLEAR, (x, z) => {
-          const [lx, lz] = nav.toLocal(zn, x, z);
+          const dx = x - zn.at[0], dz = z - zn.at[1], lx = zn.c * dx - zn.s * dz, lz = zn.s * dx + zn.c * dz;   // (toLocal, with no list made for each cell)
           const cx = Math.max(b.min[0], Math.min(lx, b.max[0])), cz = Math.max(b.min[2], Math.min(lz, b.max[2]));
           return Math.hypot(lx - cx, lz - cz) < CLEAR;
         });
@@ -231,8 +232,11 @@ export class Planner {
     const keepToPaths = La === 0 && this.onPath[a] && !opts.maxCost;    // (opts.maxCost: how far sound goes, not a walk)
     const offPath = keepToPaths ? 6 : 1;
     const [gx, gz] = this.centre(b);
-    const gscore = new Map([[start, 0]]), came = new Map(), heap = new Heap();
-    const h = (n) => { const [x, z] = this.centre(n % N); return Math.hypot(x - gx, z - gz) + Math.abs(Math.floor(n / N) - Lb) * 3; };
+    // the cost to each cell and the one before it, in arrays kept for the next search, which while somebody talks may be every two seconds
+    const search = ++this.#search, heap = this.#heap; heap.n = 0;
+    const at = (L) => (this.#marks[L] ??= { by: new Uint32Array(N), cost: new Float64Array(N), from: new Int32Array(N) });
+    { const k = at(La); k.by[a] = search; k.cost[a] = 0; k.from[a] = -1; }
+    const h = (n) => Math.hypot(this.x0 + ((n % N) % this.W + 0.5) * CELL - gx, this.z0 + (Math.floor((n % N) / this.W) + 0.5) * CELL - gz) + Math.abs(Math.floor(n / N) - Lb) * 3;
     heap.push(start, h(start));
     const linksFrom = new Map(), linkVia = new Map();
     // (a spiral's: every tread, in order up and the other way down)
@@ -240,15 +244,15 @@ export class Planner {
     for (const [p, q, c] of this.links) { if (!linksFrom.has(p)) linksFrom.set(p, []); if (!linksFrom.has(q)) linksFrom.set(q, []); linksFrom.get(p).push([q, c]); linksFrom.get(q).push([p, c]); }
     const D = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
     let found = false, pops = 0;
-    while (heap.size) {
+    while (heap.n) {
       const n = heap.pop();
       if (n === goal) { found = true; break; }
       if (++pops > 400000) break;
-      const L = Math.floor(n / N), c = n % N, g = this.grids[L], i = c % this.W, j = Math.floor(c / this.W), gn = gscore.get(n);
+      const L = Math.floor(n / N), c = n % N, g = this.grids[L], i = c % this.W, j = Math.floor(c / this.W), gn = at(L).cost[c];
       if (opts.maxCost && gn > opts.maxCost) continue;
       const step = (m, cost) => {
-        const t = gn + cost;
-        if (t < (gscore.get(m) ?? Infinity)) { gscore.set(m, t); came.set(m, n); heap.push(m, t + h(m)); }
+        const t = gn + cost, k = at(Math.floor(m / N)), q = m % N;
+        if (k.by[q] !== search || t < k.cost[q]) { k.by[q] = search; k.cost[q] = t; k.from[q] = n; heap.push(m, t + h(m)); }
       };
       for (const [di, dj, cost] of D) {
         const ii = i + di, jj = j + dj;
@@ -262,7 +266,7 @@ export class Planner {
     }
     if (!found) return null;
     const nodes = [];
-    for (let n = goal; n !== undefined; n = came.get(n)) nodes.push(n);
+    for (let n = goal; n >= 0; n = at(Math.floor(n / N)).from[n % N]) nodes.push(n);
     nodes.reverse();
     // waypoints: keep level changes (the stairs) and straighten the rest by line of sight
     const pts = nodes.map((n) => { const [x, z] = this.centre(n % N); return { x, z, level: Math.floor(n / N) }; });
@@ -316,7 +320,7 @@ function segDist(px, pz, a, b) {
 function polyNear(x, z, pts, r) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, zi] = pts[i], [xj, zj] = pts[j];
+    const p = pts[i], q = pts[j], xi = p[0], zi = p[1], xj = q[0], zj = q[1];
     if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   if (inside) return true;
@@ -325,24 +329,22 @@ function polyNear(x, z, pts, r) {
 }
 
 class Heap {
-  constructor() { this.k = []; this.v = []; }
-  get size() { return this.k.length; }
+  constructor() { this.k = new Int32Array(1 << 14); this.v = new Float64Array(1 << 14); this.n = 0; }
   push(key, val) {
-    const k = this.k, v = this.v; let i = k.length; k.push(key); v.push(val);
-    while (i > 0) { const p = (i - 1) >> 1; if (v[p] <= v[i]) break; [k[p], k[i]] = [k[i], k[p]]; [v[p], v[i]] = [v[i], v[p]]; i = p; }
+    if (this.n === this.k.length) { const k = new Int32Array(2 * this.n), v = new Float64Array(2 * this.n); k.set(this.k); v.set(this.v); this.k = k; this.v = v; }
+    const k = this.k, v = this.v; let i = this.n++;
+    while (i > 0) { const p = (i - 1) >> 1; if (v[p] <= val) break; k[i] = k[p]; v[i] = v[p]; i = p; }
+    k[i] = key; v[i] = val;
   }
   pop() {
-    const k = this.k, v = this.v, top = k[0], lk = k.pop(), lv = v.pop();
-    if (k.length) {
-      k[0] = lk; v[0] = lv; let i = 0;
-      for (;;) {
-        const l = 2 * i + 1, r = l + 1; let m = i;
-        if (l < k.length && v[l] < v[m]) m = l;
-        if (r < k.length && v[r] < v[m]) m = r;
-        if (m === i) break;
-        [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]]; i = m;
-      }
+    const k = this.k, v = this.v, top = k[0], n = --this.n, lk = k[n], lv = v[n]; let i = 0;
+    for (;;) {
+      let m = 2 * i + 1; if (m >= n) break;
+      if (m + 1 < n && v[m + 1] < v[m]) m++;
+      if (v[m] >= lv) break;
+      k[i] = k[m]; v[i] = v[m]; i = m;
     }
+    k[i] = lk; v[i] = lv;
     return top;
   }
 }

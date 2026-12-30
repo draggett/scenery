@@ -183,6 +183,13 @@
     #av-bar button.muted { color: #f87171; border-color: #f87171; }
     @media (max-width: 600px), (max-height: 500px) { #av-bar { left: 8px; bottom: 8px; gap: 6px; } }
     body.panel-hidden #sidebar { display: none; }
+    /* on an iPad or iPhone (Dave, 30 Dec: "restarted itself when I opened the pane on the left"): the panel took 150 MB of the browser's graphics
+       at once, being tall and with the moving picture blurred behind it. No blur there, and its testing part folded away till asked for */
+    .small-chip * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .small-chip .panel { background: rgba(15, 20, 30, 0.95); box-shadow: none; }
+    #avatar-fold { display: none; }
+    .small-chip #avatar-fold { display: flex; width: 100%; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px 14px; text-align: left; color: #e2e8f0; background: rgba(15, 20, 30, 0.95); }
+    .small-chip #avatar-fold[aria-expanded=false] + #avatar-panel { display: none; }
     /* the panel scrolls by touch (Dave, 3 Dec: on his phone it would not scroll, so it could not be
        hidden either): a touch-scroll box that keeps the scroll to itself */
     #sidebar, #lobby { touch-action: pan-y; overscroll-behavior: contain; }
@@ -276,6 +283,7 @@
     </div>
     <div class="hint" id="hint"></div>
   </div>
+  <button id="avatar-fold" class="fold" aria-expanded="false"><b>Avatars, conversation, walkers</b></button>
   <div class="panel" id="avatar-panel">
     <div class="admin-only">
     <h1>Avatar</h1>
@@ -389,6 +397,7 @@
   <div class="btn-row" id="dev-capture-row" style="display:none"><button id="dev-capture" disabled title="Development, this machine only: saves the last capture's three views (pictures and landmarks) to scenery/captures/ for Claude to work from">Save capture for development</button></div>
   <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:6px;font-size:11.5px;color:#94a3b8">
  <span>Likeness</span><input id="shape-strength" type="range" min="0" max="1.6" step="0.05" value="1.2" autocomplete="off" title="How far the head moves toward your measured shape: 1.2 is your shape as measured, less keeps more of the avatar's own face, more exaggerates the differences" />
+ <span>Even up</span><input id="shape-even" type="range" min="0" max="1" step="0.05" value="0" autocomplete="off" title="For a mouth or chin that sits to one side because your head was a little turned or tilted in the photos: 0 your face as photographed, at the end the same on both sides" />
  <span>Contrast</span><input id="face-detail" type="range" min="1" max="2.5" step="0.1" value="1.5" autocomplete="off" title="The contrast of your face picture's fine features (brows, creases, the edges of the lips and nostrils) about the skin's own tone, which stays as it is: 1 as photographed" />
  <span>Camera distance</span><span><input id="cam-dist" type="number" min="20" max="200" step="5" value="50" style="width:56px" autocomplete="off" title="How far your face is from the camera during the capture, in cm (e.g. 40 for a laptop's own camera, 50 for a monitor's). It sets how much perspective the 3D solve corrects for" /> cm</span>
   </div>
@@ -466,7 +475,7 @@ import { buildSite, doorMatrix } from './js/site.js';
 import { DoorCloser } from './js/door-close.js';
 import { buildWorld } from './js/world.js';
 import { loadPackages, catalogue } from './js/packages.js';
-import { MeshRenderer } from './js/mesh-gpu.js';
+import { MeshRenderer, SMALL_CHIP } from './js/mesh-gpu.js';
 import { Crowd } from './js/crowd.js';
 import { WorldParts } from './js/world-parts.js';
 import { ActivityHost, wanted as activitiesWanted } from './js/activities.js';
@@ -483,12 +492,14 @@ import { routesFromSite, Walker, Avoider } from './js/walkers.js';
 import { Presence } from './js/presence.js';
 import { Chat } from './js/chat.js';
 import { FaceTracker, lookEvery } from './js/face-tracker.js';
-import { FaceDriver, packFace, unpackFace, easeFace, relaxFace, BS } from './js/face-drive.js';
+import { FaceDriver, packFace, packMore, unpackFace, easeFace, relaxFace, BS } from './js/face-drive.js';
 import { SpeechMouth, MOUTH_NAMES } from './js/speech-mouth.js';
 import { normalise as normaliseFace, normaliseSide as normaliseFaceSide, facing as faceFacing, warpHead, KEY as FACE_KEY } from './js/head-shape.js';
 import { bakeFace, grabFace } from './js/face-texture.js';
 import { reconstruct as face3d, SOLVE } from './js/face-3d.js';
 import { warpToFace } from './js/head-warp.js';
+import { evenUp } from './js/face-even.js';
+import { keepNote } from './js/last-visit.js';
 import { retintFace, faceMask, retintOver } from './js/face-bake3.js';
 import { marksFor, marksHash } from './js/head-marks.js';
 import { fixesFor, isFixes, keepFixes } from './js/face-fixes.js';
@@ -622,6 +633,8 @@ function setPanel(show) {
   try { localStorage.setItem('scenery.panel', show ? 'shown' : 'hidden'); } catch { /* storage off */ }
   canvas.focus();
 }
+document.documentElement.classList.toggle('small-chip', SMALL_CHIP);
+$('avatar-fold').onclick = (e) => { const b = e.currentTarget; b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); };
 $('panel-hide').onclick = () => { setPanel(false); bringBack(); };
 $('panel-show').onclick = () => { setPanel(true); bringBack(); };
 /** The panel's buttons also bring back the meeting and the chat if they have gone (Dave, 6 Dec: Android). */
@@ -1620,23 +1633,27 @@ async function profileCrowd(counts = [0, 10, 20, 30, 40, 50], seconds = 3) {
 // Fewer pixels when the chip can't keep up (Dave, 24 Dec: full screen on a 4K monitor; js/pixel-pace.js): on in a world that asks for it (scene.json world.keepUp),
 // off in others, and as the box says once it has been touched
 const pixelPace = new PixelPace();
+/** The picture's pixels across to one of the page's, before any lowering: at most 2, and 1.5 on an iPad or iPhone (3.7 million pixels, three pictures of them, were more than its browser could spare; it had soon gone lower itself; 30 Dec). */
+function sharpness() { return Math.min(window.devicePixelRatio || 1, SMALL_CHIP ? 1.5 : 2); }
 const keepUp = () => { const k = store.get('keepUp'); return k ? k === 'on' : !!worldDesc().keepUp; };
 $('keep-up').addEventListener('change', (e) => store.set('keepUp', e.target.checked ? 'on' : 'off'));
 function pacePixels(now, page) {
   if (metrics.busy || prof || renderPaused) { pixelPace.start(); return; }              // (they set the size themselves)
   if (document.hidden || !keepUp()) { pixelPace.start(); if (!keepUp() && renderScale !== 1) { pixelPace.scale = renderScale = 1; resizeCanvas(); } return; }
   if (renderer.querySet || now - (pacePixels.asked || 0) > 150) { pacePixels.asked = now; renderer.askGpuMs((ms) => { pixelPace.gpu(ms); if (metrics.on) metrics.m.gpuMs(ms); }); }
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), k = pixelPace.frame(now, page, canvas.clientWidth * dpr * canvas.clientHeight * dpr);
-  if (k !== renderScale) { renderScale = k; resizeCanvas(); }
+  const dpr = sharpness(), k = pixelPace.frame(now, page, canvas.clientWidth * dpr * canvas.clientHeight * dpr);
+  if (k !== renderScale) { renderScale = k; resizeCanvas(); lastVisit?.event(`drawn at ${Math.round(100 * k)} %`); }
 }
 // The frame rate's panel (Dave, 23 Dec: metrics "to identify the likely source of the problem"; js/frame-metrics.js), by a tap on the FPS label
 const without = { self: false, face: false };
+let lastVisit = null;              // how this page was doing before a reload (js/last-visit.js), once it draws
 const metrics = new MetricsPanel($('metrics'), {
   look: () => { const st = renderer.drawStats || {}, I = renderer.adapterInfo || {}, ua = navigator.userAgent, b = /(Edg|OPR|Vivaldi|Firefox|CriOS|Chrome|Version)\/([\d]+)/; const m = ua.match(/(Edg|OPR|Vivaldi|Firefox|CriOS)\/(\d+)/) || ua.match(b);
     return { width: canvas.width, height: canvas.height, lowered: renderScale, dpr: devicePixelRatio, screen: `${screen.width} × ${screen.height}`, draws: st.draws || 0, tris: st.tris || 0, people: st.avatars || 0, exact: !!renderer.querySet, software: !!I.isFallbackAdapter || /swiftshader|llvmpipe|basic render/i.test(`${I.description} ${I.architecture} ${I.device}`),
       gpuName: [...new Set([I.vendor, I.architecture, I.description].filter(Boolean))].join(' '), browser: `${m ? `${{ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome', Version: 'Safari' }[m[1]] || m[1]} ${m[2]}` : 'browser unknown'} on ${/Mac/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : ua.match(/iPhone|iPad|Android|Macintosh|Windows|CrOS|Linux/)?.[0].replace('Macintosh', 'Mac') || 'an unknown device'}`,
       place: `${scene?.name || 'no world'}, ${cam.mode === 'walk' ? 'at' : 'seen from'} ${cam.view().eye.map((v) => v.toFixed(1)).join(', ')}, facing ${Math.round((cam.lookYaw * 180) / Math.PI)}°`,
       on: [face.on && 'camera', selfView && $('selfview').style.display === 'block' && 'self view', strandHair?.items.length && 'strand hair', walkers.length && `${walkers.length} walkers`, peers.size && `${peers.size} visitors`].filter(Boolean) }; },
+  before: () => lastVisit?.before ?? '',
   tests: () => [
     ['empty', 'Nothing drawn', () => { renderPaused = 'empty'; return () => { renderPaused = false; }; }],
     ['half', 'Half the width and height', () => { const was = renderScale; renderScale = was / 2; resizeCanvas(); return () => { renderScale = was; resizeCanvas(); }; }],
@@ -1747,7 +1764,7 @@ function placeShimmer(V) {
   el.classList.toggle('on', tall > 40);
 }
 async function showLobby(next) {
-  inLobby = true; lobbyNext = next; await findStyle();
+  inLobby = true; lobbyNext = next; sizeCamera(); await findStyle();
   const P = worldDesc().prelude, prelude = P && !preludeDone && params.get('prelude') !== '0' && !cameBack;
   document.body.classList.toggle('fitting', fitting()); document.body.classList.toggle('simple-lobby', !fitting() && params.get('lobby') !== 'full');
   document.body.classList.add('in-lobby'); $('lobby').style.display = prelude ? 'none' : 'block';
@@ -1763,6 +1780,12 @@ async function showLobby(next) {
   const ready = me ? setMe($('lobby-body').value) : setMeNow($('lobby-body').value);
   if (prelude) runPrelude(P, ready); else frameMe();
   ripples(false); await ready;
+  if (again && !again.done) {                          // straight in, camera and microphone as they were (the browser may ask about them again)
+    again.done = true; $('lobby-enter').click(); setStatus('The browser had stopped drawing: started again where you were');
+    if (again.camera) startCamera().catch((e) => setStatus(`Camera: ${e.message}`));
+    if (again.mic) startMic().then(() => { if (again.muted) setMuted(true); presence.setAudio(mic.stream); }).catch((e) => setStatus(`Microphone: ${e.message}`));
+    return;
+  }
   if (store.get('camera') === 'on') startCamera().catch((e) => lobbyInfo(`Camera: ${e.message}`));
   if (store.get('mic') === 'on') startMic().catch((e) => { $('lobby-mic-info').textContent = `Microphone: ${e.message}`; });
 }
@@ -1889,6 +1912,7 @@ const fitting = () => !!worldDesc().fitting;
 // tab, and I come back to it. within: the lobby is open on someone already in the world ({ pos, yaw, pitch }: where they are, or stand once up from their seat)
 let within = null;
 const cameBack = (() => { try { const b = sessionStorage.getItem('scenery.back') === '1'; sessionStorage.removeItem('scenery.back'); return b; } catch { return false; } })();   // (from the wardrobe: straight to the lobby, no flight in)
+const again = (() => { try { const a = JSON.parse(sessionStorage.getItem('scenery.again') || 'null'); sessionStorage.removeItem('scenery.again'); return cameBack ? a : null; } catch { return null; } })();   // (the page began again by itself: startAgain)
 const keptPlace = (() => { if (!cameBack) return null; try { const p = JSON.parse(sessionStorage.getItem('scenery.place') || 'null'); sessionStorage.removeItem('scenery.place'); return p?.pos?.length === 3 && p.pos.every(Number.isFinite) ? p : null; } catch { return null; } })();
 const looksOf = (q) => { const own = (worldDesc().looks || []).filter((id) => LOOK_SETS[q]?.includes(id)); return [...own, ...(LOOK_SETS[q] ?? []).filter((id) => !own.includes(id))]; };   // (a world's own choice of them first)
 const worldLooks = () => (worldDesc().looks || MODERN).filter((id) => LOOKS[id]);
@@ -2075,10 +2099,27 @@ function clothesRows() {
 $('lobby-name').onchange = (e) => store.set('name', e.target.value.trim());
 window.addEventListener('resize', () => { if (inLobby) frameMe(); });
 const lobbyInfo = (t) => { if (t !== face.info) { face.info = t; $('lobby-cam-info').textContent = t; } };
+/** The camera's picture: large in the lobby, where a face is captured from it; in the world, where it is only followed, a quarter of that (Dave's iPad,
+ *  30 Dec: a browser there is stopped if it takes too much memory). A camera that can't stays as it is. */
+const cameraSize = () => (inLobby ? { width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 960 }, height: { ideal: 540 } });
+const sizeCamera = () => face.stream?.getVideoTracks()[0]?.applyConstraints?.(cameraSize()).catch(() => {});
+/**
+ * The page begun again by itself where I am, when the browser has stopped drawing (Dave, 30 Dec: "requiring a page reload"): Safari's
+ * graphics process ends, nothing is told, and only a new page gets another. Not twice within a minute, nor from the lobby: then it is said.
+ */
+function startAgain() {
+  if (inLobby || !me || performance.now() < 60000) { notice('The browser has stopped drawing', 'Reload the page to start again'); return; }
+  const at = mySeat ? [...seatApproach(mySeat).spot] : [...(cam.mode === 'walk' ? cam.pos : me.pos)];
+  try {
+    sessionStorage.setItem('scenery.place', JSON.stringify({ scene: sceneKey(), pos: at, yaw: cam.lookYaw, pitch: mySeat ? 0 : cam.lookPitch }));
+    sessionStorage.setItem('scenery.again', JSON.stringify({ camera: face.on, mic: mic.on, muted: mic.muted })); sessionStorage.setItem('scenery.back', '1');
+  } catch { notice('The browser has stopped drawing', 'Reload the page to start again'); return; }
+  notice('The browser has stopped drawing', 'Starting again where you were…'); setTimeout(() => location.reload(), 1200);
+}
 async function startCamera() {
   lobbyInfo('Starting the camera…');
   // the camera chosen (exact: an "ideal" one was ignored in favour of the one already open; Dave, 2 Dec)
-  const id = store.get('camId'), want = (exact) => ({ audio: false, video: { width: { ideal: 1920 }, height: { ideal: 1080 }, ...(id ? { deviceId: exact ? { exact: id } : { ideal: id } } : {}) } });
+  const id = store.get('camId'), want = (exact) => ({ audio: false, video: { ...cameraSize(), ...(id ? { deviceId: exact ? { exact: id } : { ideal: id } } : {}) } });
   face.stream = await navigator.mediaDevices.getUserMedia(want(true)).catch(() => navigator.mediaDevices.getUserMedia(want(false)));
   const v = $('lobby-video'); v.srcObject = face.stream; await v.play(); v.style.display = 'block';
   if (!face.tracker) { lobbyInfo('Loading the face tracker (MediaPipe, ~4 MB the first time)…'); face.tracker = await FaceTracker.create(); }
@@ -2111,6 +2152,7 @@ $('lobby-enter').onclick = () => {
   $('lobby-name').value = name; store.set('name', name); store.set('body', $('lobby-body').value);
   inLobby = false; $('lobby').style.display = 'none'; document.body.classList.remove('in-lobby');
   { const n = +new URLSearchParams(location.search).get('tour'); if (n >= 1) setTimeout(() => startTour(n), 1500); }     // (?tour=1: start the world's tour on entering; ?tour=n: from its nth stop)
+  sizeCamera();
   if (meGpu) meGpu.hideMain = true;     // in the park you see through your own eyes; you show in mirrors and the self-view
   if (presence.connected && presence.id !== null) { const L = myLooks(); presence.sendLooks(L.name, L.body, L.extra); }   // (back from Change my avatar: the new looks only)
   else joinMeeting();                                                 // others see you (and your face, if the camera is on)
@@ -2154,6 +2196,7 @@ function updateFace(now, dt) {
  * once clearly above it for ~150 ms, held 700 ms after the last voiced frame.
  */
 let speech = null;                 // js/speech-mouth.js, once the microphone is on
+Avatar.richFaces = new URLSearchParams(location.search).get('faces') !== 'old';   // Rocketbox's own face shapes on everyone with a live face (js/face-shapes.js); ?faces=old: the bones alone, as before 31 Dec
 const TONGUE = ['tongueUp', 'tongueOut', 'tongueBack'];
 /**
  * My face as shown and sent: the camera's (head, eyes, brows, mouth), with the voice's tongue; with
@@ -2280,7 +2323,7 @@ syncAv();
 window.addEventListener('pointerdown', () => { if (mic.ctx && mic.ctx.state !== 'running') mic.ctx.resume().catch(() => {}); }, true);
 function updateMic(now) {
   speech?.resume();
-  if (speech && mic.on) speech.pump(mic.speaking);
+  if (speech && mic.on) { if (mic.speaking && !speech.active) lastVisit?.event('I began to speak'); speech.pump(mic.speaking); }
   if (mic.force !== undefined) { mic.speaking = mic.force; return; }     // for tests: pretend to speak or not
   if (!mic.on || !mic.an) { mic.speaking = false; return; }
   mic.an.getFloatTimeDomainData(mic.buf);
@@ -2461,7 +2504,7 @@ function anchorsOf(av) {
   return (av._anchors ??= av.headShift ? { ...b, anchors: b.anchors.map((a) => a && [a[0] + av.headShift, ...a.slice(1)]) } : b);
 }
 const shapeFor = (av, sh, style = null) => {
-  const X = unpackX(sh?.x), an = anchorsOf(av);
+  const X = evenUp(unpackX(sh?.x), sh?.even), an = anchorsOf(av);
   let P = null;
   if (X && an) { try { P = warpToFace(av.mesh, an.anchors, X, (sh.strength ?? 1.2) / 1.2); } catch (e) { console.warn('head warp', e); } }
   if (!P) { const d = landmarksOf(av); P = d && sh?.mine ? warpHead(av.mesh, d, sh.mine, sh.strength ?? 1.2, sh.side) : null; }
@@ -2534,6 +2577,9 @@ async function reshapeLatest() {
   reshaping = (async () => { do { reshapeAgain = false; await reshapeMe(); } while (reshapeAgain); })().finally(() => { reshaping = null; });
   return reshaping;
 }
+$('shape-even').value = myShape.even ?? 0;
+$('shape-even').onchange = (e) => { myFaceOn(); myShape.even = +e.target.value; store.set('shape', JSON.stringify(myShape)); if (myShape.x) reshapeLatest(); };   // (evened up: js/face-even.js)
+window.addEventListener('storage', (e) => { if (e.key !== 'scenery.shape') return; let v = null; try { v = JSON.parse(e.newValue || 'null')?.even; } catch { /* not ours */ } if (Number.isFinite(v) && v !== (myShape.even ?? 0)) { myShape.even = v; $('shape-even').value = v; if (myShape.x) reshapeLatest(); } });   // (moved in the face tool, in another tab)
 $('shape-strength').oninput = (e) => { myShape.strength = +e.target.value; };
 $('shape-strength').onchange = (e) => { myFaceOn(); myShape.strength = +e.target.value; store.set('shape', JSON.stringify(myShape)); if (myShape.mine || myShape.x) reshapeLatest(); };
 /**
@@ -2986,7 +3032,7 @@ const hairChanged = () => {
 $('hair-light').oninput = (e) => { hair.light = +e.target.value; hairChanged(); };
 /** My shape for the hello: the points x 1000, and the strength. */
 const pack1k = (pts) => pts.flat().map((x) => Math.round(x * 1000)), unpack1k = (a) => (Array.isArray(a) && a.length === FACE_KEY.length * 2 ? FACE_KEY.map((_, k) => [a[2 * k] / 1000, a[2 * k + 1] / 1000]) : null);
-const shapeHello = () => (!faceOff && myShape.mine ? { m: pack1k(myShape.mine), ...(myShape.x ? { x: myShape.x } : {}), ...(myShape.hl > 0 ? { hl: myShape.hl } : {}), ...(myShape.side ? { l: pack1k(myShape.side.L), r: pack1k(myShape.side.R), yl: myShape.side.yL, yr: myShape.side.yR } : {}), s: myShape.strength ?? 1.2 } : null);
+const shapeHello = () => (!faceOff && myShape.mine ? { m: pack1k(myShape.mine), ...(myShape.x ? { x: myShape.even > 0 ? evenUp(unpackX(myShape.x), myShape.even).flat().map((v) => Math.round(v * 1e4)) : myShape.x } : {}), ...(myShape.hl > 0 ? { hl: myShape.hl } : {}), ...(myShape.side ? { l: pack1k(myShape.side.L), r: pack1k(myShape.side.R), yl: myShape.side.yL, yr: myShape.side.yR } : {}), s: myShape.strength ?? 1.2 } : null);
 const shapeFromHello = (h) => { const mine = unpack1k(h?.m); if (!mine) return null; const L = unpack1k(h.l), R = unpack1k(h.r); return { mine, hl: Number.isFinite(+h.hl) && +h.hl > 0 && +h.hl < 6 ? +h.hl : null, x: Array.isArray(h.x) && h.x.length === 478 * 3 ? h.x : null, side: L && R && Number.isFinite(+h.yl) && Number.isFinite(+h.yr) ? { L, R, yL: +h.yl, yR: +h.yr } : null, strength: Number.isFinite(+h.s) ? +h.s : 2 }; };
 
 // ---- F3: my avatar walks with me (hidden from my own eyes), the self-view window, mirrors (Dave, 2 Dec)
@@ -3237,7 +3283,7 @@ function updateChairs(want) {
 }
 function placeMe(now, dt) {
   if (inLobby || !me || !meGpu) return;
-  { const t = now / 1000; showListening(meListen, me, cam.flight || mic.speaking ? null : listenTarget(meListen, 'me', me, speakersNow(t), t), face.on, dt, t); }   // (as the others see me; not while I talk)
+  { const t = now / 1000; showListening(meListen, me, cam.flight || mic.speaking ? null : listenTarget(meListen, 'me', me, speakersNow(t), t), face.on, dt, t); listenView(dt, t); }   // (as the others see me; not while I talk)
   myWaveStep(dt, now / 1000);
   if (mySeat) {                                       // seated: my eyes are my avatar's eyes
     meClock += dt;
@@ -3634,7 +3680,7 @@ async function dressPeer(id, peer, hello) {
     if (old) { av.pos = [...old.pos]; av.yaw = old.yaw; av.seat = old.seat; av.k = old.k; av.kTarget = old.kTarget; strandHair?.remove(old); }
     else if (peer.target) { av.pos = [...peer.target.p]; av.yaw = peer.target.yaw; }
     if (peer.gpu) renderer.removeAvatar(peer.gpu);
-    peer.av = av; peer.gpu = renderer.addAvatar(av);
+    peer.av = av; peer.gpu = renderer.addAvatar(av); lastVisit?.event('someone dressed');
     peer.gpu.tint = skinTint(av.skinRef, hello.skin);                  // their skin tone
     if (Array.isArray(hello.eyes)) applyEyes(av, peer.gpu, hello.eyes);   // and eye colour
     attachStrands(av, peer.gpu, hello.hairStyle, hello.hair || null, shapeFromHello(hello.shape)?.hl);   // and strand hair
@@ -3713,7 +3759,7 @@ const presence = new Presence({
     presence.cb.onStatus(presence.connected ? presence.joinedAs : 'not connected');
   },
   onChat: (m) => chat?.receive(m),
-  onState: (id, st) => { const p = peers.get(id); if (p && st.p) p.target = { p: st.p, yaw: st.yaw, v: st.v ?? 0, f: unpackFace(st.f), s: Array.isArray(st.s) ? st.s : null, k: st.k === 1, w: Array.isArray(st.w) && st.w.length === 3 ? st.w : null, g: Array.isArray(st.g) && st.g.length >= 6 ? st.g : null, at: performance.now() / 1000 }; }
+  onState: (id, st) => { const p = peers.get(id); if (p && st.p) p.target = { p: st.p, yaw: st.yaw, v: st.v ?? 0, f: unpackFace(st.f, st.fx), s: Array.isArray(st.s) ? st.s : null, k: st.k === 1, w: Array.isArray(st.w) && st.w.length === 3 ? st.w : null, g: Array.isArray(st.g) && st.g.length >= 6 ? st.g : null, at: performance.now() / 1000 }; }
 });
 presence.byLiveKit = params.get('voices') === 'livekit';      // (the trial of 22 Dec: ?voices=livekit, for everyone who is to hear each other)
 // text chat with everyone here, one person, or a named group (js/chat.js)
@@ -3747,11 +3793,23 @@ function keepJoined(now) {
   if (alone() && (presence.ws || peers.size)) stayAlone();       // (come here from another world by the menu; going to another joins again)
   if (!meetWanted || inLobby || travelling || alone()) return;
   const quiet = presence.connected && presence.lastHeard && now - presence.lastHeard > 45000;
-  if (presence.ws && !quiet) { if (presence.connected && presence.id !== null) rejoinWait = 2000; return; }
+  if (presence.ws && !quiet && !presence.stuck(now)) { if (presence.connected && presence.id !== null) rejoinWait = 2000; return; }
   if (now < rejoinAt) return;
   rejoinAt = now + rejoinWait; rejoinWait = Math.min(30000, rejoinWait * 2);
   joinMeeting();
   presence.setAudio(mic.on ? mic.stream : null);
+}
+/** Out of the meeting for more than 4 s: said where the chat button was, which goes with it; a tap tries again at once (Dave, 30 Dec: neither could be seen, nor why). */
+let outSince = 0, outChip = null;
+function showOut(now) {
+  const out = meetWanted && !inLobby && !travelling && !alone() && !(presence.connected && presence.id !== null);
+  outSince = out ? outSince || now : 0; const show = out && now - outSince > 4000;
+  if (show && !outChip) {
+    outChip = Object.assign(document.createElement('button'), { type: 'button', title: 'Try now' }); outChip.setAttribute('role', 'status');
+    outChip.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:20;width:auto;padding:10px 14px;border:0;border-radius:10px;background:rgba(15,23,42,.85);color:#fde68a;font:14px system-ui,sans-serif;cursor:pointer';
+    outChip.onclick = () => { if (!presence.connected) presence.leave(); rejoinAt = 0; keepJoined(performance.now()); }; document.body.append(outChip);
+  }
+  if (outChip) { outChip.style.display = show ? '' : 'none'; const t = presence.full ? 'The meeting is full: waiting for room…' : 'Not in the meeting: joining again…'; if (show && outChip.textContent !== t) outChip.textContent = t; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { rejoinAt = 0; keepJoined(performance.now()); } });
 window.addEventListener('online', () => { rejoinAt = 0; keepJoined(performance.now()); });
@@ -3818,6 +3876,25 @@ function listenTarget(L, self, av, speakers, t) {
   if (best) { L.who = best.key; L.until = t + 1.5; L.head = best.head; }
   else if (L.who != null && t > L.until) L.who = null;
   return L.who != null ? L.head : null;
+}
+/**
+ * My own view turned to whoever I am listening to, as the others see me turn (Dave, 30 Dec: "on her screen, her point of view doesn't change, even
+ * though I can see her turn to listen"). Once for each time someone starts to talk, and only if they are not in view already; not while I walk or am
+ * busy, nor within 3 s of my having looked elsewhere myself, and it stops as soon as I do. Seated, no further round than a head turns.
+ */
+const listenLook = { who: null, yaw: 0, pitch: 0, movedAt: -9, turning: false };
+function listenView(dt, t) {
+  const V = listenLook, who = meListen.looking ? meListen.who : null, far = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  if (Math.abs(cam.lookYaw - V.yaw) > 1e-4 || Math.abs(cam.lookPitch - V.pitch) > 1e-4) { V.movedAt = t; V.turning = false; }
+  const busy = cam.mode !== 'walk' || cam.flight || cam.held || cam.outside || cam.keys.size || autoWalk || tour || mySeq || myReach || myWave;
+  if (busy) V.turning = false;
+  const off = who != null && meListen.head ? far(Math.atan2(meListen.head[0] - me.pos[0], meListen.head[2] - me.pos[2]) - cam.lookYaw) : 0;
+  if (who !== V.who) { V.who = who; V.turning = who != null && !busy && t - V.movedAt > 3 && Math.abs(off) > 0.35; }
+  if (V.turning && who != null) {
+    let to = off; if (mySeat) { const round = far(cam.lookYaw - me.yaw); to = Math.max(-1.3, Math.min(1.3, round + off)) - round; }
+    if (Math.abs(to) < 0.02) V.turning = false; else cam.lookYaw += to * Math.min(1, dt * 2.5);
+  }
+  V.yaw = cam.lookYaw; V.pitch = cam.lookPitch;
 }
 const NOD_IDX = { brow: BS.indexOf('browInnerUp'), smileL: BS.indexOf('mouthSmileLeft'), smileR: BS.indexOf('mouthSmileRight') };
 /** The head toward the speaker, nods and raised brows (live: their camera drives the face, which is left alone). */
@@ -4252,6 +4329,7 @@ let lastSelf = null;
 function updatePresence(now, dt) {
   keepJoined(now);
   chat.setAvailable(presence.connected && presence.id !== null && !inLobby);
+  showOut(now);
   $('av-bar').style.display = inLobby ? 'none' : 'flex';
   const chairWant = new Map();
   if (mySeq && mySeat && me?.seat) { const q = seqState(seatInfo(mySeat), mySeq.kind, nowS() - mySeq.t0, mySeq.side, mySeq.back); if (q.chair) chairWant.set(mySeat.name, q.chair); }
@@ -4263,7 +4341,8 @@ function updatePresence(now, dt) {
     lastSelf = { p, t: now };
     // seated: [seat, height, front edge], and while getting up or sitting down [kind, seconds in, side, chair back]
     const seated = mySeat && me ? { p: [...me.pos], yaw: me.yaw, s: [mySeat.name, mySeat.back[1], mySeat.knee[2], ...(mySeq ? [mySeq.kind, +(nowS() - mySeq.t0).toFixed(2), mySeq.side, mySeq.back] : [])] } : null;
-    presence.send({ p: seated ? seated.p : p, yaw: seated ? seated.yaw : cam.walkYaw, v: seated ? 0 : v, f: packFace(myFace()), s: seated?.s, k: mic.speaking && !mic.muted, w: myWave && myWave.hand != null && now / 1000 < myWave.until ? [myWave.to, myWave.seq, myWave.reply ? 1 : 0] : null, g: myReach && now / 1000 < myReach.until ? myReach.g : null }, now);
+    const face1 = myFace();
+    presence.send({ p: seated ? seated.p : p, yaw: seated ? seated.yaw : cam.walkYaw, v: seated ? 0 : v, f: packFace(face1), fx: packMore(face1), s: seated?.s, k: mic.speaking && !mic.muted, w: myWave && myWave.hand != null && now / 1000 < myWave.until ? [myWave.to, myWave.seq, myWave.reply ? 1 : 0] : null, g: myReach && now / 1000 < myReach.until ? myReach.g : null }, now);
   }
   const v = cam.view(), vp = mulMat(v.proj, v.view), W = canvas.clientWidth, H = canvas.clientHeight;
   const nowT = now / 1000, speakers = speakersNow(nowT);
@@ -5143,11 +5222,12 @@ async function loadScene(name) {
   cam.far = scene.sky ? 3000 : 200;
   // a city (or other panorama) round the scene, beyond everything (Dave, 1 Dec); ?backdrop=0 hides it
   renderer.setSurfaces(model.surfaces || []);      // a world's shared surface textures (js/world.js)
+  model.letGo?.();                                 // (all of its pictures are on the graphics chip now)
   renderer.setBackdrop(null);
   if (backdropOn()) {
     try {
       const r = await fetch(base + scene.backdrop.image);
-      if (r.ok) renderer.setBackdrop(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), scene.backdrop);
+      if (r.ok) { const pic = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); renderer.setBackdrop(pic, scene.backdrop); pic.close(); }
     } catch (e) { console.warn('backdrop', e); }
   }
   const bg = scene.background || [0.6, 0.7, 0.85];
@@ -5189,7 +5269,7 @@ async function main() {
     ripples(false); setStatus(`WebGPU: ${err.message}`, true); return;
   }
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = sharpness();
     renderer.resize(canvas.clientWidth * dpr * renderScale, canvas.clientHeight * dpr * renderScale);
   };
   resizeCanvas = resize;
@@ -5263,10 +5343,15 @@ async function main() {
 
   let last = performance.now(), frames = 0, fpsT = last, pageMs = 0;
   const loopErrAt = {};
+  let filmed = -1, filming = true;
+  lastVisit = keepNote(() => ({ scene: scene?.name, people: peers.size, camera: !!face.on, mic: mic.on && !mic.muted, pixels: renderer.canvas.width * renderer.canvas.height, quiet: renderer.quiet, ...renderer.waits, filming, lost: renderer.lost ? `${renderer.lost.reason || 'unknown'}, ${renderer.lost.message || 'no reason given'}; ${renderer.after}` : '', wrong: renderer.wrong, less: renderer.less }),
+    (yes) => { if (yes) startAgain(); else notice(''); });
+  setInterval(() => { const t = $('lobby-video').currentTime; filming = !face.on || t !== filmed; filmed = t; }, 2000);
+  if (lastVisit.before) console.info(lastVisit.before);
   const loop = (now) => {
     // (a frame let pass while the chip has two still to do: in Safari they had piled up until it stopped the page's drawing; Dave, 24 Dec)
     if (renderer.behind()) { requestAnimationFrame(loop); return; }
-    const started = performance.now();
+    const started = performance.now(); lastVisit.frame();
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     // each part on its own: an error in one is reported (once a second at most) and the rest go on
     // (a one-point walk once stopped the whole loop)
@@ -5304,7 +5389,7 @@ async function main() {
     step('skirts', () => { if (!skirtTest?.items.length || skirtTest.hold) return;   // (hold: stepped by hand, for timings and screenshots)
       skirtTest.update(now, dt, model?.lightsAt); if (now - (window.__skirtAt || 0) > 500) { window.__skirtAt = now; const st = skirtTest.stats(); $('skirt-info').textContent = `${st.n} dancer${st.n > 1 ? 's' : ''}: ${st.ms.toFixed(2)} ms a frame on the CPU (sim ${st.simMs.toFixed(2)}, mesh and upload ${(st.ms - st.simMs).toFixed(2)})`; } });
     step('hairlod', () => { if (strandHair && now - (window.__hairLodAt || 0) > 500) { window.__hairLodAt = now; const it = strandHair.items.find((x) => x.av === me), el = $('hair-lod'); if (!el) return; el.style.display = it?.hair.lodInfo ? 'flex' : 'none'; $('hair-lod-label').style.display = it?.hair.lodInfo ? '' : 'none'; if (!it?.hair.lodInfo) return; for (const p of el.querySelectorAll('.lod-pill')) p.classList.toggle('on', p.dataset.l === it.lod); $('hair-lod-note').textContent = `${it.hair.lodInfo.strands} strands${it.hair.lodInfo.physics ? '' : ', no physics'}${strandHair.rate.drop ? `, lowered: ${Math.round(strandHair.rate.fps)} fps` : ''}`; } });
-    step('hair', () => { if (strandHair) strandHair.force = inLobby ? 'near' : null; strandHair?.update(dt, cam.view().eye, (Math.max(1, canvas.clientHeight) * Math.min(window.devicePixelRatio, 2) * renderScale) / (2 * Math.tan(cam.fovY / 2))); });
+    step('hair', () => { if (strandHair) strandHair.force = inLobby ? 'near' : null; strandHair?.update(dt, cam.view().eye, (Math.max(1, canvas.clientHeight) * sharpness() * renderScale) / (2 * Math.tan(cam.fovY / 2))); });
     step('pixels', () => pacePixels(now, pageMs));
     const tr = performance.now();
     const arms = cam.mode === 'walk' && !meGpu?.hideMain && (!cam.flight || cam.flight.held) && meGpu?.arms;   // (my own eyes: my arms; whole again for the other views)
@@ -5322,7 +5407,7 @@ async function main() {
       if (renderer.gpuMs !== null) $('gpu-ms').textContent = `${renderer.gpuMs.toFixed(2)} ms`;
       frames = 0; fpsT = now;
     }
-    if (renderer.lost) { setStatus(`GPU device lost: ${renderer.lost.message}`, true); notice('The browser has stopped drawing', 'Reload the page to start again'); return; }
+    if (renderer.lost) { setStatus(`GPU device lost: ${renderer.lost.message}`, true); startAgain(); return; }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

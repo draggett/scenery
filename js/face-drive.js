@@ -20,8 +20,12 @@ export const BS = [
   'mouthUpperUpRight', 'mouthLowerDownLeft', 'mouthLowerDownRight', 'mouthRollUpper', 'mouthRollLower',
   'mouthClose', 'cheekSquintLeft', 'cheekSquintRight', 'cheekPuff',
   // the tongue: not from the camera, from the voice (js/speech-mouth.js)
-  'tongueUp', 'tongueOut', 'tongueBack'
+  'tongueUp', 'tongueOut', 'tongueBack',
+  // for Rocketbox's face shapes (js/face-shapes.js; the bones make nothing of them). Added last (31 Dec), and sent and kept in a field of their own, so older pages, servers and kept faces still read the first 43
+  'noseSneerLeft', 'noseSneerRight', 'mouthPressLeft', 'mouthPressRight', 'mouthDimpleLeft', 'mouthDimpleRight', 'mouthShrugLower', 'mouthShrugUpper', 'mouthLeft', 'mouthRight'
 ];
+/** How many values there were before those. */
+export const BS_FIRST = 43, BS_MORE = BS.length - BS_FIRST;
 const IDX = Object.fromEntries(BS.map((n, i) => [n, i]));
 // not taken relative to the resting face (they are about where the eyes look, or are rare at rest)
 const ABSOLUTE = new Set(['eyeLookUpLeft', 'eyeLookUpRight', 'eyeLookDownLeft', 'eyeLookDownRight', 'eyeLookInLeft', 'eyeLookInRight', 'eyeLookOutLeft', 'eyeLookOutRight']);
@@ -204,11 +208,14 @@ export class FaceDriver {
 function slerpTo(a, b, k) { const q = a.map((x, i) => x + (b[i] - x) * k), l = Math.hypot(...q) || 1; return q.map((x) => x / l); }
 
 /** Compact form for the network: head quaternion ×1000 then the BS values ×100, integers. */
-export function packFace(s) { return s ? [...s.q.map((x) => Math.round(x * 1000)), ...Array.from(s.bs, (x) => Math.round(x * 100))] : null; }
-export function unpackFace(a) {
-  if (!Array.isArray(a) || a.length !== 4 + BS.length) return null;
+export function packFace(s) { return s ? [...s.q.map((x) => Math.round(x * 1000)), ...Array.from(s.bs.slice(0, BS_FIRST), (x) => Math.round(x * 100))] : null; }
+/** The values added later, likewise (the state's fx); undefined when all are 0. */
+export function packMore(s) { const m = s ? Array.from(s.bs.slice(BS_FIRST), (x) => Math.round(x * 100)) : []; return m.some(Boolean) ? m : undefined; }
+export function unpackFace(a, more) {
+  if (!Array.isArray(a) || a.length !== 4 + BS_FIRST) return null;
+  if (Array.isArray(more) && more.length === BS_MORE) a = a.concat(more);
   const q = a.slice(0, 4).map((x) => x / 1000), l = Math.hypot(...q) || 1;
-  return { q: q.map((x) => x / l), bs: Float32Array.from(a.slice(4), (x) => Math.max(0, Math.min(1, x / 100))) };
+  return { q: q.map((x) => x / l), bs: Float32Array.from(BS, (_, i) => Math.max(0, Math.min(1, (a[4 + i] || 0) / 100))) };
 }
 /** Ease a displayed face toward a received one (k per frame). */
 export function easeFace(cur, target, k) {
@@ -227,4 +234,4 @@ export function relaxFace(cur, k) {
   const f = easeFace(cur, to, k);
   return Math.abs(f.q[3]) > 0.99995 && f.bs.every((x) => x < 0.01) ? null : f;
 }
-export const faceValue = (s, name) => s.bs[IDX[name]] || 0;
+export const faceValue = (s, name) => s.bs[IDX[name]] || s.more?.[name] || 0;   // (more: values the camera's list leaves out, by name: the face tool's)

@@ -44,16 +44,16 @@ export async function buildWorld(site, registry, opts = {}) {
 
   // the world's surface textures (site "surfaces": { name: { image, tile (m) } }): each as a picture
   // for draws of its own (ctx.surfaces[name].image, uv scaled by its tile) and as a layer of the
-  // renderer's shared set (model.surfaces, 1024 square; the terrain's paving and meadow)
-  const surfaces = {}, layers = [];
+  // renderer's shared set (model.surfaces, 1024 square; the terrain's paving and meadow): only those whose `layer`
+  // is asked for while the world is built (the castle's ground takes a few of 25: 5.6 MB each on the graphics chip)
+  const surfaces = {}, asked = [];
   for (const [name, d] of Object.entries(site.surfaces || {})) {
     try {
       const r = await fetch(new URL(d.image, new URL(opts.base || './', location.href)));
       if (!r.ok) { dropped.push(`surface ${name} (${d.image}: HTTP ${r.status})`); continue; }
       const blob = await r.blob();
       const image = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-      layers.push(await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' }));
-      surfaces[name] = { ...d, image, layer: layers.length - 1 };
+      surfaces[name] = { ...d, image, get layer() { const i = asked.indexOf(blob); return i < 0 ? asked.push(blob) - 1 : i; } };
     } catch (e) { dropped.push(`surface ${name} (${e.message})`); }
   }
 
@@ -113,6 +113,7 @@ export async function buildWorld(site, registry, opts = {}) {
   // then what needs every obstacle known (tree trunks; places in the buildings)
   for (const e of entries) if (e.impl.finish) e.impl.finish(itemsFor(site, e, objects), ctx);
 
+  const layers = await Promise.all(asked.map((blob) => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' })));
   const spawns = (site.spawns || []).map((s) => ({ name: s.id, title: s.id, matrix: matYaw(s.at[0], s.at[1], s.yaw ?? 0, s.y ?? 0) }));      // (y: a raised spot, the wall-walk)
   let triangles = 0;
   for (const p of primitives) triangles += p.indices.length / 3;
@@ -123,6 +124,8 @@ export async function buildWorld(site, registry, opts = {}) {
     buildingAt: () => null, roomAt: () => null, lightsAt: () => null,
     ...M,
     surfaces: layers,
+    /** Once drawn from the graphics chip: the pictures' own copies let go (the castle's: 200 MB in Safari's engine, which stops a page that needs too much; Dave, 30 Dec: the iPad froze). */
+    letGo() { for (const p of new Set([image, ...layers, ...Object.values(surfaces).map((x) => x.image)])) p.close(); layers.length = 0; for (const x of Object.values(surfaces)) x.image = null; },
     pictures: surfaces,                 // (by name: { image, tile }; for draws of their own, e.g. an activity's props)
     doors: doorController(ctx.doors),
     packages: registry.packages,

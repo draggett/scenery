@@ -71,6 +71,8 @@ def parse_hello(m):
         if isinstance(pe, dict) and isinstance(pe.get('jpg'), str) and pe['jpg'].startswith('data:image/jpeg;base64,') and len(pe['jpg']) < 300000 \
                 and ints(pe.get('lm'), 936, 20000) and isinstance(pe.get('bs'), list) and len(pe['bs']) == 4 and all(ints(b, 0, 0) or ints(b, 43, 100) for b in pe['bs']) and ints(pe.get('mv'), 7, 120):
             hello['photoExpr'] = {k: pe[k] for k in ('jpg', 'lm', 'bs', 'mv')}
+            more = pe.get('more')       # the ten values added on 31 Dec (js/face-drive.js BS_MORE), if they have them
+            if isinstance(more, list) and len(more) == 4 and all(ints(b, 0, 0) or ints(b, 10, 100) for b in more): hello['photoExpr']['more'] = more
     hs = m.get('hairStyle')             # strand hair style (a name from js/strand-hair.js STYLES)
     if isinstance(hs, str) and hs.isalpha() and len(hs) <= 20:
         hello['hairStyle'] = hs
@@ -155,6 +157,8 @@ def parse_state(m):
     f = m.get('f')                      # the live face: up to 64 numbers
     if isinstance(f, list) and len(f) <= 64 and all(number(x) for x in f):
         state['f'] = f
+        fx = m.get('fx')                # its ten values added on 31 Dec (js/face-drive.js BS_MORE)
+        if isinstance(fx, list) and len(fx) == 10 and all(number(x) for x in fx): state['fx'] = fx
     st = m.get('s')                     # seated: [seat name, height, front edge], and while
     # getting up or sitting down [kind, seconds in, side, chair back] (js/seating.js)
     if isinstance(st, list) and len(st) in (3, 7) and isinstance(st[0], str) and len(st[0]) <= 80 and all(isinstance(x, (int, float)) for x in st[1:]):
@@ -356,7 +360,7 @@ class Relay:
         first = c.state is None
         c.state = state; c.fresh = True
         c.whole = frame(pack({'type': 'state', 'id': c.id, **state}))
-        c.plain = frame(pack({'type': 'state', 'id': c.id, **{k: v for k, v in state.items() if k != 'f'}})) if 'f' in state else c.whole
+        c.plain = frame(pack({'type': 'state', 'id': c.id, **{k: v for k, v in state.items() if k not in ('f', 'fx')}})) if 'f' in state else c.whole
         if first: self._who_is_near()
 
     def on_hello(self, c, m):

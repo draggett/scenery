@@ -61,8 +61,8 @@ export function longest(T, frames, n = 3) { return Object.entries(T || {}).map((
  * tests() → [[key, label, begin() → end()]], those that apply now, 'empty' and 'half' among them; note(text) copies.
  */
 export class MetricsPanel {
-  constructor(el, { look, tests, copy, send }) {
-    this.el = el; this.look = look; this.tests = tests; this.m = new FrameMetrics(); this.open = false; this.busy = false; this.runs = null; this.verdict = null;
+  constructor(el, { look, tests, copy, send, before = () => '' }) {
+    this.el = el; this.before = before; this.look = look; this.tests = tests; this.m = new FrameMetrics(); this.open = false; this.busy = false; this.runs = null; this.verdict = null;
     el.innerHTML = '<div class="fm-head"><strong>Frame rate</strong><button class="fm-close" title="Close" aria-label="Close">×</button></div><div class="fm-live"></div><div class="fm-found" role="status"></div><div class="fm-row"><button class="fm-run">Find the cause</button><button class="fm-send" hidden title="Keeps this text on the server, for whoever looks after this world">Send report</button><button class="fm-copy" hidden>Copy</button></div>';
     this.$ = (c) => el.querySelector(c); this.$('.fm-close').onclick = () => this.toggle(false); this.$('.fm-run').onclick = () => this.run(); this.$('.fm-copy').onclick = () => copy(this.report());
     this.$('.fm-send').onclick = async () => { const b = this.$('.fm-send'); b.disabled = true; b.textContent = 'Sending…'; try { b.textContent = `Sent at ${await send(this.report())}`; } catch (e) { b.disabled = false; b.textContent = 'Not sent: try again'; b.title = e.message; } };
@@ -100,5 +100,5 @@ export class MetricsPanel {
     return this.verdict;
   }
   found() { const V = this.verdict; return `${V.text}${V.advice ? `\n${V.advice}` : ''}\n\n${Object.entries(this.runs).map(([k, r]) => `${this.labels[k]}: ${n0(r.fps)} a second${Number.isFinite(r.gpu) && k !== 'empty' ? `, graphics chip ${n1(r.gpu)} ms` : ''}`).join('\n')}`; }
-  report() { return `${this.live || ''}\n\n${this.verdict ? this.found() : ''}\n(cause: ${this.verdict?.cause})`; }
+  report() { return `${this.live || ''}\n\n${this.verdict ? this.found() : ''}\n(cause: ${this.verdict?.cause})${this.before() ? `\n${this.before()}` : ''}`; }
 }

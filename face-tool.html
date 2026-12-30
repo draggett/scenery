@@ -13,6 +13,7 @@
   own code does the fitting and painting (js/my-face.js). Everything stays in this browser. notes/face-tool.md says more.
 -->
 <style>
+  [hidden] { display: none !important; }
   body { margin: 0; font: 14px system-ui, sans-serif; background: #1d1f24; color: #ddd; }
   header { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 8px 12px; background: #2a2d34; }
   header label, .bar label { display: flex; gap: 6px; align-items: center; }
@@ -27,6 +28,10 @@
   #head canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #over { background: none; cursor: grab; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; font-size: 13px; align-items: center; }
+  .two { grid-column: 1 / 3; } .two #head { aspect-ratio: 2; max-height: 62vh; } .two .ptonly { display: none; }
+  #faces { grid-column: 1 / 3; background: #2a2d34; border-radius: 6px; padding: 8px 12px; } #faces button, #faces select { border: 0; border-radius: 6px; background: #3a3e48; color: #eee; padding: 4px 10px; cursor: pointer; }
+  #sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 3px 16px; font-size: 13px; } #sliders label { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; } #sliders input { width: 100%; min-width: 0; }
+  #twocap { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 13px; color: #fff; }
   .own { color: #ffb02e; } .fit { color: #35d0ff; }
   #where { margin: 8px 10px 0; padding: 8px 12px; background: #3b3322; border-radius: 6px; } #where a { color: #8cf; } #where b { color: #fff; }
   #marking { grid-column: 1 / 3; background: #2a2d34; border-radius: 6px; padding: 8px 12px; }
@@ -40,7 +45,7 @@
   .sw { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1px solid #0006; }
   .warn { color: #ffcf70; } .good { color: #8fd694; }
   #status { color: #9c9; }
-  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #photos, #marking, aside { grid-column: 1; grid-row: auto; } #marking { position: sticky; top: 0; z-index: 2; } }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #photos, #marking, #faces, .two, aside { grid-column: 1; grid-row: auto; } #marking { position: sticky; top: 0; z-index: 2; } }
 </style>
 </head>
 <body>
@@ -73,16 +78,24 @@
     </div>
     <div id="hint"></div>
   </section>
-  <div>
+  <section id="faces" aria-label="Old and new faces">
+    <div class="bar"><label><input id="two" type="checkbox"> <b>Old and new faces, side by side</b></label><span class="twoonly" hidden>Try <span id="tries"></span></span></div>
+  </section>
+  <div id="headbox">
     <div class="cap">The head: drag to turn it, scroll or pinch to come closer</div>
+    <div id="twocap" class="twoonly" hidden><span>Now: moved by its bones</span><span>New: Rocketbox’s face shapes</span></div>
     <div id="head"><canvas id="gpu"></canvas><canvas id="over"></canvas></div>
-    <div class="bar">
+    <div class="twoonly" hidden>
+      <div id="sliders"></div>
+      <div class="bar"><label>Which side <select id="side"><option value="">both</option><option value="Left">its left</option><option value="Right">its right</option></select></label><label>How far <input id="howfar" type="range" min="0" max="1" step="0.01" value="1"></label></div>
+    </div>
+    <div class="bar ptonly">
       <label class="own"><input id="showOwn" type="checkbox" checked> figure's own points</label>
       <label class="fit"><input id="showFit" type="checkbox" checked> fitted to you</label>
       <label><input id="join" type="checkbox" checked> join each pair</label>
       <label><input id="wire" type="checkbox"> as a mesh</label>
     </div>
-    <div class="bar"><span>Shape</span><label>figure's own <input id="morph" type="range" min="0" max="1" step="0.01" value="1" aria-label="Shape, from the figure's own to yours"> yours</label>
+    <div class="bar"><span>Shape</span><label>figure's own <input id="morph" type="range" min="0" max="1" step="0.01" value="1" aria-label="Shape, from the figure's own to yours"> yours</label><label title="For a mouth or chin that sits to one side because your head was a little turned or tilted in the photos">as photographed <input id="even" type="range" min="0" max="1" step="0.05" value="0" aria-label="Evened up, from as photographed to the same on both sides"> even</label>
       <button data-turn="0">Front</button><button data-turn="-0.9">Its right</button><button data-turn="0.9">Its left</button></div>
   </div>
   <div>

@@ -5,12 +5,13 @@
 // keeps the avatar's placement (feet on the floor at `pos`, facing `yaw`, 0 = +z).
 
 import { Lap } from './lap.js';
-import { bitmapOf, made, share, SHADED } from './pixels.js';
+import { bitmapOf, made, share, spent, SHADED } from './pixels.js';
 import { decodeAnimFile, createPose, resetPose, bindClip, sampleClip, mixPose, computeSkinMatrices, createSkinScratch, encodeOctNormal } from './splat-format.js';
 import { Rig } from './pose-tools.js';
 import * as TA from './table-arms.js';
 import { composeTRS, invert } from './mat4.js';
-import { faceValue, Blinker } from './face-drive.js';
+import { faceValue, Blinker, BS, BS_FIRST } from './face-drive.js';
+const LATER = new Set(BS.slice(BS_FIRST));
 import { exprWeights } from './face-creases.js';
 import { filesVersion, getKept, putKept } from './bake-cache.js';
 
@@ -256,13 +257,14 @@ async function skinTextures(mesh, body = '') {
   const headIdx = mesh.materials.findIndex((m, i) => raw[i] && /head/i.test(m.name) && !(m.flags & 2));
   let ref = [0.5, 0.33, 0.25];
   if (headIdx >= 0) {
-    const { d } = pixels(raw[headIdx]), rs = [], gs = [], bs = [];
+    const { d, c } = pixels(raw[headIdx]), rs = [], gs = [], bs = [];
     for (let i = 0; i < d.data.length; i += 16) {
       const r = d.data[i] / 255, g = d.data[i + 1] / 255, b = d.data[i + 2] / 255;
       if (r > g && g > b && r - b > 0.08 && r > 0.25 && r < 0.97) { rs.push(lin(r)); gs.push(lin(g)); bs.push(lin(b)); }
     }
     const med = (a) => { a.sort((x, y) => x - y); return a[a.length >> 1] ?? 0.3; };
     if (rs.length > 50) ref = [med(rs), med(gs), med(bs)];
+    spent(d, c);
   }
   const refSum = ref[0] + ref[1] + ref[2], rc = ref[0] / refSum, gc = ref[1] / refSum, refLum = refSum / 3;
   const hx = rc - 1 / 3, hy = gc - 1 / 3, hl = Math.hypot(hx, hy) || 1;     // the skin's hue, from grey
@@ -281,10 +283,10 @@ async function skinTextures(mesh, body = '') {
   const bare = /^sports_/.test(body);
   const regionOf = (m, img) => {
     const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d', { willReadFrequently: true });
-    x.fillStyle = '#fff';
+    x.fillStyle = '#fff'; const read = () => { const d = x.getImageData(0, 0, img.width, img.height).data; spent(c); return d; };
     // the head texture holds no clothing: all of it (its lower neck is bound to the spine, and had been
     // held to the strict test: orange-tan by the collar; Dave, 3 Dec)
-    if (/head/i.test(m.name)) { x.fillRect(0, 0, img.width, img.height); return x.getImageData(0, 0, img.width, img.height).data; }
+    if (/head/i.test(m.name)) { x.fillRect(0, 0, img.width, img.height); return read(); }
     for (let t = m.first; t < m.first + m.count; t += 3) {
       const vs = [mesh.index[t], mesh.index[t + 1], mesh.index[t + 2]];
       if (!bare && !vs.every((v) => core[dominant(v)]) && !vs.every(nearNeck)) continue;
@@ -292,14 +294,14 @@ async function skinTextures(mesh, body = '') {
       vs.forEach((v, j) => { const px = mesh.uv[v * 2] * img.width, py = mesh.uv[v * 2 + 1] * img.height; j ? x.lineTo(px, py) : x.moveTo(px, py); });
       x.closePath(); x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke();
     }
-    return x.getImageData(0, 0, img.width, img.height).data;
+    return read();
   };
   const pixelData = [], cardData = [];                    // the masked pixels, kept (a face picture is baked into them); the hair cards' (recoloured: js/hair-colour.js)
   const images = await Promise.all(mesh.materials.map(async (m, i) => {
     const img = raw[i];
-    if (img && m.flags & 2) cardData[i] = pixels(img).d;  // hair cards and lashes keep their own alpha
+    if (img && m.flags & 2) { const p = pixels(img); cardData[i] = p.d; spent(p.c); }  // hair cards and lashes keep their own alpha
     if (!img || m.flags & 2) return img;
-    const { d } = pixels(img), a = d.data, region = regionOf(m, img);
+    const { d, c } = pixels(img), a = d.data, region = regionOf(m, img), W = img.width, H = img.height; spent(c, img);
     for (let k = 0; k < a.length; k += 4) {
       const r = lin(a[k] / 255), g = lin(a[k + 1] / 255), b = lin(a[k + 2] / 255), sum = r + g + b + 1e-6;
       const lum = sum / 3 / refLum, inCore = region[k] > 127;
@@ -320,11 +322,12 @@ async function skinTextures(mesh, body = '') {
       const lo = inCore ? 0.1 : 0.2, w = wc * Math.min(1, Math.max(0, (lum - lo) / 0.15)) * Math.min(1, Math.max(0, (3 - lum) / 0.8));
       a[k + 3] = Math.round(w * 255);
     }
+    spent(region);
     // the head: speckled holes in the mask filled from round about (Dave, 4 Dec: man: denim jacket's
     // stubbly cheeks, half in the mask, stayed dark brown in patches under a lighter skin tone); a texel
     // mostly surrounded by skin is skin, the eyes' and mouth's openings (mostly not) stay out
     if (/head/i.test(m.name)) {
-      const W = img.width, H = img.height, R = 5, f = new Float32Array(W * H), t = new Float32Array(W * H);
+      const R = 5, f = new Float32Array(W * H), t = new Float32Array(W * H);
       for (let i = 0; i < W * H; i++) f[i] = a[i * 4 + 3] / 255;
       for (let y = 0; y < H; y++) { let acc = 0; for (let x = -R; x < W + R; x++) { if (x + R < W) acc += f[y * W + x + R]; if (x - R - 1 >= 0) acc -= f[y * W + x - R - 1]; if (x >= 0 && x < W) t[y * W + x] = acc; } }
       for (let x = 0; x < W; x++) { let acc = 0; for (let y = -R; y < H + R; y++) { if (y + R < H) acc += t[(y + R) * W + x]; if (y - R - 1 >= 0) acc -= t[(y - R - 1) * W + x]; if (y >= 0 && y < H) f[y * W + x] = acc / ((2 * R + 1) * (2 * R + 1)); } }
@@ -626,8 +629,9 @@ async function openSkin(img, url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   const bm = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), W = img.width, H = img.height, x = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
-  x.drawImage(bm, 0, 0, W, H); const m = x.getImageData(0, 0, W, H).data, out = new ImageData(new Uint8ClampedArray(img.data), W, H);
+  x.drawImage(bm, 0, 0, W, H); spent(bm); const m = x.getImageData(0, 0, W, H).data, out = new ImageData(new Uint8ClampedArray(img.data), W, H);
   for (let k = 0; k < m.length; k += 4) if (m[k] > out.data[k + 3]) out.data[k + 3] = m[k];
+  spent(m, x.canvas);
   return out;
 }
 
@@ -642,15 +646,17 @@ async function dressedTexels(img, url) {
   const bm = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   // (a body texture smaller than the dressed one, the woman's 1024: brought up to its size, texel by texel, so
   // the clothes keep their detail; the skin mask in its alpha goes with it)
+  let up = null;
   if (bm.width > img.width) {
-    const W2 = bm.width, H2 = bm.height, sx = img.width / W2, sy = img.height / H2, up = new Uint8ClampedArray(W2 * H2 * 4);
+    const W2 = bm.width, H2 = bm.height, sx = img.width / W2, sy = img.height / H2; up = new Uint8ClampedArray(W2 * H2 * 4);
     for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const s = 4 * ((y * sy | 0) * img.width + (x * sx | 0)), d = 4 * (y * W2 + x); up[d] = img.data[s]; up[d + 1] = img.data[s + 1]; up[d + 2] = img.data[s + 2]; up[d + 3] = img.data[s + 3]; }
     img = new ImageData(up, W2, H2);
   }
   const W = img.width, H = img.height, c = new OffscreenCanvas(W, H), x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(bm, 0, 0, W, H);
+  x.drawImage(bm, 0, 0, W, H); spent(bm);
   const d = x.getImageData(0, 0, W, H).data, out = new ImageData(new Uint8ClampedArray(img.data), W, H), a = out.data;
   for (let k = 0; k < a.length; k += 4) if (d[k + 3] >= 128) { a[k] = d[k]; a[k + 1] = d[k + 1]; a[k + 2] = d[k + 2]; a[k + 3] = 0; }
+  spent(d, c, up);
   return out;
 }
 
@@ -823,14 +829,10 @@ export class Avatar {
         const pix = av.skinPixels.slice(); pix[bi] = outfit.texture ? await dressedTexels(av.skinPixels[bi], outfit.texture) : paintOutfit(av.mesh, bi, av.skinPixels[bi], outfit);
         if (outfit.skirt?.panels?.some((p) => p.own)) [pix[bi], av.plainLegs] = plainLegs(av.mesh, bi, pix[bi]);   // (which texels are her legs: js/fabric.js)
         av.skinPixels = pix; av.images = av.images.slice();
-        av.images[bi] = await bitmapOf(pix[bi]);
-        if (outfit.garmentTexture) {
-          pix[bi] = await dressedTexels(pix[bi], outfit.garmentTexture);
-          av.images[bi] = await bitmapOf(pix[bi]);
-        }
+        if (outfit.garmentTexture) { const under = pix[bi]; pix[bi] = await dressedTexels(under, outfit.garmentTexture); spent(under); }
         // (the skin painted with the clothes, hands, wrists and legs: drawn open to the skin tone as the head is; py/cloth_template.py. skinPixels keeps
         // telling the painted from the bare)
-        if (outfit.skin) av.images[bi] = await bitmapOf(await openSkin(pix[bi], outfit.skin));
+        av.images[bi] = await bitmapOf(outfit.skin ? await openSkin(pix[bi], outfit.skin) : pix[bi]);
         const hi = av.mesh.materials.findIndex((m) => /head/i.test(m.name) && !(m.flags & 2));
         if (outfit.headTexture && hi >= 0 && pix[hi]) {
           av.headBare = pix[hi];   // (before it is dressed: where its skin is, for a face picture; js/face-bake3.js dressedHead)
@@ -1175,7 +1177,10 @@ export class Avatar {
     // the head's turn from the camera gives way (eased) while looking at whom one waves at, or who waves
     // (Dave, 6 Dec: that look before the camera's head); the face itself stays live
     this.camHeadK = (this.camHeadK ?? 1) + ((this.lookWins ? 0 : this.listening ? 0.4 : 1) - (this.camHeadK ?? 1)) * Math.min(1, dt * 4);
-    if (this.faceState) { const fs = this.faceState; this.rig.expression(fs.q && this.camHeadK < 0.999 ? scaleTurn(fs.q, this.camHeadK) : fs.q, (n) => faceValue(fs, n), this.ownFace && (this.ownFace.w = exprWeights(this.ownFace, fs.bs), this.ownFace)); }
+    this.faceW = null;                                    // (how far each of its face shapes is made: js/face-shapes.js)
+    if (this.faceState) { const fs = this.faceState, own = this.ownFace; if (own) own.w = exprWeights(own, fs.bs);
+      const less = own ? Math.max(0, 1 - own.w.reduce((s, x) => s + x, 0)) : 1;
+      this.rig.expression(fs.q && this.camHeadK < 0.999 ? scaleTurn(fs.q, this.camHeadK) : fs.q, own?.short ? (n) => faceValue(fs, n) * (LATER.has(n) ? less : 1) : (n) => faceValue(fs, n), own); }
     else { if (this.ownFace) this.ownFace.w = null;   // no live face (no camera, a walker, a group member): blinks of its own (Dave, 4 Dec)
       const b = (this.blinker ||= new Blinker()).value(performance.now() / 1000);
       const E = this.eyesAt ? this.#eyesTo(this.eyesAt) : null;

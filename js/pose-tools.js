@@ -4,6 +4,7 @@
 // axes need to be known: forward kinematics gives each bone's origin and its child's, and a bone is
 // turned (in world space, then expressed in its parent's frame) so the child lands on the target.
 
+import { addedOver, shapeWeights, smiling } from './face-shapes.js';
 import { computeSkinMatrices, computeWorld, computeWorldUnder, skinOf } from './splat-format.js';
 
 // ---------------------------------------------------------------- small maths
@@ -67,6 +68,15 @@ export function faceNudges(v, S, sg) {
     mouthBottom: [sg * (3 * smile + 2 * stretch - 3 * pucker), 3 * smile - 2 * frown, 2 * pucker],
     cheek: [sg * 2.5 * v('cheekPuff'), 3 * v(`cheekSquint${S}`) + 1.5 * smile, 1.5 * v('cheekPuff')]
   };
+}
+
+/**
+ * What the bones still do beside Rocketbox's face shapes (js/face-shapes.js): their pucker only pushes the lips forward, so the corners are drawn in
+ * here; and their smile is spread so evenly that the corners hardly show: these lift them on.
+ */
+export function besideShapes(v, S, sg) {
+  const smile = smiling(v, S), pucker = v('mouthPucker'), funnel = v('mouthFunnel');
+  return { corner: [sg * (3 * smile - 5.5 * pucker - 2.5 * funnel), 3.5 * smile, -1.5 * smile], mouthBottom: [sg * -3 * pucker, 0, 0] };
 }
 
 export class Rig {
@@ -240,10 +250,15 @@ export class Rig {
       const l = apply3(inv3(W.subarray(p * 16, p * 16 + 16)), apply3(this.Minv3, d)), o = i * 3, P = this.av.pose.pos;
       P[o] += l[0]; P[o + 1] += l[1]; P[o + 2] += l[2];
     };
+    // (with Rocketbox's face shapes, js/face-shapes.js, the brows, cheeks and lips are theirs as far as they are made, near the camera; the lids, eyes, jaw and tongue stay here)
+    const rich = (this.av.richFace ?? this.av.constructor.richFaces) && this.av.faceState && this.av.shapes ? this.av.shapeK ?? 0 : 0, less = 1 - rich; let add = own?.add;
+    if (rich) { this.av.faceW = shapeWeights(v); if (own) { const A = (own.over?.shapes === this.av.shapes && own.over.add === add ? own.over : (own.over = { shapes: this.av.shapes, add, l: addedOver(this.av.shapes, own, faceNudges, besideShapes, F) })).l; add = add.map((e, i) => Object.fromEntries(Object.keys(e).map((k) => [k, e[k].map((x, c) => x * less + (A[i][k]?.[c] ?? 0) * rich)]))); } }
     for (const [S, sg] of [['Left', 1], ['Right', -1]]) {
       const X = S[0];
       // (an avatar with its own expressions measured, js/face-creases.js: as far as the person's face goes, over what these values make of it)
-      const N = faceNudges(v, S, sg); if (own) own.add.forEach((e, i) => { if (own.w[i]) for (const k in e) N[k] = N[k].map((x, c) => x + (c ? 1 : sg) * own.w[i] * e[k][c]); });
+      const N = faceNudges(v, S, sg); if (rich) for (const k in N) if (!/^lid/.test(k)) N[k] = N[k].map((x) => x * less);
+      if (rich) { const B = besideShapes(v, S, sg); for (const k in B) N[k] = N[k].map((x, c) => x + rich * B[k][c]); }
+      if (own) add.forEach((e, i) => { if (own.w[i]) for (const k in e) N[k] = N[k].map((x, c) => x + (c ? 1 : sg) * own.w[i] * e[k][c]); });
       for (const k in N) nudge(F[X + k], ...N[k]);
       // the eyes: up/down about the head's side axis, in/out about its up axis (+ toward the avatar's left)
       const eye = F[`${X}eye`];
@@ -254,9 +269,9 @@ export class Rig {
       }
     }
     const upperUp = (v('mouthUpperUpLeft') + v('mouthUpperUpRight')) / 2, lowerDown = (v('mouthLowerDownLeft') + v('mouthLowerDownRight')) / 2;
-    nudge(F.upperLip, 0, 3 * upperUp, 3.5 * v('mouthPucker') + 2.5 * v('mouthFunnel') - 2 * v('mouthRollUpper'));
-    nudge(F.bottomLip, 0, -3.5 * lowerDown, 3 * v('mouthPucker') + 2.5 * v('mouthFunnel') - 2 * v('mouthRollLower'));
-    nudge(F.browMid, 0, 4 * v('browInnerUp') - 2.5 * (v('browDownLeft') + v('browDownRight')) / 2 + (own ? own.add.reduce((s, e, i) => s + (e.browIn ? own.w[i] * e.browIn[1] : 0), 0) : 0), 0);
+    nudge(F.upperLip, 0, less * 3 * upperUp, less * (3.5 * v('mouthPucker') + 2.5 * v('mouthFunnel') - 2 * v('mouthRollUpper')));
+    nudge(F.bottomLip, 0, less * -3.5 * lowerDown, less * (3 * v('mouthPucker') + 2.5 * v('mouthFunnel') - 2 * v('mouthRollLower')));
+    nudge(F.browMid, 0, less * (4 * v('browInnerUp') - 2.5 * (v('browDownLeft') + v('browDownRight')) / 2) + (own ? add.reduce((s, e, i) => s + (e.browIn ? own.w[i] * e.browIn[1] : 0), 0) : 0), 0);
     // the jaw last (it carries the lower lip, the lower mouth corners and the tongue)
     const jaw = 0.32 * Math.max(0, v('jawOpen') - 0.6 * v('mouthClose')), jawSide = 0.08 * (v('jawLeft') - v('jawRight'));
     if (b.jaw >= 0 && (jaw || jawSide)) this.turn(W, b.jaw, qmul(qaxis(up, jawSide), qaxis(side, jaw)));

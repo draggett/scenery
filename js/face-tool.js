@@ -4,10 +4,12 @@
 import { bitmapOf } from './pixels.js';
 import { MeshRenderer } from './mesh-gpu.js';
 import { Avatar, BODIES, skinTint } from './avatar.js';
+import { faces2 } from './face-pair.js';
 import { BS } from './face-drive.js';
 import { lookAt, multiply, perspective } from './mat4.js';
 import { reconstruct, usable } from './face-3d.js';
 import { warpToFace, graphOf } from './head-warp.js';
+import { evenUp } from './face-even.js';
 import { posedPositions, headTriangles } from './head-anchors.js';
 import { recolourHair, measureHairline } from './hair-colour.js';
 import { MARKS, forgetShared, isMarks, keepOwn, marksKey, ownMarks, pack, sharedMarks, unpack } from './head-marks.js';
@@ -25,6 +27,7 @@ const [landmarks, anchorData] = await Promise.all(['data/head-landmarks.json', '
 const renderer = await MeshRenderer.create($('gpu'));
 renderer.noShadows = true; renderer.clearColor = { r: 0.13, g: 0.14, b: 0.17, a: 1 };
 
+const pair = faces2({ renderer, $, load: () => Avatar.load(fig.av.body, { bald: $('hair').value === 'bald' }), wear: (av) => wearExpressions(av, fig.an.anchors, keptPack()), back: () => making() });   // the old and the new face side by side
 let fig = null, cap = null, sel = null, key = null;                        // the figure (see loadFigure), the capture { views, rec, hl, tone }, the spot { t, l: [3] }
 const view = { yaw: 0, pitch: 0.02, dist: 0.62 };
 
@@ -109,7 +112,8 @@ async function loadFigure() {
     if (fig?.h) renderer.removeAvatar(fig.h);
     const m = av.mesh, hi = m.materials.findIndex((x) => /head/i.test(x.name) && !(x.flags & 2)), g = graphOf(m), rep = new Map();
     for (let v = 0; v < m.V; v++) { const n = g.nodeOf[v]; if (n >= 0 && g.piece[n] === g.skin && !g.inner[n] && !rep.has(n)) rep.set(n, v); }
-    fig = { av, hi, an: anchorsOf(av), d: landmarksOf(av), tris: headTriangles(m).filter((t) => t >= m.materials[hi].first && t < m.materials[hi].first + m.materials[hi].count), points: [...rep.values()], P: Float32Array.from(m.position), Q: null, h: null, layers: {}, info: null };
+    fig = { av, hi, an: anchorsOf(av), d: landmarksOf(av), tris: headTriangles(m).filter((t) => t >= m.materials[hi].first && t < m.materials[hi].first + m.materials[hi].count), points: [...rep.values()], P: Float32Array.from(m.position), Q: null, h: null, layers: {}, info: null,
+      rest: { skin: Float32Array.from(av.skin), matrix: Float32Array.from(av.matrix), eyes: av.headWorld() } };   // (as it stands by itself: beside its new face, or making one, it is elsewhere)
     fig.edges = (() => { const e = new Set(), out = []; for (const t of fig.tris) { const n = [0, 1, 2].map((k) => g.nodeOf[m.index[t + k]]); if (!n.every((x) => rep.has(x))) continue; for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const k = n[a] < n[b] ? `${n[a]},${n[b]}` : `${n[b]},${n[a]}`; if (!e.has(k)) { e.add(k); out.push([rep.get(n[a]), rep.get(n[b])]); } } } return out; })();
     sel = key = null;
     await loadMarks(fig);
@@ -117,8 +121,13 @@ async function loadFigure() {
     await bake();
   } catch (e) { console.error(e); status(`${$('figure').selectedOptions[0].text}: could not be loaded here (${e.message})`); }
 }
-const posedAt = (pos) => posedPositions({ mesh: { ...fig.av.mesh, position: pos }, skin: fig.av.skin, matrix: fig.av.matrix });
+const posedAt = (pos) => posedPositions({ mesh: { ...fig.av.mesh, position: pos }, skin: fig.rest.skin, matrix: fig.rest.matrix });
 
+const fitted = (f, c) => warpToFace(f.av.mesh, f.an.anchors, evenUp(c.rec.X, +$('even').value), c.mine ? (json('shape')?.strength ?? 1.2) / 1.2 : 1);
+$('even').value = json('shape')?.even ?? 0;
+/** Evened up (js/face-even.js): the head's shape only, the paint stays on it. One's own capture: kept, and the game uses it too. */
+$('even').oninput = () => { const f = fig; if (!f?.Q || !cap || !f.posedP) return; f.Q = fitted(f, cap); f.posedQ = posedAt(f.Q); f.normalsQ = normalsOf(f.posedQ); $('morph').oninput(); fitInfo(); };
+$('even').onchange = () => { const s = cap?.mine && json('shape'); if (s) localStorage.setItem('scenery.shape', JSON.stringify({ ...s, even: +$('even').value })); };
 /** The fit and the paint, as the game does them, and the pictures of what they did. */
 async function bake() {
   if (!fig) return;
@@ -128,7 +137,7 @@ async function bake() {
   f.target = skin.measured || skin.light || skin.warm || skin.sat ? skinTone(skin, av.skinRef) : null; f.tint = skinTint(av.skinRef, f.target);
   if (c) {
     status('Fitting the head to your face…'); await new Promise((r) => setTimeout(r, 30));
-    f.Q = warpToFace(av.mesh, an.anchors, c.rec.X, c.mine ? (json('shape')?.strength ?? 1.2) / 1.2 : 1);
+    f.Q = fitted(f, c);
     status('Painting your photos onto it…'); await new Promise((r) => setTimeout(r, 30)); f.stale = false;
     const res = await paintFace(av, d, an, c.rec, c.views, f.tint, { hairline: bald ? c.hl : null, detail: +store('faceDetail') || 1.5, inspect: true, marks: packed(f), fixes: c.fix });
     if (mine !== job) return;
@@ -144,7 +153,7 @@ async function bake() {
     }
   }
   f.posedP = posedAt(f.P); f.posedQ = f.Q ? posedAt(f.Q) : null; f.normals = normalsOf(f.posedP); f.normalsQ = f.posedQ && normalsOf(f.posedQ);
-  const w = av.headWorld(); f.centre = [w[0], w[1] - 0.02, w[2]];
+  const w = f.rest.eyes; f.centre = [w[0], w[1] - 0.02, w[2]];
   for (const o of $('layer').options) o.disabled = !f.layers[o.value];
   if ($('layer').selectedOptions[0].disabled) $('layer').value = f.layers.painted ? 'painted' : 'own'; else if (f.layers.painted && !f.asked) $('layer').value = 'painted';
   await showLayer(); showMarking(); report(); fitInfo(); showPhotos(); showSpot(); status(c ? '' : 'No capture here yet: capture your face in the game (in this browser), or open a saved one.');
@@ -256,6 +265,7 @@ function strokeTexture(a, b) {
 }
 /** Where the pointer is on the head: the place in the texture, on the head's picture, and how many of its pixels a texel takes. */
 function headAt(e) {
+  if (pair.on) return null;
   const m = fig.av.mesh, X = shownPosed(), p = inCanvas($('over'), e), h = find(p, (v) => project(X, v)); if (!h) return null;
   const vs = [0, 1, 2].map((i) => m.index[h.t + i]), u = vs.map((v) => [m.uv[2 * v], m.uv[2 * v + 1]]), q = vs.map((v) => project(X, v)), area = (a) => Math.abs((a[1][0] - a[0][0]) * (a[2][1] - a[0][1]) - (a[2][0] - a[0][0]) * (a[1][1] - a[0][1]));
   return { uv: [0, 1].map((c) => h.l.reduce((s, l, i) => s + l * u[i][c], 0)), at: p, scale: Math.sqrt(area(q) / Math.max(1e-12, area(u) * fig.markW * fig.markH)) };
@@ -352,10 +362,11 @@ async function showLayer() {
   if (f !== fig) return;
   f.av.ownImages = { [f.hi]: bmp }; f.av.ownPositions = shapeAt(+$('morph').value);
   if (f.h) renderer.removeAvatar(f.h);
-  f.h = renderer.addAvatar(f.av); f.h.tint = plain ? null : f.tint; f.h.hideCards = !!f.av.bald; making();
+  f.h = renderer.addAvatar(f.av); f.h.tint = plain ? null : f.tint; f.h.hideCards = !!f.av.bald; making(); await pair.shown(f);
 }
 /** The four expressions, as photographed on expressions.html, made as far as the sliders say. */
 function making() {
+  if (pair.on) return;                                        // (both at once then: js/face-pair.js)
   const { av, h } = fig, own = av.ownFace; $('exprs').hidden = !own; if (!h || !own) return;
   const k = [...$('exprs').querySelectorAll('[type=range]')].map((x) => +x.value), bs = new Float32Array(BS.length); own.vals.forEach((b, e) => b.forEach((v, i) => { bs[i] = Math.min(1, bs[i] + v * k[e]); }));
   own.full ??= own.add; own.add = $('moves').checked ? own.full : own.full.map(() => ({}));
@@ -367,7 +378,7 @@ $('exprs').oninput = () => { if (fig) making(); };
 $('layer').onchange = () => { if (fig) fig.asked = true; showLayer(); }; $('onhead').onchange = () => showLayer();
 /** The head part-way from the figure's own shape (0) to yours (1). */
 function shapeAt(t) { const { P, Q } = fig; if (!Q || !t) return Float32Array.from(P); const o = new Float32Array(P.length); for (let i = 0; i < o.length; i++) o[i] = P[i] + t * (Q[i] - P[i]); return o; }
-$('morph').oninput = () => { if (fig?.h?.ownPos) renderer.device.queue.writeBuffer(fig.h.ownPos, 0, shapeAt(+$('morph').value)); };
+$('morph').oninput = () => { if (fig?.h?.ownPos) { fig.av.ownPositions = shapeAt(+$('morph').value); renderer.device.queue.writeBuffer(fig.h.ownPos, 0, fig.av.ownPositions); pair.reshaped(fig); } };
 
 const texBox = () => { const W = texPic.width; return [0.1 * W, 0, 0.8 * W, 0.62 * W]; };   // the face, ears and brow
 function drawTexture() {
@@ -429,7 +440,7 @@ function setCam() {
   const c = $('gpu'), r = $('head').getBoundingClientRect(), W = Math.max(2, Math.round(r.width * devicePixelRatio)), H = Math.max(2, Math.round(r.height * devicePixelRatio));
   if (c.width !== W || c.height !== H || !cam) renderer.resize(W, H);
   if ($('over').width !== W) $('over').width = W; if ($('over').height !== H) $('over').height = H;
-  const T = fig.centre, cp = Math.cos(view.pitch), d = [Math.sin(view.yaw) * cp, Math.sin(view.pitch), Math.cos(view.yaw) * cp], eye = T.map((t, i) => t + view.dist * d[i]);
+  const T = fig.centre, cp = Math.cos(view.pitch), yaw = pair.on ? 0 : view.yaw, d = [Math.sin(yaw) * cp, Math.sin(view.pitch), Math.cos(yaw) * cp], eye = T.map((t, i) => t + view.dist * d[i]);
   cam = { eye, view: lookAt(eye, T, [0, 1, 0]), proj: perspective(0.5, W / H, 0.05, 20), W, H }; cam.vp = multiply(cam.proj, cam.view);
   renderer.setLights({ sun: { direction: [-d[0] * 0.8 + 0.2, -0.5, -d[2] * 0.8], colour: [1, 1, 1], intensity: 1.1 }, sky: [0.62, 0.62, 0.64], ground: [0.42, 0.4, 0.38] }, 1);
 }
@@ -458,12 +469,13 @@ function drawOver() {
 }
 let shown = { t: -1 };
 function shownPosed() { const t = +$('morph').value; if (shown.t !== t || shown.P !== fig.posedP || shown.Q !== fig.posedQ) { const { posedP: P, posedQ: Q } = fig, X = Q && t ? P.map((p, i) => p + t * (Q[i] - p)) : P; shown = { t, P, Q, X }; } return shown.X; }
-function frame() {
-  requestAnimationFrame(frame);
+function frame() { requestAnimationFrame(frame); draw(); }
+function draw() {
   if (!fig?.h || !fig.centre) return;
-  setCam(); renderer.updateAvatar(fig.h, 0, [0, 0]); renderer.render(cam); drawOver();
+  setCam(); pair.frame(fig, view); renderer.updateAvatar(fig.h, 0, [0, 0]); renderer.render(cam); if (!pair.on) drawOver(); else $('over').getContext('2d').clearRect(0, 0, cam.W, cam.H);
 }
 requestAnimationFrame(frame);
+window.faceTool = { pair, draw, renderer, get fig() { return fig; }, get cap() { return cap; }, get cam() { return cam; }, view };   // (for tests)
 { // turning, coming closer, clicking; with a brush in hand, painting (turning then with the right button, Shift, or two fingers)
   const el = $('over'), at = new Map(); let moved = 0, gap = 0, painting = false;
   const turn = (dx, dy) => { view.yaw -= dx * 0.008; view.pitch = Math.max(-1.2, Math.min(1.2, view.pitch + dy * 0.008)); };
@@ -503,7 +515,7 @@ function find(pt, at) {
 }
 function pick(pt, at, dot = null) { key = dot; sel = dot >= 468 ? null : find(pt, at); drawTexture(); showPhotos(); showSpot(); }
 const inCanvas = (cv, e) => { const r = cv.getBoundingClientRect(), k = Math.min(r.width / cv.width, r.height / cv.height), ox = (r.width - cv.width * k) / 2, oy = (r.height - cv.height * k) / 2; return [(e.clientX - r.left - ox) / k, (e.clientY - r.top - oy) / k]; };
-function pickHead(e) { if (!fig?.h) return; const X = shownPosed(); pick(inCanvas($('over'), e), (v) => project(X, v)); }
+function pickHead(e) { if (!fig?.h || pair.on) return; const X = shownPosed(); pick(inCanvas($('over'), e), (v) => project(X, v)); }
 // (on a key point, or as near as makes no odds: that point, found in each photo by itself; Dave, 21 Dec: his pupil and the tip of his
 // nose were marked in the wrong place in the other photos. The pupils move with the gaze: no place on the head follows them)
 function dotAt(k, p, reach) { const v = cap.views[k]; let best = null, d = reach; v.lm.forEach((q, i) => { const e = Math.hypot(q[0] - v.crop[0] - p[0], q[1] - v.crop[1] - p[1]) - (i === 468 || i === 473 ? 0.4 * reach : 0); if (e < d) { d = e; best = i; } }); return best; }
@@ -552,5 +564,5 @@ $('figure').onchange = () => { $('hair').value = 'own'; loadFigure(); }; $('hair
 const body = store('body'); if ([...$('figure').options].some((o) => o.value === body)) $('figure').value = body;
 if (json('hair')?.style && json('hair').style !== 'own') $('hair').value = 'bald';
 if (!store('facePhoto3') && $('capture').options.length > 1) $('capture').selectedIndex = 1;
-window.__face = { get fig() { return fig; }, get cap() { return cap; }, get sel() { return sel; }, get key() { return key; }, view, pick, chooseCapture };
+window.__face = { get fig() { return fig; }, get cap() { return cap; }, get cap() { return cap; }, get sel() { return sel; }, get key() { return key; }, view, pick, chooseCapture };
 try { await chooseCapture($('capture').value); } finally { await loadFigure(); }

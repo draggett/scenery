@@ -17,7 +17,7 @@ const distSeg = (px, pz, a, b) => {
 function inPoly(x, z, pts) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, zi] = pts[i], [xj, zj] = pts[j];
+    const p = pts[i], q = pts[j], xi = p[0], zi = p[1], xj = q[0], zj = q[1];
     if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
@@ -46,15 +46,16 @@ export class Nav {
 
   near(z, lx, lz, m = 1) { return lx > -m && lz > -m && lx < z.size[0] + m && lz < z.size[1] + m; }
 
-  /** Height of the support under (x, z) for feet at `feet`. */
+  /** Height of the support under (x, z) for feet at `feet`. (No lists made on the way: the route grid asks it for every cell of every floor, and the rubbish
+   *  was 600 MB in a second; Dave's iPad, 30 Dec.) */
   support(x, wz, feet) {
     let best = 0;
     for (const z of this.zones) {
-      const [lx, lz] = this.toLocal(z, x, wz);
+      const dx = x - z.at[0], dz = wz - z.at[1], lx = z.c * dx - z.s * dz, lz = z.s * dx + z.c * dz;   // (toLocal)
       if (!this.near(z, lx, lz, 0)) continue;
       for (const s of z.surfaces) {
-        const [x0, z0, x1, z1] = s.rect;
-        if (lx < x0 || lx > x1 || lz < z0 || lz > z1) continue;
+        const r = s.rect;
+        if (lx < r[0] || lx > r[2] || lz < r[1] || lz > r[3]) continue;
         let h = s.y;
         if (s.ramp) {
           const t = (lx - s.ramp.from[0]) * s.ramp.dir[0] + (lz - s.ramp.from[1]) * s.ramp.dir[1];
@@ -64,8 +65,8 @@ export class Nav {
       }
     }
     for (const L of this.ledges) {
-      const [x0, z0, x1, z1] = L.bbox;
-      if (x < x0 || x > x1 || wz < z0 || wz > z1 || !inPoly(x, wz, L.pts)) continue;
+      const b = L.bbox;
+      if (x < b[0] || x > b[2] || wz < b[1] || wz > b[3] || !inPoly(x, wz, L.pts)) continue;
       let h = L.y;
       if (L.ramp) {
         const R = L.ramp, t = (x - R.from[0]) * R.dir[0] + (wz - R.from[1]) * R.dir[1];

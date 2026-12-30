@@ -5,7 +5,7 @@
  */
 import { Avatar, BODIES, OUTFITS } from './avatar.js';
 import { dress, halfClothes } from './dress.js';
-import { recordSource } from './pixels.js';
+import { recordSource, SMALL_CHIP } from './pixels.js';
 import { FABRICS, PARTS } from './fabric.js';
 
 /**
@@ -77,12 +77,12 @@ export function withHair(body, worn, { bald = false, colour = false } = {}) {
 /** Figures in another's clothes, dyed (py/recolour_outfit.py): what they wear, for a hairstyle of their own. */
 const SISTERS = { harpist: { outfit: 'flutist', cloths: { cloth: { fabric: 'wool', colour: '#36585a' } } } };
 let helper = null, asked = 0, resting = 0; const waiting = new Map();
-/** The helper that dresses (js/dress-worker.js), or null where there is none; let go when idle for half a minute, with the pictures it keeps. */
+/** The helper that dresses (js/dress-worker.js), or null where there is none; let go when idle for half a minute (on an iPad or iPhone 4 s), with the pictures it keeps. */
 function dresser() {
   if (helper === null) {
     try {
-      const w = helper = new Worker(new URL('./dress-worker.js', import.meta.url), { type: 'module' });
-      w.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (data.error) q?.no(new Error(data.error)); else q?.ok(data); clearTimeout(resting); if (!waiting.size) resting = setTimeout(() => { if (waiting.size || helper !== w) return; w.terminate(); helper = null; }, 30000); };
+      const w = helper = new Worker(new URL(`./dress-worker.js${SMALL_CHIP ? '?small' : ''}`, import.meta.url), { type: 'module' });
+      w.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (data.error) q?.no(new Error(data.error)); else q?.ok(data); clearTimeout(resting); if (!waiting.size) resting = setTimeout(() => { if (waiting.size || helper !== w) return; w.terminate(); helper = null; }, SMALL_CHIP ? 4000 : 30000); };
       w.onerror = () => { const l = [...waiting.values()]; waiting.clear(); helper = false; l.forEach((q) => q.no(new Error('no helper'))); };
     } catch { helper = false; }
   }
@@ -109,7 +109,8 @@ export async function figure(body, worn, { bald = false, half = false, kept = nu
   if (w) {
     try {
       const key = JSON.stringify(m), mine = kept && early?.key === key ? early.made : null; if (kept) early = null;
-      const d = await (mine ?? ask(w, { ...m, keep: !!kept })), outfit = OUTFITS[m.template], av = new Avatar(outfit?.base ?? m.template, d.mesh, d.images);
+      const d = await (mine ?? ask(w, { ...m, keep: !!kept }));
+      const outfit = OUTFITS[m.template], av = new Avatar(outfit?.base ?? m.template, d.mesh, d.images);
       d.images.forEach((im, i) => recordSource(im, d.src[i]));
       Object.assign(av, { body: m.template, skinRef: d.skinRef, skinPixels: d.pixels, cardPixels: d.cardPixels });
       for (const k of ['base', 'headFrom', 'headShift', 'bald', 'cacheKey', 'skirtImage', 'headBare']) if (d[k] !== undefined) av[k] = d[k];
