@@ -8,11 +8,11 @@
     },
     {
       "package": "castle-shell",
-      "id": "8ecbef097e3594b3a13ac67e1d77f4218b5fb782b1fdc537fc8837ea10e4f50b"
+      "id": "563a968fa6f0ebb294e8dda50e642af26adea4fb018381966c3349f8d16b56d0"
     },
     {
       "package": "buildings",
-      "id": "f2df6215cf722391968fdaeb843824e5eb1925d39061cca5db4c4a4a4bb498dc"
+      "id": "2bfb47dcd3becd460dd14d9476be7eca112cccd2c80a81124fca65cf78442634"
     },
     {
       "package": "minstrels-gallery",
@@ -1316,6 +1316,177 @@
       "licence": "ours",
       "title": "its checks",
       "sha256": "8b8c57dce04e035d8913bd835a2ff42e952879fcfa1744f4976c4aa766905b50"
+    },
+    {
+      "id": "packed-cobbles",
+      "kind": "image",
+      "file": "packed/cobbles.astc",
+      "author": "derived from source/cobbles-2.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "cobbles, packed for the graphics chip",
+      "sha256": "85bb540d5d4ad2c4557f7a6b1842e86cf3f9b2b6ae0c43c15b63c22fdab515d5"
+    },
+    {
+      "id": "packed-flagstone",
+      "kind": "image",
+      "file": "packed/flagstone.astc",
+      "author": "derived from source/flagstone-texture.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "flagstone, packed for the graphics chip",
+      "sha256": "a36c015651e9eb507da6406501a2a858b93667b8a340ad91bb398ba191fa3f61"
+    },
+    {
+      "id": "packed-capstone",
+      "kind": "image",
+      "file": "packed/capstone.astc",
+      "author": "derived from source/capstone-texture.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "capstone, packed for the graphics chip",
+      "sha256": "37721ac6bc0d9a2e95cb1fe75d96d1fe7dcd9e5aec7c16ef3a8a8bea5c2f7d12"
+    },
+    {
+      "id": "packed-roughstone",
+      "kind": "image",
+      "file": "packed/roughstone.astc",
+      "author": "derived from source/rubble-wall.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "roughstone, packed for the graphics chip",
+      "sha256": "6a95401190338d95a05a97655bf6d1510cb8a9e8b651f2cd51cb3ea4a24cfd1d"
+    },
+    {
+      "id": "packed-timber",
+      "kind": "image",
+      "file": "packed/timber.astc",
+      "author": "derived from source/ceiling-wood-texture.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "timber, packed for the graphics chip",
+      "sha256": "81d6b255b94744b79f6203a2edde5fb865c6d3dfd3e2bff46873e719b6c4f543"
+    },
+    {
+      "id": "packed-stoneroof",
+      "kind": "image",
+      "file": "packed/stoneroof.astc",
+      "author": "derived from source/stone-roof-tile-texture.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "stoneroof, packed for the graphics chip",
+      "sha256": "9461a55c81cec2b111f2f767e0b232c9491f6f5adeda4ecfe0104e20030223ce"
+    },
+    {
+      "id": "packed-alpine",
+      "kind": "image",
+      "file": "packed/alpine.astc",
+      "author": "derived from source/rocks-and-alpine-grass-texture.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "alpine, packed for the graphics chip",
+      "sha256": "fc6bfead4245a91c0afc89f7bb6cdd01dddf5e21a61a098168006e7655c7856a"
+    },
+    {
+      "id": "packed-rock",
+      "kind": "image",
+      "file": "packed/rock.astc",
+      "author": "derived from source/rock-face.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "rock, packed for the graphics chip",
+      "sha256": "9116f60e5b65b10ac886e08bbea0993a4d8e3a564327d2992d0f1b4a73275b00"
+    },
+    {
+      "id": "packed-doorpanel",
+      "kind": "image",
+      "file": "packed/doorpanel.astc",
+      "author": "derived from source/door-leaf.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "doorpanel, packed for the graphics chip",
+      "sha256": "128e9ba4e1593d90aad8878a33704dc4e3b02bac704e7f86a4eac2d8775d85b6"
+    },
+    {
+      "id": "packed-oak",
+      "kind": "image",
+      "file": "packed/oak.astc",
+      "author": "derived from source/oak-planks.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "oak, packed for the graphics chip",
+      "sha256": "af6b59faa10e1f45af634fe2dabcaf4eb910ceb70f68ae6acb2813bf4a4d889b"
+    },
+    {
+      "id": "packed-dressed",
+      "kind": "image",
+      "file": "packed/dressed.astc",
+      "author": "derived from source/capstone-texture.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "dressed, packed for the graphics chip",
+      "sha256": "37721ac6bc0d9a2e95cb1fe75d96d1fe7dcd9e5aec7c16ef3a8a8bea5c2f7d12"
+    },
+    {
+      "id": "packed-limewash",
+      "kind": "image",
+      "file": "packed/limewash.astc",
+      "author": "derived from source/limewash.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "limewash, packed for the graphics chip",
+      "sha256": "39f0cbfad19f5ff9b4084cd348e2ee7fa586441297f101eed61a0d36266e7aed"
+    },
+    {
+      "id": "packed-tapestry",
+      "kind": "image",
+      "file": "packed/tapestry.astc",
+      "author": "derived from source/tapestry.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "tapestry, packed for the graphics chip",
+      "sha256": "2adff74caab62db0375df62b2c73257d22fbf606228e3d33e2fd85937143325f"
+    },
+    {
+      "id": "packed-banner",
+      "kind": "image",
+      "file": "packed/banner.astc",
+      "author": "derived from source/banner.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "banner, packed for the graphics chip",
+      "sha256": "a533cb78543ac03bba9803069c46aeb1df023fca986eb238359d49931030b806"
+    },
+    {
+      "id": "packed-triptych",
+      "kind": "image",
+      "file": "packed/triptych.astc",
+      "author": "derived from source/tryptich.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "triptych, packed for the graphics chip",
+      "sha256": "f376018d39f42f9d5415396bb4dfca3ad5556ca92e25e3b3bb8656717ef0dbd4"
+    },
+    {
+      "id": "packed-hay",
+      "kind": "image",
+      "file": "packed/hay.astc",
+      "author": "derived from source/hay-texture.png by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "hay, packed for the graphics chip",
+      "sha256": "2ba642b431783a66c53c7c6ee79cadb40149636ab837fc12a297b59a1f4cdf9b"
+    },
+    {
+      "id": "packed-bedding",
+      "kind": "image",
+      "file": "packed/bedding.astc",
+      "author": "derived from source/stall-bedding.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "bedding, packed for the graphics chip",
+      "sha256": "ca92d9bd4b376f2e97dd593f7db906a3b06b7063dd5f1b76df30cd9d5e3c6b9b"
+    },
+    {
+      "id": "packed-oats",
+      "kind": "image",
+      "file": "packed/oats.astc",
+      "author": "derived from source/oats.jpeg by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "oats, packed for the graphics chip",
+      "sha256": "dee43f01e4a32f35122c2c4ef9e19539ea063dc7ea3969c4259134885593e479"
+    },
+    {
+      "id": "packed-index",
+      "kind": "data",
+      "file": "packed/index.json",
+      "author": "derived from the pictures by tools/pack-pictures.py",
+      "licence": "ours",
+      "title": "what the packed pictures are",
+      "sha256": "7a9dca9cd9b27971ab60731adc9914cc14538a32bd65eec9b602b3f3f9b2f0ad"
     },
     {
       "id": "source-hay-texture",

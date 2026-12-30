@@ -53,7 +53,7 @@ export const builders = {
         }
         for (const g of b.builder.groups.values()) {
           if (!g.i.length) continue;
-          const tinted = g.mat.endsWith('*'), mat = tinted ? g.mat.slice(0, -1) : g.mat;   // ('oak*': the world's oak, the colours given kept as a tint)
+          const mark = /[*~^]$/.exec(g.mat)?.[0], tinted = !!mark, mat = tinted ? g.mat.slice(0, -1) : g.mat;   // ('oak*': the world's oak, the colours given kept as a tint; '^' the same, old stone outdoors, its uv already parts of the picture; '~' a floor whose colours are its marks: js/buildings.js marksOf)
           const m = MATERIALS[mat] || MATERIALS.furniture;
           const prim = {
             position: new Float32Array(g.p), normal: new Float32Array(g.n), uv: new Float32Array(g.uv), colour: new Float32Array(g.c),
@@ -64,7 +64,7 @@ export const builders = {
             // a material the world gives a picture (site "surfaces"; the castle's flagstones, timber):
             // shaded as plain, uv in metres → tiles (the picture upright on walls), lit as indoors
             const t = tex.tile ?? 2;
-            for (let k = 0; k < prim.uv.length; k += 2) { prim.uv[k] /= t; prim.uv[k + 1] /= -t; }
+            if (mark !== '^') for (let k = 0; k < prim.uv.length; k += 2) { prim.uv[k] /= t; prim.uv[k + 1] /= -t; }
             if (!tex.keepColour && !tinted) prim.colour.fill(1);
             // (glow: lit from behind, drawn as bright as the picture whatever the light in the room: the
             // castle chapel's stained glass; Dave, 9 Dec)
@@ -72,6 +72,8 @@ export const builders = {
             Object.assign(prim, { materialData: plain({ image: tex.image, doubleSided: TWO_SIDED.has(g.mat) }), procId: 5, ...(tex.decal ? { blend: true, noShadow: true } : {}), params: [(tex.vary ? 32 : 0) + (tex.cutout ? 64 : 0) + (tex.decal ? 128 : 0), tex.indoor === false ? 0 : 0.45, ...(g.group === 'roof' && b.storeys === 1 ? ranges.scene : ranges[g.group])] });
           } else if (m.glass) Object.assign(prim, { materialData: plain({ baseColor: [0.6, 0.7, 0.75, 0.25], doubleSided: true, alphaCutoff: 0.001 }), procId: 6, noShadow: true });
           else Object.assign(prim, { materialData: plain({ doubleSided: TWO_SIDED.has(g.mat), emissive: m.emissive || [0, 0, 0] }), procId: 5, params: [m.pattern, m.indoor ? 0.45 : 0, ...(g.mat === 'ceiling' ? ranges.scene : ranges[g.group])], ...(m.blend ? { noShadow: true, blend: true } : {}) });
+          if (tex && mark === '~') prim.params[0] += 512;
+          if (tex && mark === '^') prim.params = [prim.params[0] + 256, 0, 9, 1];   // (trodden: no lichen, less moss)
           primitives.push(...(prim.params?.[1] > 0 ? splitInside(prim, b) : [prim]));
         }
         // its fires (the castle's hearths), in the world: heard crackling (js/fire-sound.js)

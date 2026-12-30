@@ -124,6 +124,8 @@ export class CameraController {
     this.fly({ eye: [h.eye, mid(h.eye, e0, 0.2), mid(h.eye, e0, 0.6), e0], look: [h.target, mid(h.target, l0, 0.1), mid(h.target, l0, 0.5), l0], duration });
     this.flight.showMe = true;
   }
+  /** Taken somewhere else: my own eyes at once, no flight back from the held view. */
+  letGo() { if (!this.held) return; this.held = null; if (this.flight?.held) this.flight = null; }
   endFlight() {
     const f = this.flight; if (!f) return;
     this.flight = null; f.onDone?.();

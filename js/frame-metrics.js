@@ -78,7 +78,7 @@ export class MetricsPanel {
     const L = this.look(), top = this.steps.map(([k, v]) => `${k} ${n1(v)}`).join(', ');
     return [`${n0(s.fps)} frames a second: ${n1(s.ms)} ms each, the slowest ${n1(s.slow)}`,
       `Graphics chip: ${Number.isFinite(s.gpu) ? `${L.exact ? '' : 'about '}${n1(s.gpu)} ms` : 'not told by this browser'}`,
-      `Page: ${n1(s.page + s.late)} ms${top ? ` (${top})` : ''}`,
+      `Page: ${n1(s.page)} ms${top ? ` (${top})` : ''}${s.late >= 2 ? `, begun ${n1(s.late)} ms into the frame` : ''}`,
       `Picture: ${L.width} × ${L.height}, ${n1(megapixels(L.width, L.height))} million pixels${L.lowered < 1 ? `, drawn at ${n0(100 * L.lowered)}% across to keep up` : ''} (screen ${L.screen}, scale ${+L.dpr.toFixed(2)})`,
       `Drawn: ${L.draws} things, ${Math.round(L.tris / 1000)} thousand triangles, ${L.people} people`,
       ...(L.on.length ? [`On: ${L.on.join(', ')}`] : []), `${L.gpuName || 'Graphics chip not named'}; ${L.browser}`, `In: ${L.place}`].join('\n');

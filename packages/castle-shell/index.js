@@ -228,6 +228,33 @@ export function portcullis(k) {
   }
   return { oak, iron };
 }
+/**
+ * The masonry in parts, each to be made to look old by its own rain (js/mesh-gpu.js aged; Dave, 30 Dec: "Carry on with the rest of the walls and paths"): [primitive, top, dry], top the
+ * height its rain runs start from (m), dry 1 for what no rain reaches (the towers' stairs and passages, the gate's arch). Each part has only its own points, so what is out of view is left out.
+ */
+function parted(p, S) {
+  const ix = p.indices, P = p.position, m = p.matrix, groups = new Map(), MERLON = 1.2, curtain = S.curtain.height + MERLON;
+  const placed = (x, y, z) => {
+    for (const t of S.towers || []) { const r = Math.hypot(x - t.at[0], z - t.at[1]); if (r < t.radius + 0.6) return [t.height + MERLON, r < t.radius - 0.7 && y < t.height - 0.3 ? 1 : 0]; }
+    for (const k of S.blocks || []) {
+      const [x0, z0, x1, z1] = k.rect, into = Math.min(x - x0, x1 - x, z - z0, z1 - z); if (into < -0.6) continue;
+      // (a gable's rain comes down its ends from the ridge; the long walls are under the eaves, and streaked less)
+      const rise = k.roof === 'gable' ? 0.3 * Math.min(x1 - x0, z1 - z0) * Math.tan((k.pitch ?? 40) * Math.PI / 180) : k.crenellated ? MERLON : 0;
+      return [k.height + rise, into > 0.2 && y < k.height - 0.3 ? 1 : 0];
+    }
+    return [curtain, 0];
+  };
+  for (let i = 0; i < ix.length; i += 3) {
+    const c = [0, 0, 0]; for (let k = 0; k < 3; k++) { const j = 3 * ix[i + k]; for (let r = 0; r < 3; r++) c[r] += (m[r] * P[j] + m[4 + r] * P[j + 1] + m[8 + r] * P[j + 2] + m[12 + r]) / 3; }
+    const [top, dry] = placed(...c), key = `${top.toFixed(1)}|${dry}`;
+    if (!groups.has(key)) groups.set(key, { top, dry, l: [] }); groups.get(key).l.push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  return [...groups.values()].map(({ top, dry, l }) => {
+    const at = new Map(), own = []; const indices = Uint32Array.from(l, (v) => { let n = at.get(v); if (n === undefined) { n = own.length; at.set(v, n); own.push(v); } return n; });
+    const cut = (a) => { if (!a) return a; const w = a.length / p.vertexCount, out = new a.constructor(own.length * w); own.forEach((v, n) => { for (let q = 0; q < w; q++) out[n * w + q] = a[v * w + q]; }); return out; };
+    return [{ ...p, position: cut(p.position), normal: cut(p.normal), uv: cut(p.uv), colour: cut(p.colour), indices, vertexCount: own.length }, top, dry];
+  });
+}
 /** Triangles (lists of three corners) as a primitive: flat normals, uv the corners' metres on the face's plane. */
 function triPrim(tris) {
   const P = [], N = [], U = [];
@@ -268,11 +295,16 @@ export const builders = {
           } else if (kind === 'cap') {
             // the capstones on the stairs' parapets (Dave, 8 Dec): their own picture (o.capSurface), uv metres / 4 along the flight
             const capTex = ctx.surfaces?.[o.capSurface], k = 4 / (capTex?.tile ?? 2), uv = rest.uv ? rest.uv.map((x) => x * k) : null;
-            if (capTex) ctx.primitives.push({ ...rest, uv, materialData: plain({ image: capTex.image, baseColor: [1, 1, 1, 1] }), procId: 5, params: [o.weathered === false ? 0 : 8, 0, 0, 0], part: 'buildings' });
+            if (capTex && o.aged) for (const [part, top, dry] of parted({ ...rest, uv }, S)) ctx.primitives.push({ ...part, materialData: plain({ image: capTex.image, baseColor: [1, 1, 1, 1] }), procId: 5, params: [256, 0, top, dry], part: 'buildings' });
+            else if (capTex) ctx.primitives.push({ ...rest, uv, materialData: plain({ image: capTex.image, baseColor: [1, 1, 1, 1] }), procId: 5, params: [o.weathered === false ? 0 : 8, 0, 0, 0], part: 'buildings' });
             else ctx.primitives.push({ ...rest, materialData: plain({ baseColor: [0.55, 0.53, 0.48, 1] }), procId: 5, params: [1, 0, 0, 0], part: 'buildings' });
           } else if (kind === 'roof') ctx.primitives.push({ ...rest, materialData: plain({ baseColor: [0.06, 0.065, 0.075, 1] }), procId: 5, params: [2, 0, 0, 0], part: 'buildings' });
           // the wall's picture, weathered (procId 5 pattern 8: grime streaks, damp, moss; Dave, 8 Dec)
-          else if (image) ctx.primitives.push({ ...rest, materialData: plain({ image, baseColor: o.tint || [1, 1, 1, 1] }), procId: 5, params: [(o.weathered === false ? 0 : 8) + (o.textureVary ? 32 : 0), 0, 0, 0], part: 'buildings' });
+          else if (image) {
+            const vary = o.textureVary ? 32 : 0, look = () => plain({ image, baseColor: o.tint || [1, 1, 1, 1] });
+            if (o.aged) for (const [part, top, dry] of parted(rest, S)) ctx.primitives.push({ ...part, materialData: look(), procId: 5, params: [256 + vary, 0, top, dry], part: 'buildings' });
+            else ctx.primitives.push({ ...rest, materialData: look(), procId: 5, params: [(o.weathered === false ? 0 : 8) + vary, 0, 0, 0], part: 'buildings' });
+          }
           else ctx.primitives.push({ ...rest, materialData: plain({ baseColor: [0.12, 0.112, 0.1, 1] }), procId: 5, params: [1, 0, 0, 0], part: 'buildings' });
         }
         for (const k of S.blocks || []) {                    // a raised portcullis in an arched block

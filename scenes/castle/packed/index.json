@@ -1,0 +1,110 @@
+{
+ "cobbles": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "fed68dabdf4d00ee"
+ },
+ "flagstone": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "1f28ad86362b0f97"
+ },
+ "capstone": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "43e7de8bc83355bb"
+ },
+ "roughstone": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "f28b498799752f46"
+ },
+ "timber": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "32f5de9162579185"
+ },
+ "stoneroof": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "87ddad746618d2eb"
+ },
+ "alpine": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "29bf4af7065a4947"
+ },
+ "rock": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "c80ffb8c7a0d4d94"
+ },
+ "doorpanel": {
+  "w": 756,
+  "h": 1344,
+  "levels": 11,
+  "of": "a4af4309924ca82e"
+ },
+ "oak": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "9f056cf4bb161e29"
+ },
+ "dressed": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "43e7de8bc83355bb"
+ },
+ "limewash": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "a3d1d957a32963a7"
+ },
+ "tapestry": {
+  "w": 1248,
+  "h": 832,
+  "levels": 11,
+  "of": "22925ea5722c6d52"
+ },
+ "banner": {
+  "w": 832,
+  "h": 1248,
+  "levels": 11,
+  "of": "e091ed331cec8c53"
+ },
+ "triptych": {
+  "w": 1344,
+  "h": 756,
+  "levels": 11,
+  "of": "59cf0bae77afdca9"
+ },
+ "hay": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "548ad048add64766"
+ },
+ "bedding": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "fb3fef50ed60056d"
+ },
+ "oats": {
+  "w": 1024,
+  "h": 1024,
+  "levels": 11,
+  "of": "3f757cd66ca2615c"
+ }
+}

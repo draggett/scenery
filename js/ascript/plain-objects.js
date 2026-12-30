@@ -10,7 +10,7 @@
 import { Mesh, primitive, place, inFist, hex, PATTERN, HIDDEN, multiply } from '../activities/props.js';
 import { composeTRS } from '../mat4.js';
 import { MADE } from '../activity-sound.js';
-import { doing, flowing, tipOf, underTap, handleAt, handleWay, heldMatrix, heldTurn, onWay, putDown, LIFT } from './carry.js';
+import { doing, flowing, tipOf, underTap, handleAt, handleWay, heldMatrix, heldTurn, onWay, putDown, LIFT, SIP } from './carry.js';
 import { wide } from './passing.js';
 
 /** Seated with the hands on the thighs: the start of this clip (js/avatar.js restSeated). */
@@ -336,6 +336,14 @@ export function objectsOf(data, models = {}, base = null) {
     const now = performance.now(); if (ctx.sitters && now - ctx.sitters.t < 500) return ctx.sitters.of;
     const of = [...[...(ctx.people ?? [])].map((id) => ctx.figureAvatar?.(id)), ...[ctx.myId?.(), ...(ctx.about?.() ?? []).map((p) => p.id)].map((id) => id == null ? null : ctx.avatarOf?.(id))].filter((a) => a?.pos && a.rig); ctx.sitters = { t: now, of }; return of;
   }
+  /** Down and up as js/ascript/carry.js putDown has it, but a sip due or begun while the hand is wanted (busy: at a chess piece) is left: the cup stays standing, or goes back there at once. */
+  function sipLeft(R, d, now, busy) {
+    const D = putDown(d), T = now / 1000 + (d.mode === 'sip' ? -d.t : d.next), near = d.mode === 'sip' || d.next < 2.3;
+    if (busy && near && !(Math.abs(R.left - T) < 1)) { R.left = T; R.q = D.u; }
+    if (R.left === undefined) return D;
+    if (!near && now / 1000 > R.left + SIP + 2) { R.left = undefined; R.q = 0; return D; }   // (that one is over)
+    R.q = Math.min(1, R.q + Math.min(0.1, (now - R.at) / 1000) * 2); return { u: Math.max(D.u, R.q), held: R.q < 1 };
+  }
   /** What is carried, on every page: held so by whoever has it, and where it then is, as a matrix; null: out of sight. */
   function carried(ctx, L, view, t, C) {
     const h = t.d.held, { av, d, e } = C, K = d.hand ?? 'R';
@@ -360,20 +368,24 @@ export function objectsOf(data, models = {}, base = null) {
     if (!av?.pos) return null;
     if (!h.at) { const H = av.handFrame(K); return H && inFist(H, h.grip || 0).m; }
     // (a cup: put down where it stands while they are by it, the hand off it till the next sip; carried along by those who walk off, or have no table by them)
-    let rest = null, on = true, yaw = av.yaw;
+    let rest = null, on = true, yaw = av.yaw, flat = 0;
     if (h.sips) {
-      const R = (ctx.resting ??= new Map()).get(t.id) ?? { k: 1, yaw: av.yaw, at: performance.now(), av }, now = performance.now(), by = Math.hypot(av.pos[0] - t.base[0], av.pos[2] - t.base[2]) < 0.85 && Math.abs(av.pos[1] - t.base[1]) < 1.2, D = putDown(d);
+      const R = (ctx.resting ??= new Map()).get(t.id) ?? { k: 1, yaw: av.yaw, at: performance.now(), av }, now = performance.now(), spot = now - (av.cupAt?.seen ?? -1e9) < 300 ? av.cupAt : null;
+      // (a place for it where they sit now: beside a chess board, js/activities/chess; Dave, 30 Dec: "the avatar kept hold of her mug when I moved her to the chess table. She should put it down to the right of the board")
+      if (spot) R.spot = spot.at; else if (R.spot && (R.k === 0 || Math.hypot(av.pos[0] - R.spot[0], av.pos[2] - R.spot[2]) > 2)) { R.spot = null; R.k = 0; }
+      const base = R.spot ?? t.base, by = R.spot ? !!spot : Math.hypot(av.pos[0] - base[0], av.pos[2] - base[2]) < 0.85 && Math.abs(av.pos[1] - base[1]) < 1.2, D = sipLeft(R, d, now, R.spot && (av.action || av.finger?.t));
+      av.cupNear = D.held || d.next < 3.5 ? now : av.cupNear;
       if (R.av !== av) Object.assign(R, { av, k: by ? 1 : 0 });
-      R.k = Math.max(0, Math.min(1, R.k + (by ? 1 : -1) * Math.min(0.1, (now - R.at) / 1000) * 2)); R.at = now; ctx.resting.set(t.id, R);
+      R.k = Math.max(0, Math.min(1, R.k + (by ? 1 : -1) * Math.min(0.1, (now - R.at) / 1000) * (R.spot ? 1 : 2))); R.at = now; ctx.resting.set(t.id, R);
       const u = D.u * R.k * R.k * (3 - 2 * R.k); if (u === 0) R.yaw = av.yaw;   // (as they faced when they put it down)
-      const turn = Math.atan2(Math.sin(R.yaw - av.yaw), Math.cos(R.yaw - av.yaw)); yaw = av.yaw + turn * u; on = D.held || R.k < 1;
-      const low = heldTurn({}, h), S = heldMatrix([0, 0, 0], R.yaw, 0, h.at, low); rest = { u, at: [0, 1, 2].map((k) => t.base[k] - S[12 + k]), yaw: R.yaw + low, lean: !!av.seat };
+      const turn = Math.atan2(Math.sin(R.yaw - av.yaw), Math.cos(R.yaw - av.yaw)); yaw = av.yaw + turn * u; on = D.held || R.k < 1; flat = R.q ?? 0;
+      const low = heldTurn({}, h), S = heldMatrix([0, 0, 0], R.yaw, 0, h.at, low); rest = { u, at: [0, 1, 2].map((k) => base[k] - S[12 + k]), yaw: R.yaw + low, lean: !!av.seat };
       if (performance.now() - (av.passing ?? -1e9) < 300) return heldMatrix(rest.at, R.yaw, 0, h.at, low);   // (their hand is with the jug: the cup stands)
-      if (av.seat) av.restSeated?.(LAP);                  // (the other hand in the lap, and this one while it has nothing in it: Dave, 26 Dec)
+      if (av.seat && !R.spot) av.restSeated?.(LAP);                  // (the other hand in the lap, and this one while it has nothing in it: Dave, 26 Dec)
     }
     if (on) av.holding = { seen: performance.now(), hand: K, at: (rig, a) => handleAt(rig, a, d, h, rest) }; else if (av.holding) av.holding.off = true;
     const H = on ? av.handFrame(K) : null; if (on && !H) return null;
-    return heldMatrix(!rest ? H.pos : H ? onWay(H.pos, rest.at, rest.u) : rest.at, yaw, tipOf(d), h.at, heldTurn(d, h));
+    return heldMatrix(!rest ? H.pos : H ? onWay(H.pos, rest.at, rest.u) : rest.at, yaw, tipOf(d) * (1 - flat), h.at, heldTurn(d, h));
   }
   function stream(ctx, t, C, M) {
     const h = t.d.held.pours, run = C && M && flowing(C.d), id = `${t.id}-stream`; if (!run) { if (ctx.shown[id]) ctx.draw(id, HIDDEN); ctx.shown[id] = false; return; }

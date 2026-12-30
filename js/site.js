@@ -121,7 +121,21 @@ export function rasterise(site) {
     if (px < 0 || pz < 0 || px >= W || pz >= H) return [0, 0, 0];
     const o = (pz * W + px) * 4; return [pixels[o] / 255, pixels[o + 1] / 255, pixels[o + 2] / 255];
   };
-  return { canvas, rect: [x0, z0, w, h], sample };
+  return { canvas, rect: [x0, z0, w, h], sample, worn: worn(site, W, H, x0, z0) };
+}
+/**
+ * Where feet have worn the ground (Dave, 30 Dec: "enhanced to show well worn paths"): regions of type "worn" ({ line: [[x, z], …], width in m, wear 0 to 1 }) as a
+ * canvas of the map's size, white in the middle of a way and fading out to its edges; null where a site has none. The map's alpha carries it.
+ */
+function worn(site, W, H, x0, z0) {
+  const ways = (site.regions || []).filter((r) => r.type === 'worn'); if (!ways.length) return null;
+  const canvas = new OffscreenCanvas(W, H), ctx = canvas.getContext('2d', { willReadFrequently: true }), N = 10;
+  ctx.setTransform(1 / RES, 0, 0, 1 / RES, -x0 / RES, -z0 / RES); ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighten';
+  for (let k = 0; k < N; k++) for (const r of ways) {      // (the widest and faintest first; two ways that meet are no more worn than one)
+    const v = Math.round(255 * (r.wear ?? 1) * (k + 1) / N); ctx.strokeStyle = `rgb(${v},${v},${v})`; ctx.lineWidth = (r.width ?? 2.4) * (1 - k / N);
+    ctx.beginPath(); smooth(r.line).forEach(([x, z], i) => (i ? ctx.lineTo(x, z) : ctx.moveTo(x, z))); ctx.stroke();
+  }
+  return canvas;
 }
 
 // ---------------------------------------------------------------- geometry helpers

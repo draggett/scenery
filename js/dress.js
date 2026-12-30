@@ -183,15 +183,18 @@ export async function putHead(av, donor, { collar = 0, painted = false } = {}) {
  * A figure's clothes' picture at half the size: a quarter of the memory, its pixels let go too (only the head's are painted on). Averaged from its pixels,
  * colour and mask apart, where they are known: a resized bitmap has its colours darkened by its mask in Safari.
  */
-export async function halfClothes(av) {
-  const mi = av.mesh.materials.findIndex((m) => /body/i.test(m.name)), was = av.images[mi]; if (!was || was.width < 1024) return av;
+export const halfClothes = (av) => halfPicture(av, (m) => /body/i.test(m.name), 'half');
+/** The head's too, for one only ever drawn (an activity's own figures on an iPad): no face is painted on it afterwards. */
+export const halfHead = (av) => halfPicture(av, (m) => /head/i.test(m.name) && !(m.flags & 2), 'head');
+async function halfPicture(av, which, name) {
+  const mi = av.mesh.materials.findIndex(which), was = av.images[mi]; if (!was || was.width < 1024) return av;
   const s = sourceOf(was), px = av.skinPixels?.[mi]; let im;
   if (s) {
     const W = s.width >> 1, H = s.height >> 1, o = new ImageData(W, H), a = s.data, d = o.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = 4 * (2 * y * s.width + 2 * x), j = i + 4 * s.width, k = 4 * (y * W + x); for (let c = 0; c < 4; c++) d[k + c] = (a[i + c] + a[i + 4 + c] + a[j + c] + a[j + 4 + c] + 2) >> 2; }
     im = await bitmapOf(o);
   } else im = await createImageBitmap(was, { resizeWidth: was.width >> 1, resizeHeight: was.height >> 1, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  av.images = av.images.map((x) => (x === was ? im : x)); if (px) av.skinPixels = av.skinPixels.map((x) => (x === px ? null : x)); av.cacheKey = `${av.cacheKey || av.body}~half`;   // (a sheer part shares it)
+  av.images = av.images.map((x) => (x === was ? im : x)); if (px) av.skinPixels = av.skinPixels.map((x) => (x === px ? null : x)); av.cacheKey = `${av.cacheKey || av.body}~${name}`;   // (a sheer part shares it)
   return av;
 }
 

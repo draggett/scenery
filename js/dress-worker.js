@@ -25,7 +25,7 @@ function packed(av, P) {
 const whole = (d) => d.made.every((m, i) => m || !d.mesh.materials[i]?.texture) && (d.skirtMade || !d.hasSkirt);
 
 async function make({ template, head, opts, keep }) {
-  const [{ dress, halfClothes }, { Avatar }, P, K] = await ready, key = keep ? JSON.stringify([template, head, opts]) : null, code = key ? await K.filesVersion(CODE) : '';
+  const [{ dress, halfClothes, halfHead }, { Avatar }, P, K] = await ready, key = keep ? JSON.stringify([template, head, opts]) : null, code = key ? await K.filesVersion(CODE) : '';
   if (key) {
     const was = await K.getKept('figures', key);
     if (was?.code === code && (await Promise.all(was.read.map(([u, v]) => plain(new URL(u, base), { method: 'HEAD', cache: 'no-cache' }).then((r) => r.ok && versionOf(r) === v, () => false)))).every(Boolean)) {
@@ -37,12 +37,16 @@ async function make({ template, head, opts, keep }) {
   }
   const av = head || opts.cloths ? await dress(template, head, opts) : await Avatar.load(template, { bald: opts.bald });
   if (opts.half) await halfClothes(av);
+  if (opts.drawn) { await halfHead(av); av.skinPixels = av.cardPixels = []; av.headBare = undefined; }   // (only to be drawn: nothing to paint on)
   const d = packed(av, P); d.hasSkirt = !!av.skirtImage;
   // (copied into the store before the pictures are handed over below)
   if (key && whole(d)) await K.putKept('figures', key, { figure: d, code, read: [...read] }, true);
   return { ...d, images: av.images, skirtImage: av.skirtImage };
 }
-self.onmessage = async ({ data: { id, ...ask } }) => {
+// (one at a time: four minstrels at once took the page from 0.75 to 2.6 GB, and iPadOS ended it; Dave, 30 Dec: "the page reloaded itself on the iPad")
+let turn = Promise.resolve();
+self.onmessage = ({ data }) => { turn = turn.then(() => answer(data)); };
+async function answer({ id, ...ask }) {
   try {
     const d = await make(ask), P = (await ready)[2];
     // the pixels each picture was made from go along (the renderer uses them: js/pixels.js); its own are handed over, what the caches here keep is copied
@@ -50,4 +54,4 @@ self.onmessage = async ({ data: { id, ...ask } }) => {
     const own = new Set(); for (const x of [...d.images, d.skirtImage, ...src, ...d.pixels ?? []]) if (x && !P.isShared(x) && (x.data || x instanceof ImageBitmap)) own.add(x.data ? x.data.buffer : x);
     self.postMessage({ id, ...rest, src }, [...own]);
   } catch (e) { self.postMessage({ id, error: String(e?.message ?? e) }); }
-};
+}

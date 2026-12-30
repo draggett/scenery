@@ -28,7 +28,7 @@ A world can also be a glTF model (`meshes` in `scene.json`, as `scenes/room`) in
 
 Metres; +x is east, +z south; angles in degrees, 0 facing south (+z), 90 east. `scenes/park/site.json` and `scenes/castle/site.json` show nearly everything.
 
-- **`regions`**: the ground, drawn in order on grass: `path` (a `line` and `width`, or `polygon`; `surface`: `gravel` or `paving`), `paving`, `gravel`, `bed` (flowers).
+- **`regions`**: the ground, drawn in order on grass: `path` (a `line` and `width`, or `polygon`; `surface`: `gravel` or `paving`), `paving`, `gravel`, `bed` (flowers), and `worn` (a `line` and `width`): over paving with a picture of its own, a way worn by feet, its stones paler and smoother, with mud and grass along its edges. A room of a building with a floor from a picture can have `used` (`ways`, `grease`, `ale`), and a building old `steps` (`docs/castle-plan.md`, the alehouse floor).
 - **`objects`**: each has an `id`, a `type`, `at` [x, z] and `yaw` or `faceToward`. What types there are depends on the packages in `manifest.json` `uses`: `hedges`, `park-bench`, `flower-beds`, `trees`, `buildings`, `dance-floor`,
   `castle-shell`, `mountain-terrain`, `minstrels-gallery`. A package's `package.json` says what it builds.
 - **A `building`** has a `size`, `walls`, a `roof` and `storeys`; each storey `rooms` (rectangles from its corner), `doors` on their edges, `stairs`, and `furniture`: any of `FURNITURE` in `js/buildings.js`, and what a package adds.

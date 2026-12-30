@@ -5,7 +5,7 @@
  */
 import { Avatar, BODIES, OUTFITS } from './avatar.js';
 import { dress, halfClothes } from './dress.js';
-import { recordSource, SMALL_CHIP } from './pixels.js';
+import { recordSource, sourceOf, spent, SMALL_CHIP } from './pixels.js';
 import { FABRICS, PARTS } from './fabric.js';
 
 /**
@@ -89,9 +89,9 @@ function dresser() {
   return helper;
 }
 /** What the helper is asked for: a figure (as wornBy says it is dressed; worn null, as it comes). */
-function request(body, worn, { bald = false, half = false } = {}) {
+function request(body, worn, { bald = false, half = false, drawn = false } = {}) {
   const O = worn ? WARDROBE[worn.outfit] : null;
-  return { template: worn?.outfit ?? body, head: worn ? worn.head ?? body : null, opts: { ...(O && { without: O.without, collar: O.collar, painted: O.painted, cloths: worn.cloths ?? null }), bald, half } };
+  return { template: worn?.outfit ?? body, head: worn ? worn.head ?? body : null, opts: { ...(O && { without: O.without, collar: O.collar, painted: O.painted, cloths: worn.cloths ?? null }), bald, half, ...(drawn && { drawn }) } };
 }
 const ask = (w, m) => new Promise((ok, no) => { const id = ++asked; waiting.set(id, { ok, no }); clearTimeout(resting); w.postMessage({ id, ...m }); });
 let early = null;   // { key, made }: mine, begun before it was asked for
@@ -102,10 +102,10 @@ export function begin(m) {
 }
 /**
  * The figure (worn: from wornBy or withHair; null: as it comes), as an Avatar. bald: its bald clone, for strand hair; half: for the others in a
- * crowd, its clothes' picture at half the size (a quarter of the memory). kept: mine: kept in this browser, and kept(request) is told what was asked, for begin().
+ * crowd, its clothes' picture at half the size (a quarter of the memory); drawn: its head's too, for one only drawn (drawnOnly). kept: mine: kept in this browser, and kept(request) is told what was asked, for begin().
  */
-export async function figure(body, worn, { bald = false, half = false, kept = null } = {}) {
-  const m = request(body, worn, { bald, half }), w = dresser();
+export async function figure(body, worn, { bald = false, half = false, drawn = false, kept = null } = {}) {
+  const m = request(body, worn, { bald, half, drawn }), w = dresser();
   if (w) {
     try {
       const key = JSON.stringify(m), mine = kept && early?.key === key ? early.made : null; if (kept) early = null;
@@ -121,5 +121,10 @@ export async function figure(body, worn, { bald = false, half = false, kept = nu
   }
   const av = worn ? await dress(m.template, m.head, m.opts) : await Avatar.load(body, { bald });
   return half ? halfClothes(av) : av;
+}
+/** Its pictures' own pixels let go, once it is drawn from the graphics chip (2 or 3 copies of each, 16 MB for one of 2048 x 2048): for a figure whose face, hair and clothes stay as they are. */
+export function drawnOnly(av) {
+  const all = new Set([...av.images, ...av.images.map((x) => x && sourceOf(x)), ...av.skinPixels ?? [], ...av.cardPixels ?? [], av.headBare, av.skirtImage]);
+  spent(...all); av.images = av.images.map(() => null); av.skinPixels = av.cardPixels = []; av.headBare = av.skirtImage = undefined;
 }
 export { FABRICS, PARTS };

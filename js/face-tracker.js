@@ -18,15 +18,16 @@ export const lookEvery = (waited) => (waited > 14 ? Math.min(100, 3 * waited) : 
 const asked = new URLSearchParams(globalThis.location?.search || '').get('facechip');
 export const ONCHIP = asked ? asked !== '0' : !SMALL_CHIP;
 
+/** What a tracker of a live face is made from, here or on a thread of its own (js/face-follower.js). */
+export const LIVE = { bundle: `${BASE}/vision_bundle.mjs`, wasm: `${BASE}/wasm`, options: { baseOptions: { modelAssetPath: MODEL, delegate: ONCHIP ? 'GPU' : 'CPU' }, runningMode: 'VIDEO', numFaces: 1,
+  outputFaceBlendshapes: true, outputFacialTransformationMatrixes: false } };
+
 export class FaceTracker {
   static async create() {
     const mp = await import(`${BASE}/vision_bundle.mjs`);
     const fs = await mp.FilesetResolver.forVisionTasks(`${BASE}/wasm`);
     const t = new FaceTracker();
-    t.lm = await mp.FaceLandmarker.createFromOptions(fs, {
-      baseOptions: { modelAssetPath: MODEL, delegate: ONCHIP ? 'GPU' : 'CPU' }, runningMode: 'VIDEO', numFaces: 1,
-      outputFaceBlendshapes: true, outputFacialTransformationMatrixes: false,
-    });
+    t.lm = await mp.FaceLandmarker.createFromOptions(fs, LIVE.options);
     t.lastTs = -1;
     return t;
   }

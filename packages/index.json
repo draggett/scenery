@@ -4,7 +4,7 @@
     {
       "name": "buildings",
       "version": "1.0.0",
-      "id": "f2df6215cf722391968fdaeb843824e5eb1925d39061cca5db4c4a4a4bb498dc",
+      "id": "2bfb47dcd3becd460dd14d9476be7eca112cccd2c80a81124fca65cf78442634",
       "builds": [
         "structure.building"
       ]
@@ -12,7 +12,7 @@
     {
       "name": "castle-shell",
       "version": "1.0.0",
-      "id": "8ecbef097e3594b3a13ac67e1d77f4218b5fb782b1fdc537fc8837ea10e4f50b",
+      "id": "563a968fa6f0ebb294e8dda50e642af26adea4fb018381966c3349f8d16b56d0",
       "builds": [
         "structure.castle.shell"
       ]

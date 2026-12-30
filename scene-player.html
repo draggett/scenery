@@ -476,6 +476,7 @@ import { DoorCloser } from './js/door-close.js';
 import { buildWorld } from './js/world.js';
 import { loadPackages, catalogue } from './js/packages.js';
 import { MeshRenderer, SMALL_CHIP } from './js/mesh-gpu.js';
+import { PACKED, FEATURE as ASTC } from './js/packed.js';
 import { Crowd } from './js/crowd.js';
 import { WorldParts } from './js/world-parts.js';
 import { ActivityHost, wanted as activitiesWanted } from './js/activities.js';
@@ -484,14 +485,14 @@ import { VIEWS, Outside, reach, sideView, aboveView, cutAbove } from './js/views
 import { CameraController } from './js/camera.js';
 import { identity, transformPoint, invert, multiply, lookAt, perspective, composeTRS } from './js/mat4.js';
 import { Planner } from './js/pathfind.js';
-import { WARDROBE, FABRICS, canDress, figure, begin, isWoman, outfitsFor, withHair, wornBy, SETS, setOf, setsFrom } from './js/wardrobe.js';
+import { WARDROBE, FABRICS, canDress, figure, drawnOnly, begin, isWoman, outfitsFor, withHair, wornBy, SETS, setOf, setsFrom } from './js/wardrobe.js';
 import { LOOKS, MODERN, LOOK_SETS } from './js/looks.js';
 import { Avatar, BODIES, CLIPS, DANCES, ACTIONS, ACTION_NAMES, skinTint } from './js/avatar.js';
 import { SkirtTest, SKIRT_MODES, SKIRT_KINDS } from './js/skirt.js';
 import { routesFromSite, Walker, Avoider } from './js/walkers.js';
 import { Presence } from './js/presence.js';
 import { Chat } from './js/chat.js';
-import { FaceTracker, lookEvery } from './js/face-tracker.js';
+import { FaceFollower } from './js/face-follower.js';
 import { FaceDriver, packFace, packMore, unpackFace, easeFace, relaxFace, BS } from './js/face-drive.js';
 import { SpeechMouth, MOUTH_NAMES } from './js/speech-mouth.js';
 import { normalise as normaliseFace, normaliseSide as normaliseFaceSide, facing as faceFacing, warpHead, KEY as FACE_KEY } from './js/head-shape.js';
@@ -713,6 +714,8 @@ function fadeThrough(fn) {
   };
   fading = (fading || Promise.resolve()).then(run).finally(() => { fading = null; });
 }
+// (the place it shows chosen again is no change to a browser: nothing chosen while it is open, so that I can go back there; as it was if I choose nothing)
+{ const sel = $('spawn-select'); let was = -1; sel.onpointerdown = () => { if (sel.selectedIndex >= 0) was = sel.selectedIndex; sel.selectedIndex = -1; }; sel.onblur = () => { if (sel.selectedIndex < 0) sel.selectedIndex = was; }; }
 $('spawn-select').onchange = () => { fadeThrough(() => goSpawn(true)); canvas.focus(); };
 // keys belong to the scene: after a menu or checkbox is used, and on any click in the view,
 // give the focus back to the canvas (Dave, 1 Dec: E went to the spawn menu, not the door)
@@ -1500,10 +1503,10 @@ function actFigure(id, spec, { walkOut: leaves = false } = {}) {
   const g = { spec: { ...spec }, clock: Math.random() * 10 };
   actFigures.set(id, g);
   const lookOf = LOOKS[spec.body], body = lookOf ? lookOf.body : BODIES.some((b) => b[0] === spec.body) ? spec.body : BODIES[0][0];   // (a ready-made avatar's name, js/looks.js, or a body's)
-  (lookOf ? figure(body, wornBy(body, lookOf.wear), { half: true }) : Avatar.load(body)).then(async (av) => {
+  (lookOf || SMALL_CHIP ? figure(body, wornBy(body, lookOf?.wear), { half: true, drawn: SMALL_CHIP }) : Avatar.load(body)).then(async (av) => {
     if (spec.talks) { g.clips = await clipSets(av); if (figureSeat(g.spec)) Object.assign(av, g.clips.talk); av.k = av.kTarget = 0; } else await av.setClip('style_neutral');
     if (g.gone) return;
-    g.av = av; g.gpu = renderer.addAvatar(av);
+    g.av = av; g.gpu = renderer.addAvatar(av); drawnOnly(av);
   }).catch((e) => console.warn('activity figure', id, e));
 }
 function updateActFigures(dt) {
@@ -1652,7 +1655,7 @@ const metrics = new MetricsPanel($('metrics'), {
     return { width: canvas.width, height: canvas.height, lowered: renderScale, dpr: devicePixelRatio, screen: `${screen.width} × ${screen.height}`, draws: st.draws || 0, tris: st.tris || 0, people: st.avatars || 0, exact: !!renderer.querySet, software: !!I.isFallbackAdapter || /swiftshader|llvmpipe|basic render/i.test(`${I.description} ${I.architecture} ${I.device}`),
       gpuName: [...new Set([I.vendor, I.architecture, I.description].filter(Boolean))].join(' '), browser: `${m ? `${{ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome', Version: 'Safari' }[m[1]] || m[1]} ${m[2]}` : 'browser unknown'} on ${/Mac/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : ua.match(/iPhone|iPad|Android|Macintosh|Windows|CrOS|Linux/)?.[0].replace('Macintosh', 'Mac') || 'an unknown device'}`,
       place: `${scene?.name || 'no world'}, ${cam.mode === 'walk' ? 'at' : 'seen from'} ${cam.view().eye.map((v) => v.toFixed(1)).join(', ')}, facing ${Math.round((cam.lookYaw * 180) / Math.PI)}°`,
-      on: [face.on && 'camera', selfView && $('selfview').style.display === 'block' && 'self view', strandHair?.items.length && 'strand hair', walkers.length && `${walkers.length} walkers`, peers.size && `${peers.size} visitors`].filter(Boolean) }; },
+      on: [face.on && `camera${face.tracker?.thread ? `, your face looked at on another thread, ${face.tracker.took.toFixed(0)} ms a look` : ''}`, selfView && $('selfview').style.display === 'block' && 'self view', strandHair?.items.length && 'strand hair', walkers.length && `${walkers.length} walkers`, peers.size && `${peers.size} visitors`].filter(Boolean) }; },
   before: () => lastVisit?.before ?? '',
   tests: () => [
     ['empty', 'Nothing drawn', () => { renderPaused = 'empty'; return () => { renderPaused = false; }; }],
@@ -2122,7 +2125,7 @@ async function startCamera() {
   const id = store.get('camId'), want = (exact) => ({ audio: false, video: { ...cameraSize(), ...(id ? { deviceId: exact ? { exact: id } : { ideal: id } } : {}) } });
   face.stream = await navigator.mediaDevices.getUserMedia(want(true)).catch(() => navigator.mediaDevices.getUserMedia(want(false)));
   const v = $('lobby-video'); v.srcObject = face.stream; await v.play(); v.style.display = 'block';
-  if (!face.tracker) { lobbyInfo('Loading the face tracker (MediaPipe, ~4 MB the first time)…'); face.tracker = await FaceTracker.create(); }
+  if (!face.tracker) { lobbyInfo('Loading the face tracker (MediaPipe, ~4 MB the first time)…'); face.tracker = await FaceFollower.create(faceLooked); }
   face.on = true; face.driver.calibrate(); store.set('camera', 'on'); $('skin-match').disabled = false; $('shape-capture').disabled = false;
   syncAv(); $('lobby-calib').disabled = false;
   const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
@@ -2176,16 +2179,16 @@ $('lobby-enter').onclick = () => {
   };
   setTimeout(settle, 1500); setTimeout(settle, 3000);
 };
-/** Each frame: track the face (about 30 times a second) and pose my avatar in the lobby. */
+/** A look at my face done (js/face-follower.js; r null: none in view), the picture taken at `at`. */
+function faceLooked(r, at) {
+  if (!face.on) return;                  // (the camera turned off meanwhile)
+  face.state = face.driver.update(r, at / 1000);
+  sampleSkin(r); sampleShape(r);
+  exprSeen(); lobbyInfo(face.driver.calibrating ? 'Hold still for a moment: relaxed face, mouth closed, looking at the screen…' : r ? 'Following your head and face.' : 'No face in view.');
+}
+/** Each frame: look at the face (up to 30 times a second) and pose my avatar in the lobby. */
 function updateFace(now, dt) {
-  if (face.on && !without.face && face.tracker && $('lobby-video').readyState >= 2 && now - face.last >= lookEvery(face.took || 0)) {
-    face.last = now;
-    let r = null;
-    const t0 = performance.now(); try { r = face.tracker.detectVideo($('lobby-video'), now); } catch (e) { console.warn('face tracker', e); } face.took = face.waited = performance.now() - t0;
-    face.state = face.driver.update(r, now / 1000);
-    sampleSkin(r); sampleShape(r);
-    exprSeen(); lobbyInfo(face.driver.calibrating ? 'Hold still for a moment: relaxed face, mouth closed, looking at the screen…' : r ? 'Following your head and face.' : 'No face in view.');
-  }
+  if (face.on && !without.face && face.tracker && $('lobby-video').readyState >= 2) face.waited = face.tracker.look($('lobby-video'), now, !!(skinSampling || shapeSampling));
   if (me) { const f = cmp.on ? null : (exprShow && shownFace(performance.now())) || myFace(); me.faceState = f || (cmp.on ? null : relaxFace(me.faceState, Math.min(1, dt * 6))); }   // (comparing: no live face; none now: back to rest over ~0.5 s)
   if (inLobby && me && meGpu) { me.update(now / 1000 - me.t0, dt); renderer.updateAvatar(meGpu, 0, [0, 0]); }
 }
@@ -2433,7 +2436,7 @@ $('skin-match').onclick = () => { skinSampling = { px: [] }; $('skin-match').tex
 /** During "Match my skin": small patches on both cheeks and the forehead, 24 frames. */
 function sampleSkin(r) {
   if (!skinSampling || !r) return;
-  const v = $('lobby-video'), W = 320, H = Math.round(320 * v.videoHeight / Math.max(1, v.videoWidth));
+  const v = r.frame ?? $('lobby-video'), W = 320, H = Math.round(320 * v.videoHeight / Math.max(1, v.videoWidth));
   skinSampling.cv ??= new OffscreenCanvas(W, H);
   const x = skinSampling.cv.getContext('2d', { willReadFrequently: true });
   x.drawImage(v, 0, 0, W, H);
@@ -2647,19 +2650,20 @@ function beep(hz = 880) {
 }
 function sampleShape(r) {
   if (!shapeSampling || !r) return;
+  const vid = r.frame ?? $('lobby-video');       // the very picture its points are from, where it was kept
   const st = SHAPE_STEPS[shapeSampling.step], f = faceFacing(r.landmarks, r.aspect), fr = shapeSampling.frames[shapeSampling.step];
   // close enough for a detailed picture (Dave, 4 Dec: his face was ~0.27 of the frame's height, ~300
   // pixels across in a 1080p frame): the face (top of the forehead to the chin) at most 0.62 of the
   // frame's height (the crop's room above for the hairline)
   // (Dave, 4 Dec, later: at the camera distance asked for, 50 cm, he was told to come closer: the
   // detail is in pixels, so at least SHAPE_NEAR[0] of them from forehead to chin, whatever the fraction)
-  const faceH = Math.abs(r.landmarks[152].y - r.landmarks[10].y), facePx = faceH * ($('lobby-video').videoHeight || 720);
+  const faceH = Math.abs(r.landmarks[152].y - r.landmarks[10].y), facePx = faceH * (vid.videoHeight || 720);
   if (facePx < SHAPE_NEAR[0] || faceH > SHAPE_NEAR[1]) { $('shape-capture').textContent = facePx < SHAPE_NEAR[0] ? 'Come a little closer to the camera…' : 'A little further back…'; return; }
   if (st.ok(f)) {
     if (!fr.length) beep(660);                                // reached this step's angle
     fr.push(st.pts(r.landmarks, r.aspect)); shapeSampling.yaws[shapeSampling.step].push(f.yaw);
     const how = Math.abs(f.yaw) + Math.abs(f.pitch);           // the most face-on frame: the picture
-    if (shapeSampling.step === 0 && (!shapeSampling.grab || how < shapeSampling.grabHow)) { shapeSampling.grab = grabFace($('lobby-video'), r.landmarks); shapeSampling.grabHow = how; }
+    if (shapeSampling.step === 0 && (!shapeSampling.grab || how < shapeSampling.grabHow)) { shapeSampling.grab = grabFace(vid, r.landmarks); shapeSampling.grabHow = how; }
     // the steadiest frame of each step (nearest the step's angle, mouth closed, eyes open): its 478
     // landmarks in the frame's pixels, for the face in 3D (js/face-3d.js); for development, the picture too
     const bs = Object.fromEntries((r.blendshapes || []).map((c) => [c.categoryName, c.score]));
@@ -2668,7 +2672,7 @@ function sampleShape(r) {
     const was = shapeSampling.was, L = r.landmarks, eyes = Math.hypot((L[263].x - L[33].x) * r.aspect, L[263].y - L[33].y) || 1, move = was ? [1, 33, 263, 152].reduce((s, i, j) => s + Math.hypot((L[i].x - was[j][0]) * r.aspect, L[i].y - was[j][1]), 0) / 4 / eyes : 0.1;
     shapeSampling.was = [1, 33, 263, 152].map((i) => [L[i].x, L[i].y]);
     const score = Math.abs(f.yaw - target) + Math.abs(f.pitch) + (bs.jawOpen || 0) + ((bs.eyeBlinkLeft || 0) + (bs.eyeBlinkRight || 0)) / 2 + 5 * move;
-    const vid = $('lobby-video'), VW = vid.videoWidth, VH = vid.videoHeight, cur = shapeSampling.best[shapeSampling.step];
+    const VW = vid.videoWidth, VH = vid.videoHeight, cur = shapeSampling.best[shapeSampling.step];
     if (!cur || score < cur.score) {
       shapeSampling.best[shapeSampling.step] = { score, W: VW, H: VH, lm: r.landmarks.map((p) => [p.x * VW, p.y * VH, p.z * VW]), ...grabRaw(vid, r.landmarks, 0.25, 0.6) };   // more above: a high hairline (stage H)
       if (DEV) shapeSampling.raw[shapeSampling.step] = { ...grabRaw(vid, r.landmarks), score, yaw: f.yaw, pitch: f.pitch, blendshapes: bs };
@@ -3686,6 +3690,7 @@ async function dressPeer(id, peer, hello) {
     attachStrands(av, peer.gpu, hello.hairStyle, hello.hair || null, shapeFromHello(hello.shape)?.hl);   // and strand hair
     if (hello.glasses && GLASSES_STYLES[hello.glasses.style]) attachGlasses(av, peer.gpu, hello.glasses);   // and glasses
     if (HATS[hello.hat]) attachHat(av, peer.gpu, hello.hat, hello.hairStyle, hello.hair || null, hl);
+    drawnOnly(av);                                                     // (a change of looks makes them anew)
   } catch (err) { console.error(err); }
 }
 /**
@@ -4466,6 +4471,7 @@ function goSpawn(frame = false) {
   let pos = [0, 0, 0], yaw = Math.PI, place = null;
   if (kind === 'place') { place = model.places[+i]; pos = place.pos; yaw = place.yaw; }
   else { const s = model.spawns[+i]; if (s) { pos = [s.matrix[12], s.matrix[13], s.matrix[14]]; yaw = yawOf(s.matrix); } }
+  if (frame) cam.letGo();   // (from above the chess board: I went, and the view stayed; Dave, 30 Dec: "When I tried to move to the kitchen, the chess board was shown from above")
   cam.setWalk(freeSpot(pos), yaw, scene.camera?.walk?.eyeHeight ?? 1.6);
   autoWalk = null; if (frame) leaveSeat();
   if (frame && cam.mode === 'orbit') {
@@ -5181,7 +5187,7 @@ async function loadScene(name) {
       if (scene.packages) { const mr = await fetch(base + scene.packages); if (!mr.ok) throw new Error(`${base}${scene.packages}: HTTP ${mr.status}`); uses = (await mr.json()).uses; }
       else uses = (await catalogue()).packages.map((p) => ({ package: p.name, id: p.id }));
       const reg = await loadPackages(uses);
-      model = await buildWorld(siteJson, reg, { ...siteOpts, base });          // (base: the scene's folder, for files a package reads there)
+      model = await buildWorld(siteJson, reg, { ...siteOpts, base, packed: PACKED && renderer.device.features.has(ASTC) });          // (base: the scene's folder, for files a package reads there)
       if (model.fallbacks.length) console.info('world: fallbacks', model.fallbacks);
     } else model = await buildSite(siteJson, siteOpts);
     // lights follow the site's sun

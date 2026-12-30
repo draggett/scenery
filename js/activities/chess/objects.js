@@ -79,7 +79,8 @@ function frameAt(at, yaw, floor) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return { yaw, floor, toW: ([x, y, z]) => [at[0] + c * x + s * z, at[1] + y, at[2] - s * x + c * z], toL: ([X, Y, Z]) => { const dx = X - at[0], dz = Z - at[2]; return [c * dx - s * dz, Y - at[1], s * dx + c * dz]; } };
 }
-const SCROLL_AT = [-0.42, 0.001, -0.2], SCROLL_YAW = 0.12, SCROLL_MID = [-0.4, 0.02, 0.02];   // (on the table, to white's left)
+const SCROLL_AT = [-0.42, 0.001, -0.135], SCROLL_YAW = 0.12, SCROLL_MID = [-0.4, 0.02, 0.08];   // (on the table, to white's left)
+const CUP = { white: [0.49, 0, 0.16], black: [-0.46, 0, -0.225] };   // (clear of the taken pieces, and of the scroll)
 const MARKS = { w: '#f2c14e', b: '#4db8ff' };   // the ring and dots of a chosen piece, by its side
 /**
  * The chess table of its own (Dave, 20 Dec: "a 60 cm table in the kitchen and the pose tool"): scenery.table.own [w, d],
@@ -293,19 +294,21 @@ function study(ctx, L, view, g) {
   ctx.stirred ??= ctx.now(); const k = Math.floor((ctx.now() - ctx.stirred) / STUDY); if (k === (ctx.studied ?? 0)) return;
   ctx.studied = k; if (k < 1) return;
   const side = (g.st.turn === 'w') === (k % 2 === 1) ? 'white' : 'black', av = ctx.sitter?.(L.things.find((t) => t.kind === 'seat' && t.side === side));
-  if (av && !av.action && av.lapped && !av.finger?.t) av.startSeated({ clip: `made_${clips['study the board'].library}`, ahead: AHEAD }, L.F.toW([0, 0, 0])).catch((e) => console.warn('chess: a clip', e));
+  if (av && !av.action && av.lapped && !av.finger?.t && !(performance.now() - (av.cupNear ?? -1e9) < 600)) av.startSeated({ clip: `made_${clips['study the board'].library}`, ahead: AHEAD }, L.F.toW([0, 0, 0])).catch((e) => console.warn('chess: a clip', e));
 }
 
 /** The players' ways between moves (players.js): how they sit, and where they look. */
 function players(ctx, L, view, moving) {
   const now = ctx.now(), B = L.board, F = L.F, T = ctx.manifest.scenery.table, since = ctx.sinceOf?.(B, 'moves') ?? null, eyes = ctx.eyes?.();
   const at = {}; for (const t of L.things) if (t.kind === 'seat') at[t.side] = ctx.sitter?.(t) ?? null;
+  // a drink they have brought: to the right of the board, their hand off it but for a sip (js/ascript/plain-objects.js; Dave, 30 Dec: "so her right hand is free to move chess pieces")
+  if (T.own) for (const side of ['white', 'black']) if (at[side]) at[side].cupAt = { at: F.toW(CUP[side]), seen: performance.now() };
   const looked = { white: view.prop(B, 'whiteLook') || 0, black: view.prop(B, 'blackLook') || 0 }, over = !!view.prop(B, 'outcome');
   for (const side of ['white', 'black']) {
     const av = at[side], them = at[side === 'white' ? 'black' : 'white']; if (!av?.waitPose) continue;
     // (in my own view, my hands stay in my lap: a fist against my cheek would be before my eyes; the others see it)
     const own = !!eyes && eyes.av === av;
-    if (T.own) av.waitPose(own || over ? 'lap' : poseAt(side, since, now), F.toW([0, 0, 0]), T.own[1] / 2, 4 * P.SQUARE + P.BORDER);
+    if (T.own) av.waitPose(own || over || performance.now() - (av.cupNear ?? -1e9) < 600 ? 'lap' : poseAt(side, since, now), F.toW([0, 0, 0]), T.own[1] / 2, 4 * P.SQUARE + P.BORDER);
     av.gazeAt(them && !moving && eyesUp(side, now, looked) ? them.headWorld() : F.toW(boardSpot(side, now)));
     // my looking up at them, told to the others (at most every 6 s), so that in every page I look up and they look back
     if (own && them) {

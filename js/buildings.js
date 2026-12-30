@@ -87,6 +87,16 @@ class Builder {
       this.quad(mat, P(...a), P(...b), P(...c), P(...d), col, uv);
     }
   }
+  /** A sheet over the lines us by vs (metres): at(u, v) its points, col(u, v) their colours, uv(u, v) metres on the picture; facing `out`. */
+  sheet(mat, us, vs, at, col, uv, out) {
+    const g = this.arr(mat), base = g.p.length / 3, n = us.length, e = 0.004;
+    for (const v of vs) for (const u of us) {
+      const p = at(u, v); let k = norm(cross(sub(at(u + e, v), at(u - e, v)), sub(at(u, v + e), at(u, v - e)))); if (k[0] * out[0] + k[1] * out[1] + k[2] * out[2] < 0) k = mul(k, -1);
+      g.p.push(...p); g.n.push(...k); g.uv.push(...uv(u, v)); g.c.push(...col(u, v), 1);
+    }
+    const f = cross(sub(at(us[1], vs[0]), at(us[0], vs[0])), sub(at(us[0], vs[1]), at(us[0], vs[0]))), way = f[0] * out[0] + f[1] * out[1] + f[2] * out[2] > 0;
+    for (let j = 0; j + 1 < vs.length; j++) for (let i = 0; i + 1 < n; i++) { const a = base + j * n + i, b = a + 1, c = b + n, d = a + n; g.i.push(...(way ? [a, b, c, a, c, d] : [a, c, b, a, d, c])); }
+  }
   /** A square-section beam from p0 to p1 (building frame), w wide and h high. */
   beam(mat, p0, p1, w, h, col) {
     const ax = norm(sub(p1, p0));
@@ -121,6 +131,23 @@ class Builder {
       this.quad(mat, [p1[0], y0, p1[1]], [p0[0], y0, p0[1]], [p0[0], y1, p0[1]], [p1[0], y1, p1[1]], col, [[0, y0], [L, y0], [L, y1], [0, y1]]); }
     for (let k = 1; k < P.length - 1; k++) this.tri(mat, [P[0][0], y1, P[0][1]], [P[k + 1][0], y1, P[k + 1][1]], [P[k][0], y1, P[k][1]], col, [P[0], P[k + 1], P[k]]);
   }
+}
+/**
+ * How a floor has been used (a room's `used`; Dave, 30 Dec: "make the paths and alehouse floor look dirty and used"): (x, z) → [grease, tread, ale], each 0 to 1, in the building's metres.
+ * { ways: [{ line, width, wear }], grease: [{ at, size: [w, d], much }], ale: [{ at, r }] }: where feet go, the dark patches round tables and casks (each fading out over 0.9 m), and what was spilt.
+ */
+export function marksOf({ ways = [], grease = [], ale = [] }) {
+  const soft = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  return (x, z) => {
+    let g = 0, t = 0, a = 0;
+    for (const m of grease) { const [w, d] = m.size || [0, 0]; g = Math.max(g, (m.much ?? 1) * soft(1 - Math.hypot(Math.max(0, Math.abs(x - m.at[0]) - w / 2), Math.max(0, Math.abs(z - m.at[1]) - d / 2)) / 0.9)); }
+    for (const w of ways) for (let k = 0; k + 1 < w.line.length; k++) {
+      const [p, q] = [w.line[k], w.line[k + 1]], dx = q[0] - p[0], dz = q[1] - p[1], u = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1)));
+      t = Math.max(t, (w.wear ?? 1) * soft(1.5 * (1 - Math.hypot(x - p[0] - u * dx, z - p[1] - u * dz) / ((w.width ?? 1.4) / 2 + 0.35))));
+    }
+    for (const s of ale) a = Math.max(a, soft(1.2 * (1 - Math.hypot(x - s.at[0], z - s.at[1]) / (s.r ?? 0.5))));
+    return [g, t, a];
+  };
 }
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -238,6 +265,11 @@ export function buildBuilding(spec) {
       const col = hex(room.floorColour || { wood: '#a7774a', tiles: '#d9d4ca', carpet: '#7d6a5a' }[fm] || '#a7774a');
       const holes = s > 0 && holeBelow ? [holeBelow.rect] : [];
       for (const r of subtract([Math.max(x0, WALL), Math.max(z0, WALL), Math.min(x1, W - WALL), Math.min(z1, D - WALL)], holes)) {
+        if (room.used) {                                    // (its marks at every 25 cm, for the renderer to break up: js/mesh-gpu.js used)
+          const mark = marksOf(room.used), cuts = (a, b) => { const n = Math.ceil((b - a) / 0.25); return Array.from({ length: n + 1 }, (_, k) => a + (b - a) * k / n); };
+          B.sheet(`${fm}~`, cuts(r[0], r[2]), cuts(r[1], r[3]), (x, z) => [x, y0 + 0.004, z], mark, (x, z) => [x, z], [0, 1, 0]);
+          continue;
+        }
         B.quad(fm, [r[0], y0 + 0.004, r[3]], [r[2], y0 + 0.004, r[3]], [r[2], y0 + 0.004, r[1]], [r[0], y0 + 0.004, r[1]], col,
           [[r[0], r[3]], [r[2], r[3]], [r[2], r[1]], [r[0], r[1]]]);
       }
@@ -360,8 +392,21 @@ export function buildBuilding(spec) {
           bx(h[0] - fw, h[0] - e, 0, DOOR_H + fw, WALL - 0.02, WALL + fd, am, C.white);
           bx(h[1] + e, h[1] + fw, 0, DOOR_H + fw, WALL - 0.02, WALL + fd, am, C.white);
           bx(h[0] - e, h[1] + e, DOOR_H + e, DOOR_H + fw, WALL - 0.02, WALL + fd, am, C.white);
-          if (s === 0) bx(h[0] - 0.1, h[1] + 0.1, -GROUND, 0.0, -0.45, 0.0, 'stone', hex('#a9a297'));   // door step
-          bx(h[0], h[1], -0.02, SILL_UP, -0.02, WALL + 0.01, 'stone', hex('#bdb6aa'));                     // threshold, over the wall's foot and the slab
+          if (s === 0 && spec.steps) {
+            // an old step (Dave, 30 Dec): hollowed by feet in the middle, its front edge rubbed round, paler where they tread; spec.steps: { material, stones }, the world's picture for it
+            // and single stones in it ([u0, v0, u1, v1], parts of the picture): the step is one, the passage through the wall a slab of each of the rest
+            const u0 = h[0] - 0.1, u1 = h[1] + 0.1, um = (u0 + u1) / 2, w = (u1 - u0) / 2, m = `${spec.steps.material}^`, [s0, ...slabs] = spec.steps.stones, on = (q, a, b) => [q[0] + a * (q[2] - q[0]), q[1] + b * (q[3] - q[1])], tread = (u) => Math.exp(-(((u - um) / (0.5 * w)) ** 2));
+            const top = (u, d) => { const f = Math.max(0, -d / 0.45), nose = Math.max(0, (f - 0.88) / 0.12); return -0.028 * tread(u) * (0.35 + 0.65 * f) - 0.014 * nose * nose; };
+            const us = Array.from({ length: 15 }, (_, k) => u0 + (u1 - u0) * k / 14), tone = (u) => { const k = 0.8 + 0.4 * tread(u); return [k, k, k]; };
+            const o = at(um, 0, 0), dir = (p) => { const q = sub(p, o); return q; };
+            B.sheet(m, us, [-0.45, -0.436, -0.42, -0.39, -0.3, -0.15, 0], (u, d) => at(u, top(u, d), d), tone, (u, d) => on(s0, (u - u0) / (u1 - u0), 1 + d / 0.45), [0, 1, 0]);
+            B.sheet(m, us, [0, 0.5, 1], (u, v) => at(u, -GROUND + v * (GROUND + top(u, -0.45)), -0.45), (u) => mul(tone(u), 0.9), (u, v) => on(s0, (u - u0) / (u1 - u0), 0.4 * v), dir(at(um, 0, -1)));
+            for (const [u, sg] of [[u0, -1], [u1, 1]]) B.sheet(m, [-0.45, -0.436, -0.42, -0.2, 0], [0, 1], (d, v) => at(u, -GROUND + v * (GROUND + top(u, d)), d), () => [0.75, 0.75, 0.75], (d, v) => on(s0, 0.3 + 0.3 * d, 0.4 * v), dir(at(um + sg, 0, 0)));
+            const N = Math.max(1, Math.round((WALL + 0.03) / 0.5)), dd = (WALL + 0.03) / N;
+            for (let k = 0; k < N; k++) { const q = slabs[k % slabs.length], d0 = -0.02 + k * dd; B.sheet(m, us.map((u) => Math.min(h[1], Math.max(h[0], u))), [d0, d0 + dd], (u, d) => at(u, SILL_UP, d), tone, (u, d) => on(q, (u - h[0]) / (h[1] - h[0]), (d - d0) / dd), [0, 1, 0]); }
+            B.sheet(m, [h[0], h[1]], [-0.05, SILL_UP], (u, v) => at(u, v, -0.02), () => [0.8, 0.8, 0.8], (u, v) => on(s0, (u - u0) / (u1 - u0), 0.5 + v), dir(at(um, 0, -1)));
+          } else if (s === 0) bx(h[0] - 0.1, h[1] + 0.1, -GROUND, 0.0, -0.45, 0.0, 'stone', hex('#a9a297'));   // door step
+          if (!(s === 0 && spec.steps)) bx(h[0], h[1], -0.02, SILL_UP, -0.02, WALL + 0.01, 'stone', hex('#bdb6aa'));                     // threshold, over the wall's foot and the slab
         }
       }
     }

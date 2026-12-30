@@ -11,6 +11,7 @@ import { sourceOf, SMALL_CHIP } from './pixels.js';
 import { Skirt, underGown } from './skirt.js';
 import { cardNormals } from './hair-colour.js';
 import { wantShapes } from './face-shapes.js';
+import { FEATURE as ASTC, Packed, packedTexture } from './packed.js';
 import { viewOf, drawn, keepFresh } from './fresh-views.js';   // (Safari: a view kept too long fills its graphics process)
 
 const FRAME_BYTES = 608;
@@ -440,8 +441,8 @@ fn terrainCol(world: vec3f, n: vec3f, hidden: bool) -> vec3f {
   // rock and snow below are not worked out at all (they had been, for every courtyard pixel, and thrown away; 13 Dec)
   let uv = (p - D.params.xy) * D.params.zw;
   let onSite = all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0)) && abs(h) < 0.5;
-  var w = vec3f(0.0);
-  if (onSite) { w = textureSampleLevel(tex, samp, uv, 0.0).rgb; }
+  var w = vec3f(0.0); var trod = 0.0;
+  if (onSite) { let m = textureSampleLevel(tex, samp, uv, 0.0); w = m.rgb; trod = 1.0 - m.a; }
   let rest = select(1.0, max(0.0, 1.0 - w.r - w.g - w.b), onSite);
   var c = vec3f(0.0);
   if (rest > 0.003) {
@@ -540,12 +541,31 @@ fn terrainCol(world: vec3f, n: vec3f, hidden: bool) -> vec3f {
         // used and unkempt (Dave, 8 Dec): dirt packed into the joints everywhere, and patches of it
         // trodden over the stones here and there, with a few damp, darker stains
         let lum = dot(pv, vec3f(0.2126, 0.7152, 0.0722));
-        let patches = smoothstep(0.35, 0.62, fbmT(p * 0.25 + 9.0, 0.25, fw)) * (0.75 + 0.25 * detail(p + 1.7, 3.0, fw));
+        // (a worn way: its edges wander; in the middle feet keep the stones clean of loose dirt)
+        let way = clamp(trod * 1.25 + 0.7 * (fbmT(p * 0.45 + 31.0, 0.45, fw) - 0.5) * smoothstep(0.0, 0.2, trod), 0.0, 1.0);
+        let core = smoothstep(0.4, 0.85, way);
+        let patches = smoothstep(0.35, 0.62, fbmT(p * 0.25 + 9.0, 0.25, fw)) * (0.75 + 0.25 * detail(p + 1.7, 3.0, fw)) * (1.0 - 0.85 * core);
         let joints = 1.0 - smoothstep(0.06, 0.3, lum);
         let d = clamp(patches * 0.55 + joints * (0.4 + 0.45 * patches), 0.0, 0.8);
         let dirt = vec3f(0.15, 0.11, 0.07) * (0.7 + 0.5 * detail(p, 9.0, fw)) * (0.85 + 0.3 * fbmT(p * 1.1, 1.1, fw));
         pv = mix(pv, dirt, d);
         pv *= 1.0 - 0.3 * smoothstep(0.6, 0.8, fbmT(p * 0.09 + 21.0, 0.09, fw));
+        // a well worn way (Dave, 30 Dec: "I see that we already have dirt on the cobbles, but could be enhanced to show well worn paths"): the stones
+        // rubbed smooth and paler by feet, the joints between them trodden full; mud and grass where the feet thin out
+        if (way > 0.0) {
+          let flat = surf(D.baseColor.x, p, D.baseColor.y, gx + vec2f(0.12, 0.0), gy + vec2f(0.0, 0.12));
+          let seam = 1.0 - smoothstep(0.4, 0.85, lum / max(dot(flat, vec3f(0.2126, 0.7152, 0.0722)), 0.01));   // (between the stones, by the picture)
+          let rubbed = mix(pv, flat, 0.25) * vec3f(1.5, 1.42, 1.28);
+          let filled = mix(rubbed, vec3f(0.2, 0.16, 0.11) * (0.75 + 0.5 * detail(p, 7.0, fw)), seam * 0.7);
+          pv = mix(pv, filled, core);
+          let edge = smoothstep(0.03, 0.25, way) * (1.0 - smoothstep(0.35, 0.75, way));
+          if (edge > 0.0) {
+            let mud = edge * smoothstep(0.28, 0.52, fbmT(p * 0.9 + 17.0, 0.9, fw));
+            pv = mix(pv, vec3f(0.085, 0.06, 0.038) * (0.75 + 0.5 * detail(p, 11.0, fw)), mud * (0.42 + 0.5 * seam));
+            let tuft = edge * smoothstep(0.38, 0.56, fbmT(p * 1.3 + 41.0, 1.3, fw)) * clamp(seam * 1.1 + 0.9 * (detail(p + 3.0, 5.0, fw) - 0.55), 0.0, 1.0);
+            pv = mix(pv, vec3f(0.075, 0.1, 0.035) * (0.6 + 0.8 * detail(p, 40.0, fw)), tuft * 0.8);
+          }
+        }
       }
       s += pv * w.g;
     }
@@ -557,6 +577,82 @@ fn terrainCol(world: vec3f, n: vec3f, hidden: bool) -> vec3f {
 // building surfaces (procId 5): uv in metres; pattern 1 brick, 2 roof tiles, 3 floorboards,
 // 4 ceramic tiles, 5 plaster/render, 6 carpet/fabric, 7 ashlar (coursed stone), 0 plain
 fn joint(e: f32, w: f32, fw: f32) -> f32 { return 1.0 - smoothstep(w, w + fw, e); }
+// A wall outdoors for centuries (Dave, 30 Dec: "make exterior stone work look old and weathered"): t the wall's picture here, m the same blurred over
+// about a stone, w the place, n which way it faces, fw a pixel's size (m), high where its rain runs start (m), wet 0 where no rain comes. Worked out here from the noise there is: no picture of its own.
+fn aged(t: vec3f, m: vec3f, w: vec3f, n: vec3f, fw: f32, high: f32, wet: f32) -> vec3f {
+  let lum = dot(t, vec3f(0.2126, 0.7152, 0.0722)) / max(dot(m, vec3f(0.2126, 0.7152, 0.0722)), 0.01);
+  let joint = 1.0 - smoothstep(0.35, 0.8, lum);
+  let along = w.x * n.z - w.z * n.x;                       // (metres along the wall)
+  let upward = smoothstep(0.55, 0.9, n.y); let side = 1.0 - upward;
+  // the stones greyer and duller than when cut, each a little its own shade; the joints washed out and dark
+  let grey = dot(t, vec3f(0.3, 0.55, 0.15));
+  var c = mix(t, vec3f(grey) * vec3f(1.02, 1.0, 0.95), 0.4) * 0.74;
+  c *= 0.68 + 0.64 * noise3T(vec3f(along * 2.3, w.y * 4.2, 1.5));
+  c *= 0.8 + 0.4 * noise3T(w * 0.16 + 3.0);
+  c *= 1.0 - 0.5 * joint;
+  // (each thing below only where it can show: a look at the noise for every pixel of a wall adds up)
+  // rain: dark runs from the top down, each its own width and length, and paler washed stone between them
+  var streak = 0.0;
+  if (side * wet > 0.0) {
+    let slow = noise3T(vec3f(along * 0.65, w.y * 0.3, 27.0));
+    let u = along + 0.25 * slow;
+    let run = noise3T(vec3f(u * 1.5, 0.5, 21.0)) * 0.5 + noise3T(vec3f(u * 7.3, w.y * 0.16, 23.0)) * 0.5;
+    let down = clamp((high - w.y) / (1.0 + 7.5 * slow), 0.0, 1.0);
+    streak = smoothstep(0.46, 0.68, run) * (1.0 - smoothstep(0.15, 1.0, down)) * side;
+    c = mix(c, c * vec3f(0.36, 0.36, 0.34), streak * 0.8);
+    c *= 1.0 + 0.28 * smoothstep(0.5, 0.3, run) * (1.0 - 0.7 * down) * side * (1.0 - joint);
+  }
+  // damp risen from the ground, uneven along its top, green with algae low down, and mud splashed up by the rain
+  var damp = 0.0;
+  if (side > 0.0 && w.y < 3.4) {
+    let top = 0.35 + 3.0 * noise3T(vec3f(along * 0.42, 0.5, 33.0)) * noise3T(vec3f(along * 1.9, 0.5, 35.0));
+    damp = (1.0 - smoothstep(top * 0.45, top, w.y)) * side;
+    c = mix(c, c * vec3f(0.5, 0.54, 0.42), damp);
+    if (w.y < 0.6) { c = mix(c, vec3f(0.12, 0.09, 0.06) * (0.6 + 0.6 * lum), 0.55 * side * (1.0 - smoothstep(0.05, 0.4, w.y + 0.3 * (noise3T(w * 3.0) - 0.5)))); }
+  }
+  // moss in the joints and on what faces up, in patches; more where it is damp
+  let broad = noise3T(w * 0.55 + 41.0) * 0.65 + 0.16 * damp + 0.1 * upward * wet - 0.05 * n.z - 0.12 * (1.0 - wet);   // (north is -z: more on the shaded sides)
+  if (broad > 0.15) {
+    let moss = clamp(smoothstep(0.5, 0.68, broad + noise3T(w * 2.6 + 43.0) * 0.35) * (0.12 + 0.8 * joint + 0.35 * upward), 0.0, 0.85);
+    c = mix(c, vec3f(0.07, 0.08, 0.03) * (0.5 + 0.8 * lum), moss);
+  }
+  // lichen: crusts of all sizes, crowded here and absent there, pale grey and orange-yellow, on the dry faces of the stones
+  let dry = (1.0 - joint) * (1.0 - damp) * (1.0 - 0.8 * streak) * (1.0 - smoothstep(0.03, 0.12, fw)) * wet;
+  if (dry > 0.02) {
+    let here = noise3T(w * 0.6 + 53.0);                    // (high: the pale kind; low: the gold)
+    let few = smoothstep(0.35, 0.75, here); let gild = smoothstep(0.5, 0.22, here);
+    if (max(few, gild) > 0.05) {
+      var crust = noise3T(w * 6.1 + 51.0) * 0.5 + noise3T(w * 17.0 + 52.0) * 0.5;
+      if (fw < 0.02) { crust += 0.16 * (noise3T(w * 47.0) - 0.5); }
+      c = mix(c, vec3f(0.42, 0.43, 0.37) * (0.7 + 0.3 * lum), smoothstep(0.0, 0.07, crust - mix(0.85, 0.56, few)) * dry * 0.7);
+      c = mix(c, vec3f(0.36, 0.23, 0.07) * (0.5 + 0.5 * lum), smoothstep(0.0, 0.07, crust - mix(0.95, 0.62, gild)) * dry * 0.6);
+    }
+  }
+  return c;
+}
+// A floor much used indoors (Dave, 30 Dec: "make the paths and alehouse floor look dirty and used"): k its marks here (js/buildings.js marksOf): x grease, y tread, z ale.
+fn used(t: vec3f, m: vec3f, w: vec3f, k: vec3f) -> vec3f {
+  let lum = dot(t, vec3f(0.2126, 0.7152, 0.0722)) / max(dot(m, vec3f(0.2126, 0.7152, 0.0722)), 0.01);
+  let joint = 1.0 - smoothstep(0.4, 0.85, lum);
+  let slow = noise3T(vec3f(w.x * 0.9, 1.5, w.z * 0.9)); let mid = noise3T(vec3f(w.x * 3.7, 4.5, w.z * 3.7)); let fine = noise3T(vec3f(w.x * 17.0, 7.5, w.z * 17.0));
+  let rag = (slow - 0.5) * 0.7 + (mid - 0.5) * 0.45 + (fine - 0.5) * 0.2;
+  // grime in the joints everywhere, and in dull patches over the stones
+  var c = mix(t, vec3f(0.07, 0.05, 0.033) * (0.6 + 0.8 * fine), joint * 0.65);
+  let dull = smoothstep(0.3, 0.7, slow * 0.6 + mid * 0.4);
+  c = mix(c * 0.74, vec3f(0.085, 0.062, 0.04) * (0.5 + 0.5 * lum) * (0.75 + 0.5 * fine), 0.2 + 0.4 * dull);
+  // where feet go: the stones rubbed smooth and paler, the earth they bring trodden into the joints
+  let trod = smoothstep(0.25, 0.75, k.y + rag * 0.6 * smoothstep(0.0, 0.2, k.y));
+  c = mix(c, mix(mix(t, m, 0.35) * vec3f(1.75, 1.6, 1.36), vec3f(0.2, 0.15, 0.095) * (0.7 + 0.6 * fine), joint * 0.75), trod * 0.9);
+  // grease and soot, black-brown, thickest in the joints, ragged at its edge
+  let grease = smoothstep(0.3, 0.85, k.x + rag * smoothstep(0.0, 0.15, k.x));
+  c = mix(c, c * vec3f(0.3, 0.25, 0.2) + vec3f(0.004, 0.003, 0.002), grease * (0.8 + 0.2 * joint));
+  // ale: dark and brown while it is wet, with a line where its edge has dried, and splashes about it
+  let pool = k.z + rag * 0.9 * smoothstep(0.0, 0.1, k.z);
+  let wet = smoothstep(0.48, 0.53, pool);
+  c = mix(c, c * vec3f(0.42, 0.31, 0.19), wet * 0.85);
+  c = mix(c, vec3f(0.05, 0.03, 0.014), 0.5 * smoothstep(0.42, 0.48, pool) * (1.0 - wet));
+  return c;
+}
 fn pattern(kind: u32, uv: vec2f, col: vec3f, world: vec3f) -> vec3f {
   let fw = max(length(dpdx(uv)), length(dpdy(uv)));
   let far = clamp(fw * 30.0 - 0.5, 0.0, 1.0);          // patterns fade out where they would alias
@@ -779,6 +875,13 @@ fn fs(v: VOut, @builtin(front_facing) front: bool) -> @location(0) vec4f {
         let t2 = textureSample(tex, samp, uv2).rgb;
         let m = smoothstep(0.42, 0.58, noise2(v.uv * 0.45 + vec2f(3.1, 7.7)));
         t = mix(t, t2, m);
+      }
+      if ((kind & 256u) != 0u) {
+        t = aged(t, textureSampleBias(tex, samp, v.uv, 4.5).rgb, v.world, normalize(v.normal), max(length(dpdx(v.world)), length(dpdy(v.world))), D.params.z, 1.0 - D.params.w);
+      }
+      if ((kind & 512u) != 0u) {
+        base = vec4f(1.0);
+        t = used(t, textureSampleBias(tex, samp, v.uv, 4.5).rgb, v.world, v.col.rgb);
       }
       base = vec4f(base.rgb * t, 1.0);
     }
@@ -1065,7 +1168,7 @@ export class MeshRenderer {
     keepFresh();
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) throw new Error('no WebGPU adapter');
-    const features = adapter.features.has('timestamp-query') && !LESS.has('time') ? ['timestamp-query'] : [];
+    const features = adapter.features.has('timestamp-query') && !LESS.has('time') ? ['timestamp-query'] : []; if (adapter.features.has(ASTC)) features.push(ASTC);
     const device = await adapter.requestDevice({ requiredFeatures: features });
     const r = new MeshRenderer(canvas, device); r.adapterInfo = adapter.info || null; return r;
   }
@@ -1384,6 +1487,7 @@ export class MeshRenderer {
   }
 
   #texture(image, linear = false) {
+    if (image instanceof Packed) return packedTexture(this.device, [image], !linear);
     // (a greyscale JPEG straight from an <img> comes out scrambled in Safari's engine: the white chessmen on an iPad, Dave 23 Dec; by a canvas it is right)
     if (typeof HTMLImageElement !== 'undefined' && image instanceof HTMLImageElement) { const c = document.createElement('canvas'); c.width = image.naturalWidth; c.height = image.naturalHeight; c.getContext('2d').drawImage(image, 0, 0); image = c; }
     const device = this.device, format = linear ? 'rgba8unorm' : 'rgba8unorm-srgb', mipPipeline = this.mipPipelines[format];
@@ -1453,7 +1557,7 @@ export class MeshRenderer {
     };
     const prims = [...model.primitives.map((p) => ({ ...p, group: p.group || 'scene' })), ...extra];
     const materials = model.materials;
-    if (prims.some((p) => p.procId === 13 || (p.procId === 5 && (p.params?.[0] & 31) === 8))) this.#bakeNoise();
+    if (prims.some((p) => p.procId === 13 || (p.procId === 5 && ((p.params?.[0] & 31) === 8 || p.params?.[0] & 768)))) this.#bakeNoise();
     this.drawBuf = device.createBuffer({ size: Math.max(1, prims.length) * DRAW_STRIDE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const vertexBuf = (data, usage = GPUBufferUsage.VERTEX) => {
       const b = device.createBuffer({ size: Math.max(16, Math.ceil(data.byteLength / 4) * 4), usage: usage | GPUBufferUsage.COPY_DST });
@@ -1953,6 +2057,7 @@ export class MeshRenderer {
       this.surfTex = device.createTexture({ size: [1, 1, 1], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
       this.#frameGroup(); return;
     }
+    if (images.every((x) => x instanceof Packed)) { this.surfTex = packedTexture(device, images); this.#frameGroup(); return; }
     const W = images[0].width, H = images[0].height, n = images.length, format = 'rgba8unorm-srgb', mipPipeline = this.mipPipelines[format];
     const levels = Math.floor(Math.log2(Math.max(W, H))) + 1;
     const tex = device.createTexture({ size: [W, H, n], format, mipLevelCount: levels, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT });
