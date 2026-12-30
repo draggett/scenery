@@ -107,7 +107,7 @@ Twenty-eight face bones move skin but can't fold it, and the camera's face finde
 - **Come to an evening**, on whatever device you have, and say what went wrong.
 - **Follow a guide** as a newcomer and tell us where you got stuck. No newcomer has yet.
 - **Try it on Windows or Linux.** It hasn't been.
-- **Music for the park** that may be passed on: CC0, or CC BY with credit. The café and the dance floor are silent in this copy.
+- **Music for the park** that may be passed on: CC0, or CC BY with credit. This copy has one record, a Charleston of 1925: the café is silent, and so are the salsa and the street dances.
 - **Make an activity** ([tutorial](activity-tutorial.md)) **or a world** ([guide](world-guide.md)).
 - **For developers:** mute, block and report; the server's checks; the tables above with efforts in days.
 

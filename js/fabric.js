@@ -125,6 +125,6 @@ export async function wear(av, name, choices, skin = null) {
   const open = skin ? null : sourceOf(av.images[mi]); let shown = out;
   if (open?.width === T.W && open.height === T.H) { shown = new ImageData(new Uint8ClampedArray(d), T.W, T.H); for (let i = 0; i < T.part.length; i++) if (T.part[i] === PARTS.skin) shown.data[4 * i + 3] = Math.max(d[4 * i + 3], open.data[4 * i + 3]); }
   av.skinPixels = av.skinPixels.slice(); av.images = av.images.slice(); av.skinPixels[mi] = out; av.images[mi] = await bitmapOf(shown);
-  av.cacheKey += `~${JSON.stringify(choices ?? {})}`;
+  av.cacheKey = `${av.cacheKey ?? av.body}~${JSON.stringify(choices ?? {})}`;   // (a modern figure as it comes has no key of its own: all of them were one, and the second wore the first one's shape; 30 Dec)
   return av;
 }

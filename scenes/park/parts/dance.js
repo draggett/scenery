@@ -381,7 +381,8 @@ export class DanceFloor {
     const out = [];
     for (const L of this.lines) {
       const mb = L.slots.map((sl) => this.people.get(`${L.rec.seed}/${sl.i}`)).find((p) => p?.gpu && p.now);
-      if (mb) out.push({ dance: mb.now, at: L.floor.at, radius: L.floor.radius });
+      // (each their own: a track of its own, not the first dancer's; it was never heard after the shuffle came; 30 Dec)
+      if (mb) out.push({ dance: L.rec.events[L.rec.events.length - 1].dance === 'mixed' ? 'mixed' : mb.now, at: L.floor.at, radius: L.floor.radius });
     }
     return out;
   }

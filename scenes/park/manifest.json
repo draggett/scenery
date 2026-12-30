@@ -117,7 +117,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "dancers on the floor",
-      "sha256": "a132fd9ed6f4b572b8f6d2e91884a532c543faf2181f432104fe75da4ca632e2"
+      "sha256": "e10a0f35071f10c417f1242d2220e2ca09cb247117987ba419b8736624cab739"
     },
     {
       "id": "part-dance-music",
@@ -126,7 +126,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "its music",
-      "sha256": "2041a81216c846ae86772da58250472c495411fa02bd97bd6b57bf7bbc620293"
+      "sha256": "3cb4d18be3a4f90bf094c27ce3112eeb934871aec4876e27623ae4b936b63659"
     }
   ]
 }

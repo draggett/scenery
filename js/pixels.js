@@ -23,3 +23,7 @@ export const share = (x) => { if (x) SHARED.add(x); return x; };
 export const isShared = (x) => SHARED.has(x);
 export const recordSource = (bitmap, im) => { if (bitmap && im) SOURCE.set(bitmap, im); };
 export const sourceOf = (bitmap) => SOURCE.get(bitmap) || null;
+/** The skin mask (a picture's alpha) where skin is in shadow or redder, the eyes' rims, nostrils, ears (js/avatar.js FEATURES): it takes the skin tone
+ *  as all skin does, but is not plain skin: what measures a figure's skin, or tells its hair from it, leaves it out. */
+export const SHADED = 254;
+export const plainSkin = (a, over) => a > over && a !== SHADED;

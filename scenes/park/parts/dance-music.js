@@ -1,20 +1,22 @@
 /**
  * Music on the park's dance floor (Dave, 5 Dec: "add music to the dance floor that fades with distance").
- * A track to suit each dance (none in this copy yet: DANCE_TRACKS below), the track of the dance they are in, cross-faded.
+ * A track to suit each dance (few in this copy yet: DANCE_TRACKS below), the track of the dance they are in, cross-faded.
  * - Plays while someone on a floor is dancing (fading in as they start, out as they stop and walk off).
  * - Full on the floor, falling off as 1/distance past its edge and gone by REACH m; panned left or right
  *   by where the floor is from the way I face (a StereoPanner: cheap, and fine on iPhones).
  * - Shares the café music's on/off button; turned down while I or a group near me speaks.
- * - Each track is loaded only when first wanted (3-6 MB), paused while out of hearing, looped.
+ * - Each track is loaded only when first wanted (2-5 MB), paused while out of hearing, looped.
  * - Web Audio gain nodes (an <audio>'s volume cannot be set on iPhones), started on a tap or key press.
  */
 const DIR = 'data/music/';
 export const DANCE_TRACKS = {
-  // the first copy's music may not be passed on as files: none for now. One each, CC0 or CC BY with credit, in data/music/:
-  //   swing (the Charleston), salsa, funk (the others), disco (each their own): { file, title, by }
+  // a record of 1925, in the public domain, for the Charleston and when each dances their own. Wanted, CC0 or CC BY with credit, in data/music/:
+  //   salsa, and funk (the other dances): { file, title, by }
+  swing: { file: 'whiteman-charleston-1925.mp3', title: 'Charleston', by: 'Paul Whiteman and his Orchestra, 1925' },
+  own: { file: 'whiteman-charleston-1925.mp3', title: 'Charleston', by: 'Paul Whiteman and his Orchestra, 1925' }
 };
 /** The track for a dance (an id from DANCES, or 'mixed'). */
-export const trackFor = (dance) => (dance === 'dance_cmu_charleston' ? 'swing' : dance === 'dance_cmu_salsa' ? 'salsa' : dance === 'mixed' ? 'disco' : 'funk');
+export const trackFor = (dance) => (dance === 'dance_cmu_charleston' ? 'swing' : dance === 'dance_cmu_salsa' ? 'salsa' : dance === 'mixed' ? 'own' : 'funk');
 
 const LEVEL = 0.32, DUCKED = 0.45, REACH = 40;
 

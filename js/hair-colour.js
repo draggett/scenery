@@ -7,6 +7,7 @@
 // texels of card triangles at the eyes are left out. On the head texture only the scalp is touched
 // (above the brows, by the step A anchors), and there only what the skin mask does not call skin.
 
+import { plainSkin } from './pixels.js';
 import { anchorPoint } from './head-anchors.js';
 import { decodeOctNormal, encodeOctNormal } from './splat-format.js';
 
@@ -114,7 +115,7 @@ export function recolourHair(av, anchors, target, head = null, opts = {}) {
     const hr = [[], [], []], sr = [[], [], []];
     for (let i = 0; i < W * H; i += 2) {
       if (cmap[i] > 0.9) for (let c = 0; c < 3; c++) hr[c].push(LIN[own[i * 4 + c]]);
-      else if (own[i * 4 + 3] > 240 && cmap[i] === 0) for (let c = 0; c < 3; c++) sr[c].push(LIN[own[i * 4 + c]]);
+      else if (plainSkin(own[i * 4 + 3], 240) && cmap[i] === 0) for (let c = 0; c < 3; c++) sr[c].push(LIN[own[i * 4 + c]]);
     }
     let hairC = hr[0].length ? hr.map(med) : null, skinC = sr[0].length ? sr.map(med) : null;
     // the sides and scalp of the head texture, by height and across (headFrame), per texel
@@ -176,7 +177,7 @@ fill ? u - hairLine(z) : 0];
     // from how much the skin itself varies (the plain skin's own 90th percentile)
     // the skin's own colour from the face itself (cheeks, forehead): the mask, relaxed for the tint,
     // also takes stubble, which made brownish sideburns look like skin
-    { const cs = [[], [], []]; for (let i = 0; i < W * H; i += 2) if (core[i] && own[i * 4 + 3] > 240 && cmap[i] === 0) for (let c = 0; c < 3; c++) cs[c].push(LIN[own[i * 4 + c]]); if (cs[0].length > 200) skinC = cs.map(med); }
+    { const cs = [[], [], []]; for (let i = 0; i < W * H; i += 2) if (core[i] && plainSkin(own[i * 4 + 3], 240) && cmap[i] === 0) for (let c = 0; c < 3; c++) cs[c].push(LIN[own[i * 4 + c]]); if (cs[0].length > 200) skinC = cs.map(med); }
     // fair painted hair (the sports woman's ginger, 0.62 of her skin's brightness): told from skin by its hue, for it has far less blue (26 Dec)
     const blue = (c) => c[2] / (c[0] + c[1] + c[2] + 1e-6), fair = () => lum(...hairC) < 0.75 * lum(...skinC) && blue(hairC) < 0.7 * blue(skinC);
     if (paintedOnly) {
@@ -189,7 +190,7 @@ fill ? u - hairLine(z) : 0];
     // (the search is already only scalp, sides and back, so the bar is low: from the face skin's own 30th
     // percentile, fully hair by its 60th; at its 90th, ginger hair close in colour to the skin passed as skin)
     let d0 = 0.1, d1 = 0.2;
-    if (sk) { const ds = []; for (let i = 0; i < W * H; i += 3) if (core[i] && own[i * 4 + 3] > 240 && cmap[i] === 0) ds.push(dsk(i)); ds.sort((a, b) => a - b); if (ds.length) { d0 = ds[Math.floor(ds.length * 0.3)]; d1 = Math.max(d0 + 0.05, ds[Math.floor(ds.length * 0.6)]); } }
+    if (sk) { const ds = []; for (let i = 0; i < W * H; i += 3) if (core[i] && plainSkin(own[i * 4 + 3], 240) && cmap[i] === 0) ds.push(dsk(i)); ds.sort((a, b) => a - b); if (ds.length) { d0 = ds[Math.floor(ds.length * 0.3)]; d1 = Math.max(d0 + 0.05, ds[Math.floor(ds.length * 0.6)]); } }
     const hairish = (i) => (sk ? Math.max(0, Math.min(1, (dsk(i) - d0) / (d1 - d0))) : 1);
     // (the colour's say alone, everywhere: tools/bald-heads.mjs picks the hair to rebuild by it and shape)
     if (opts.paintMap) for (let i = 0; i < W * H; i++) opts.paintMap[i] = sk ? dsk(i) : -1;   // (raw distance from the skin colour)
@@ -308,7 +309,7 @@ fill ? u - hairLine(z) : 0];
     // mask so the tint applies as on the neck
     if (opts.bald) {
       const ns = [[], [], []];
-      for (let i = 0; i < N; i += 2) if (neckT[i] && own[i * 4 + 3] > 240) for (let c = 0; c < 3; c++) ns[c].push(own[i * 4 + c]);
+      for (let i = 0; i < N; i += 2) if (neckT[i] && plainSkin(own[i * 4 + 3], 240)) for (let c = 0; c < 3; c++) ns[c].push(own[i * 4 + c]);
       const neck = ns[0].length > 50 ? ns.map(med) : skinC ? skinC.map((x) => enc(x)) : [200, 160, 140];
       // and every texel of the head's moved vertices (its bald shape, data/bald-heads.json): hair volume
       // pulled in onto the skull, some of it down the sides of the face, must not keep its hair paint
@@ -559,7 +560,7 @@ export function hairCover(mesh, anchors, P, W, H, hairline = null) {
 export function bareScalp(av, img, before, after) {
   const d = img.data, n = before.length;
   const cs = [[], [], []];
-  for (let i = 0; i < n; i += 3) if (d[i * 4 + 3] > 230 && before[i] === 0 && after[i] === 0) for (let c = 0; c < 3; c++) cs[c].push(d[i * 4 + c]);
+  for (let i = 0; i < n; i += 3) if (plainSkin(d[i * 4 + 3], 230) && before[i] === 0 && after[i] === 0) for (let c = 0; c < 3; c++) cs[c].push(d[i * 4 + c]);
   if (!cs[0].length) return;
   const med = cs.map((a) => { a.sort((x, y) => x - y); return a[a.length >> 1]; });
   for (let i = 0; i < n; i++) {

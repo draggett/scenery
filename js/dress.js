@@ -7,7 +7,7 @@
  * the line; a strip joins the two; and one picture serves both, the mannequin's neck in it brought to the other's skin tone.
  */
 import { Avatar, eachTexel } from './avatar.js';
-import { bitmapOf, sourceOf } from './pixels.js';
+import { bitmapOf, sourceOf, plainSkin } from './pixels.js';
 import { invert } from './mat4.js';
 import { wear } from './fabric.js';
 import { dressedHead } from './face-bake3.js';
@@ -149,15 +149,15 @@ export async function putHead(av, donor, { collar = 0, painted = false } = {}) {
   eachTexel(A, ha, W, H, (vs) => neck(vs, A.position), (k, x, y, z) => { nape[k >> 2] = ease((y - CENTRE) / 0.03); const f = fAt(x, y, z); if (f <= 0.03 && LF[k >> 2] < -8) LF[k >> 2] = f - 1; });   // (stored less 1: -9 is nothing there)
   // (the tone: donor to mannequin, where both show skin just above the line, in 24 columns across the picture, then evened out)
   const NC = 24, cols = Array.from({ length: NC }, () => [[], [], []]), all = [[], [], []];
-  for (let i = 0; i < W * H; i++) if (HF[i] > 0.006 && HF[i] < 0.045 && o[4 * i + 3] > 170 && u[4 * i + 3] > 235) { const c = Math.floor(((i % W) / W) * NC); for (let k = 0; k < 3; k++) { const q = (o[4 * i + k] + 1) / (u[4 * i + k] + 1); cols[c][k].push(q); all[k].push(q); } }
+  for (let i = 0; i < W * H; i++) if (HF[i] > 0.006 && HF[i] < 0.045 && o[4 * i + 3] > 170 && plainSkin(u[4 * i + 3], 235)) { const c = Math.floor(((i % W) / W) * NC); for (let k = 0; k < 3; k++) { const q = (o[4 * i + k] + 1) / (u[4 * i + k] + 1); cols[c][k].push(q); all[k].push(q); } }
   const lum = (i) => 0.3 * o[4 * i] + 0.59 * o[4 * i + 1] + 0.11 * o[4 * i + 2], lq = [];
-  for (let i = 0; i < W * H; i += 5) if (HF[i] > 0.006 && o[4 * i + 3] > 235) lq.push(lum(i));
+  for (let i = 0; i < W * H; i += 5) if (HF[i] > 0.006 && plainSkin(o[4 * i + 3], 235)) lq.push(lum(i));
   const med = (q) => { q.sort((x, y) => x - y); return q[q.length >> 1]; }, tone = all.map((q) => (q.length ? med(q) : 1)), skinLum = lq.length ? med(lq) : 160;
   let G = cols.map((c) => c.map((q, k) => (q.length > 60 ? Math.min(1.3 * tone[k], Math.max(0.7 * tone[k], med(q))) : tone[k])));
   for (let n = 0; n < 3; n++) G = G.map((g, i) => g.map((q, k) => 0.5 * q + 0.25 * ((G[i - 1] ?? G[NC - 1])[k] + (G[i + 1] ?? G[0])[k])));
   // (a modern figure's own hair, painted down its nape: skin instead)
   if (!av.outfit) {
-    const sk = [0, 1, 2].map((k) => { const q = []; for (let i = 0; i < W * H; i += 5) if (HF[i] > 0.006 && o[4 * i + 3] > 235) q.push(o[4 * i + k]); return (q.length ? med(q) : 160) / tone[k]; }), sl = 0.3 * sk[0] + 0.59 * sk[1] + 0.11 * sk[2];
+    const sk = [0, 1, 2].map((k) => { const q = []; for (let i = 0; i < W * H; i += 5) if (HF[i] > 0.006 && plainSkin(o[4 * i + 3], 235)) q.push(o[4 * i + k]); return (q.length ? med(q) : 160) / tone[k]; }), sl = 0.3 * sk[0] + 0.59 * sk[1] + 0.11 * sk[2];
     for (let i = 0; i < W * H; i++) if (HF[i] > -8 || LF[i] > -8) { const l = 0.3 * u[4 * i] + 0.59 * u[4 * i + 1] + 0.11 * u[4 * i + 2], m = Math.max(nape[i], 1 - ease((l / sl - 0.5) / 0.3)); if (m) { for (let k = 0; k < 3; k++) u[4 * i + k] += (0.85 * sk[k] - u[4 * i + k]) * m; } u[4 * i + 3] = 255; }   // (all of it open to the skin tone: in the collar's shadow it had stayed its own orange beside a pale face; Dave, 26 Dec)
   }
   for (let i = 0; i < W * H; i++) {
@@ -176,7 +176,7 @@ export async function putHead(av, donor, { collar = 0, painted = false } = {}) {
   av.mesh = { ...A, __warpGraph: undefined, ...(donor.bald && { baldUV: D.baldUV, baldSeam: (D.baldSeam ?? []).map((v) => v + off), donorMask: D.donorMask, donorGain: D.donorGain }), garmentEnd: A.V, V, I: index.length, position, normal, uv, boneIdx, weights, index, materials, ...(A.fitPosition && { fitPosition: (() => { const F = position.slice(); F.set(A.fitPosition); return F; })() }) };
   av.images = images; av.skinPixels = pix; av.cardPixels = cp; av.skinRef = donor.skinRef; av.headBare = undefined; av.neckCloth = neckCloth;   // (nothing painted on this head but the collar)
   av.headFrom = av.base = donor.body; av.bald = donor.bald; av.headShift = materials[ha].first - HD.first;   // (whose head it is: its landmarks and anchors)
-  return { line, tone, skin: [0, 1, 2].map((k) => { const q = []; for (let i = 0; i < W * H; i += 5) if (HF[i] > 0.006 && own.data[4 * i + 3] > 235) q.push(own.data[4 * i + k]); return q.length ? med(q) : 170; }), grow, rings: [lo.length, hi.length], strip: strip.length / 3 };
+  return { line, tone, skin: [0, 1, 2].map((k) => { const q = []; for (let i = 0; i < W * H; i += 5) if (HF[i] > 0.006 && plainSkin(own.data[4 * i + 3], 235)) q.push(own.data[4 * i + k]); return q.length ? med(q) : 170; }), grow, rings: [lo.length, hi.length], strip: strip.length / 3 };
 }
 
 /**

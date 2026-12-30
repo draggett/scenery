@@ -5,7 +5,7 @@
 // keeps the avatar's placement (feet on the floor at `pos`, facing `yaw`, 0 = +z).
 
 import { Lap } from './lap.js';
-import { bitmapOf, made, share } from './pixels.js';
+import { bitmapOf, made, share, SHADED } from './pixels.js';
 import { decodeAnimFile, createPose, resetPose, bindClip, sampleClip, mixPose, computeSkinMatrices, createSkinScratch, encodeOctNormal } from './splat-format.js';
 import { Rig } from './pose-tools.js';
 import * as TA from './table-arms.js';
@@ -237,11 +237,10 @@ export function decodeMeshFile(buf) {
  */
 const SKIN = new Map();
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const PART_SKIN = 215;                                     // (how far the lips, eyes' rims, nostrils and the like take the skin tone, of 255)
 // Where they are in a head's picture (the heads share one layout): the middle, across and down, half the width and height; how dark, of the skin's
-// brightness, is left out; how much less red than the skin it may be. On fair figures only: a light tone would bleach a dark one's brows and turn the lips lilac
-const FEATURES = [[0.497, 0.409, 0.064, 0.034, 0.2, 0.03], [0.431, 0.284, 0.06, 0.032, 0.05, 0.03], [0.567, 0.284, 0.06, 0.032, 0.05, 0.03], [0.497, 0.36, 0.05, 0.024, 0.05, 0.03],
-  [0.499, 0.32, 0.125, 0.14, 0.02, 0.05], [0.24, 0.37, 0.05, 0.075, 0.04, 0], [0.757, 0.37, 0.05, 0.075, 0.04, 0], [0.5, 0.54, 0.32, 0.11, 0.04, 0]];   // (the face with its brows, the ears, the neck)
+// brightness, is left out; how much less red than the skin it may be; how far it takes the skin tone, of 255. On fair figures only: a light tone would bleach a dark one's brows and turn the lips lilac
+const FEATURES = [[0.497, 0.409, 0.064, 0.034, 0.2, 0.03, 215], [0.431, 0.284, 0.06, 0.032, 0.05, 0.03, SHADED], [0.567, 0.284, 0.06, 0.032, 0.05, 0.03, SHADED], [0.497, 0.36, 0.05, 0.024, 0.05, 0.03, SHADED],
+  [0.499, 0.32, 0.125, 0.14, 0.02, 0.05, SHADED], [0.385, 0.247, 0.06, 0.036, 0.02, 0.05, SHADED], [0.613, 0.247, 0.06, 0.036, 0.02, 0.05, SHADED], [0.24, 0.37, 0.05, 0.075, 0.04, 0, SHADED], [0.757, 0.37, 0.05, 0.075, 0.04, 0, SHADED], [0.5, 0.54, 0.32, 0.11, 0.04, 0, SHADED]];   // (the face, the brows' outer ends, the ears, the neck)
 // figures whose face patch differs in hue from the skin round it: the hue evened out over the skin (each
 // texel's chromaticity toward its neighbourhood's), its brightness kept (Dave, 4 Dec: man: denim jacket's
 // face showed a hard colour step on each cheek under a lighter skin tone)
@@ -331,12 +330,13 @@ async function skinTextures(mesh, body = '') {
       for (let x = 0; x < W; x++) { let acc = 0; for (let y = -R; y < H + R; y++) { if (y + R < H) acc += t[(y + R) * W + x]; if (y - R - 1 >= 0) acc -= t[(y - R - 1) * W + x]; if (y >= 0 && y < H) f[y * W + x] = acc / ((2 * R + 1) * (2 * R + 1)); } }
       for (let i = 0; i < W * H; i++) a[i * 4 + 3] = Math.max(a[i * 4 + 3], Math.round(255 * Math.min(1, Math.max(0, f[i] * 1.4 - 0.25))));
       // the lips, the eyes' rims and the nostrils too, redder than the mask's hue or in shadow: left out, they stayed pink and pale on a dark face (Dave,
-      // 30 Dec). Most of the way, so that they keep some of their own colour, and below what is taken for plain skin elsewhere (220 and up:
-      // js/face-bake3.js, hair-colour.js). What is darkest, the lashes, stays out
-      for (const [cu, cv, ru, rv, dark, less] of refLum > 0.2 ? FEATURES : []) for (let y = Math.floor((cv - rv) * H); y < (cv + rv) * H; y++) for (let x = Math.floor((cu - ru) * W); x < (cu + ru) * W; x++) {
-        const k = 4 * (y * W + x), e = Math.hypot((x / W - cu) / ru, (y / H - cv) / rv); if (e >= 1 || a[k + 3] >= PART_SKIN) continue;
+      // 30 Dec). The lips most of the way, so that they keep some of their own colour, and below what is taken for plain skin elsewhere (220 and up:
+      // js/face-bake3.js, hair-colour.js); the rest all the way, with a mark of its own (js/pixels.js SHADED): at the lips' 84 % they were twice as light as the darkest skin round them, orange-brown
+      // (Dave, 30 Dec). What is darkest, the lashes, stays out
+      for (const [cu, cv, ru, rv, dark, less, part] of refLum > 0.2 ? FEATURES : []) for (let y = Math.floor((cv - rv) * H); y < (cv + rv) * H; y++) for (let x = Math.floor((cu - ru) * W); x < (cu + ru) * W; x++) {
+        const k = 4 * (y * W + x), e = Math.hypot((x / W - cu) / ru, (y / H - cv) / rv); if (e >= 1 || a[k + 3] >= part) continue;
         const r = lin(a[k] / 255), g = lin(a[k + 1] / 255), b = lin(a[k + 2] / 255), sum = r + g + b + 1e-6, c01 = (q) => Math.min(1, Math.max(0, q));
-        a[k + 3] = Math.max(a[k + 3], Math.round(PART_SKIN * c01((1 - e) / 0.2) * c01((r / sum - rc + less) / 0.03) * c01((sum / 3 / refLum - dark) / (0.75 * dark))));
+        a[k + 3] = Math.max(a[k + 3], Math.round(part * c01((1 - e) / 0.2) * c01((r / sum - rc + less) / 0.03) * c01((sum / 3 / refLum - dark) / (0.75 * dark))));
       }
     }
     // straight from the pixel data: a canvas would premultiply, losing the colour where the mask is 0

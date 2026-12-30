@@ -68,7 +68,7 @@ export async function putKept(store, key, value, copied = false) {
 
 // ---- baked textures: {material index: ImageBitmap}, kept as their raw pixels (their alpha is the skin
 // tint's mask, with colour where it is 0: a canvas, premultiplying, would lose it)
-const BAKE_FILES = ['js/face-texture.js', 'js/face-3d.js', 'js/head-warp.js', 'js/face-bake3.js', 'js/my-face.js', 'js/head-marks.js', 'js/face-fixes.js', 'js/hair-head.js', 'js/strand-hair.js', 'js/hair-colour.js',
+const BAKE_FILES = ['js/face-texture.js', 'js/face-3d.js', 'js/head-warp.js', 'js/face-bake3.js', 'js/my-face.js', 'js/head-marks.js', 'js/face-fixes.js', 'js/hair-head.js', 'js/strand-hair.js', 'js/hair-colour.js', 'js/pixels.js',
   'js/head-shape.js', 'js/avatar.js', 'js/dress.js', 'js/fabric.js', 'js/bake-cache.js', 'data/head-landmarks.json', 'data/head-anchors.json', 'data/hair-paint.json',
   'data/bald-donor.json', 'data/bald-heads.json'];
 export const bakeVersion = () => filesVersion(BAKE_FILES);

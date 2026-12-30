@@ -20,7 +20,7 @@
 // Dave's face was lit by his monitor, a blue cast, 3 Dec). The avatar's own brows and beard are erased
 // to skin first (face-texture.js eraseHair).
 
-import { bitmapOf } from './pixels.js';
+import { bitmapOf, plainSkin } from './pixels.js';
 import { eraseHair, inside, tps, OVAL, EYES, MOUTH_IN } from './face-texture.js';
 import { applyMarks } from './head-marks.js';
 import { applyFixes } from './face-fixes.js';
@@ -345,12 +345,12 @@ export async function bakeFace3d(av, data, anchors, Q, rec, photos, tint = null,
   // renderer shades them again: the face came out too dark above the eyes, Dave, 3 Dec)
   const lumOf = (o) => 0.2126 * LIN[base.data[o]] + 0.7152 * LIN[base.data[o + 1]] + 0.0722 * LIN[base.data[o + 2]];
   const ls = [];
-  for (let y = 0; y < BH; y += 2) for (let x = 0; x < BW; x += 2) { const o = ((y + by0) * W + (x + bx0)) * 4; if (base.data[o + 3] >= 220) ls.push(lumOf(o)); }
+  for (let y = 0; y < BH; y += 2) for (let x = 0; x < BW; x += 2) { const o = ((y + by0) * W + (x + bx0)) * 4; if (plainSkin(base.data[o + 3], 219)) ls.push(lumOf(o)); }
   ls.sort((a2, b2) => a2 - b2);
   const lumMed = ls.length ? ls[ls.length >> 1] : 0;
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
     const o = ((y + by0) * W + (x + bx0)) * 4, a = base.data[o + 3];
-    if (a < 220 || lumOf(o) < 0.85 * lumMed) continue;     // plain, unshaded skin only
+    if (!plainSkin(a, 219) || lumOf(o) < 0.85 * lumMed) continue;     // plain, unshaded skin only
     const i = (y * BW + x) * 4;
     af[i] = LIN[base.data[o]] * tn[0]; af[i + 1] = LIN[base.data[o + 1]] * tn[1]; af[i + 2] = LIN[base.data[o + 2]] * tn[2]; af[i + 3] = 1;
   }
@@ -379,7 +379,7 @@ export async function bakeFace3d(av, data, anchors, Q, rec, photos, tint = null,
   const A = [0, 0, 0], B = [0, 0, 0];
   let n = 0;
   for (const [o, w, cc] of blend) {
-    if (w < 0.6 || base.data[o + 3] < 220) continue;
+    if (w < 0.6 || !plainSkin(base.data[o + 3], 219)) continue;
     for (let c = 0; c < 3; c++) { A[c] += LIN[base.data[o + c]] * tn[c]; B[c] += cc[c]; }
     n++;
   }
