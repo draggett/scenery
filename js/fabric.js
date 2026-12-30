@@ -4,7 +4,7 @@
  * folds and seams shade it; a fabric is a rule in centimetres on the cloth, so it is the same size on every garment; a colour or two finish it.
  */
 import { eachTexel } from './avatar.js';
-import { bitmapOf, made } from './pixels.js';
+import { bitmapOf, made, sourceOf } from './pixels.js';
 import { invert } from './mat4.js';
 import { skirtPattern } from './skirt.js';
 
@@ -120,7 +120,11 @@ export async function wear(av, name, choices, skin = null) {
       if (pick[1]) av.outfit = { ...av.outfit, skirt: { ...K, like: K.like ?? K, colour: pick[1].a.map((c) => (c / 255) ** 2.2) } };
     }
   }
-  av.skinPixels = av.skinPixels.slice(); av.images = av.images.slice(); av.skinPixels[mi] = out; av.images[mi] = await bitmapOf(out);
+  // (with their own head on, the skin painted with the clothes stays open to the skin tone, as js/avatar.js openSkin drew it: the monk's, groom's and alewife's
+  // hands had kept their own colour; Dave, 30 Dec. skinPixels still tells the painted from the bare)
+  const open = skin ? null : sourceOf(av.images[mi]); let shown = out;
+  if (open?.width === T.W && open.height === T.H) { shown = new ImageData(new Uint8ClampedArray(d), T.W, T.H); for (let i = 0; i < T.part.length; i++) if (T.part[i] === PARTS.skin) shown.data[4 * i + 3] = Math.max(d[4 * i + 3], open.data[4 * i + 3]); }
+  av.skinPixels = av.skinPixels.slice(); av.images = av.images.slice(); av.skinPixels[mi] = out; av.images[mi] = await bitmapOf(shown);
   av.cacheKey += `~${JSON.stringify(choices ?? {})}`;
   return av;
 }

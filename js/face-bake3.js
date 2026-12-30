@@ -71,7 +71,7 @@ export function dressedHead(bare, dressed, beard = false) {
     if (D[o] === B[b] && D[o + 1] === B[b + 1] && D[o + 2] === B[b + 2]) { base.data[o + 3] = B[b + 3]; continue; }
     const R = D[o], G = D[o + 1], L = D[o + 2], skinlike = R > 110 && R > 1.12 * G && G > 1.02 * L;
     const same = [0, 1, 2].every((c) => Math.abs(Math.log((D[o + c] + 8) / (B[b + c] + 8)) - med[c]) < 0.3);
-    if (skinlike) base.data[o + 3] = same ? B[b + 3] : 255; else if (!same) keep[k] = 1;   // (neither: the eyes, brows and lips as they were)
+    if (same) base.data[o + 3] = B[b + 3]; else if (skinlike) base.data[o + 3] = 255; else keep[k] = 1;   // (the eyes' rims, brows and lips as the bare head has them)
   }
   // (specks of it left out: strays of hair at the temples, not clothes)
   const seen = new Uint8Array(W * H), least = (W * H) / 1500;
