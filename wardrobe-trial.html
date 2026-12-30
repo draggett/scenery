@@ -5,7 +5,7 @@
   :root { color-scheme: dark; } body { margin: 0; background: #1d2126; color: #e5e7eb; font: 15px/1.4 system-ui, sans-serif; display: flex; height: 100vh; }
   #panel { width: 300px; padding: 16px; box-sizing: border-box; overflow: auto; background: #14181d; flex: none; } h1 { font-size: 18px; margin: 0 0 8px; } p { color: #9ca3af; font-size: 13px; }
   label { display: block; margin: 10px 0; } select, input[type=color] { width: 100%; margin-top: 3px; font: inherit; } .cols { gap: 6px; } #stage { flex: 1; position: relative; min-width: 0; } canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-  #status { position: absolute; left: 12px; top: 10px; color: #cbd5e1; }
+  button { width: 100%; font: inherit; padding: 6px; } #status { position: absolute; left: 12px; top: 10px; color: #cbd5e1; }
   @media (max-width: 700px) { body { flex-direction: column-reverse; } #panel { width: 100%; height: 45vh; } }
 </style></head><body>
 <div id="panel"><h1>Wardrobe trial</h1>
@@ -23,6 +23,8 @@
 <label>Knees when bending <select id="knees"><option value="in">at most 30 cm apart (new)</option><option value="">as filmed</option></select></label>
 <label>Skirt made of <select id="cloth"><option value="sheet">a sheet of cloth (new)</option><option value="verlet">hanging strands (as in the castle)</option></select></label>
 <label>Moving <select id="clip"><option value="style_neutral">standing</option><option value="walk_neutral">walking</option><option value="crouch_idle">crouching</option><option value="style_proud">proud</option><option value="style_waving">waving</option><option value="cmu_bend_pickup">bending down</option><option value="lib_sit_chair_idle_look_around">sitting</option><option value="lib_idle_look_around_01">looking round</option><option value="crouch_in">getting down</option><option value="">rest</option></select></label>
+<label>For Blender and other tools <select id="with"><option value="one">with this movement</option><option value="all">with all these movements</option><option value="">without movement</option></select></label>
+<button id="save">Save as glTF (.glb)</button><p id="saved"></p>
 </div>
 <div id="stage"><canvas id="gpu"></canvas><div id="status"></div></div>
 <script type="module">
@@ -37,6 +39,9 @@ import { HATS, loadHat, fitHat } from './js/hats.js';
 import { HAIR_COLOURS, hairOffSkin, hairTarget, recolourHair } from './js/hair-colour.js';
 import { HAIR_STYLES, StrandHair, drapeCover, drapeStreaks } from './js/hair-head.js';
 import { lookAt, perspective, multiply } from './js/mat4.js';
+import { bitmapOf } from './js/pixels.js';
+import { figureGlb } from './js/gltf-export.js';
+import { clipCredits, figureCredits } from './js/gltf-credits.js';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 const TEMPLATES = WARDROBE;
 const group = (label, options) => { const g = document.createElement('optgroup'); g.label = label; g.append(...options); return g; };
@@ -78,8 +83,8 @@ function keep(views) { const f = views[0].f || focalAt(views, 50); views.forEach
 const anchorsOf = async (av) => { const N = (await measures)[1], own = !av.headFrom && N[av.body], b = own || N[av.base]; return own || !av.headShift || !b ? b?.anchors : b.anchors.map((a) => a && [a[0] + av.headShift, ...a.slice(1)]); };
 for (const [k, h] of Object.entries(HATS)) $('hat').add(new Option(h.label, k));
 async function putHat() {
-  const s = S, name = $('hat').value; if (!s) return; if (!name || name === 'none') { R.setHat(s.h, null); await putStrands(s); return; }
-  try { const hat = await loadHat(name), a = await anchorsOf(s.av); if (S === s && a) { const fit = fitHat(s.av, a, s.av.ownPositions || s.av.mesh.position, name, hat); R.setHat(s.h, fit, hat.image); await putStrands(s, fit && ((p) => fit.above(p) > 0)); } } catch (e) { console.warn('hat', e); }
+  const s = S, name = $('hat').value; if (!s) return; s.hat = null; if (!name || name === 'none') { R.setHat(s.h, null); await putStrands(s); return; }
+  try { const hat = await loadHat(name), a = await anchorsOf(s.av); if (S === s && a) { const fit = fitHat(s.av, a, s.av.ownPositions || s.av.mesh.position, name, hat); s.hat = fit && { fit, image: hat.image, name }; R.setHat(s.h, fit, hat.image); await putStrands(s, fit && ((p) => fit.above(p) > 0)); } } catch (e) { console.warn('hat', e); }
 }
 $('hat').onchange = putHat;
 async function putFace(av) {
@@ -95,7 +100,7 @@ for (const [k, s] of Object.entries(HAIR_STYLES)) $('style').add(new Option(s.la
 for (const [n] of HAIR_COLOURS) $('hair').add(new Option(n === 'own' ? 'its own' : n, n));
 const strands = new StrandHair(R), styleOf = () => ($('style').value === 'own' ? null : $('style').value), LINE = 1.25;   // (LINE: where strands start on the forehead, as in the game)
 const strandColour = (s) => hairTarget($('hair').value, +$('light').value) ?? HAIR_STYLES[s].colour ?? [0.07, 0.04, 0.02];
-const bitmap = (im) => createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+const bitmap = bitmapOf;   // (its pixels remembered: read back from the bitmap, what the skin's mask leaves out is black)
 async function putHair(av) {
   const a = await anchorsOf(av); if (!a) return; const style = styleOf(), col = hairTarget($('hair').value, +$('light').value), face = av.ownImages?.info?.image, next = { ...(av.ownImages ?? {}) };
   const copy = (im) => new ImageData(new Uint8ClampedArray(im.data), im.width, im.height), P = av.ownPositions || av.mesh.position;
@@ -142,6 +147,20 @@ $('face').onchange = $('cloth').onchange = make; $('knees').onchange = () => { i
 }
 const menOnly = () => { const w = TEMPLATES[$('template').value].women; for (const o of $('clip').querySelectorAll('[data-men]')) { o.hidden = o.disabled = !!w; if (w && o.selected) $('clip').value = 'style_neutral'; } };
 $('clip').onchange = () => busy ? null : S?.av.setClip($('clip').value || null).then(() => { $('status').textContent = ''; S.av.t0 = performance.now() / 1000; }).catch((e) => { $('status').textContent = e.message; });
+// --- saved as glTF (Dave, 30 Dec: "Yes, start on the glTF export"), as it is dressed now; a movement only where its licence is known to let it be passed on
+async function glb() {
+  const { av, h, hat } = S, want = $('with').value, opts = [...$('clip').options].filter((o) => o.value && !o.disabled && (want === 'all' || (want && o.selected))), out = [], left = [], from = new Set();
+  for (const o of opts) { const c = await clipCredits(o.value); if (!c) { left.push(o.text); continue; } try { const { clip, foot } = await av.clipSet(o.value); out.push({ name: o.text, clip, foot, extras: { credit: c.credit, licence: c.licence } }); from.add(c.source); } catch { left.push(o.text); } }
+  const own = !!av.ownPositions, r = await figureGlb(av, { name: $('template').selectedOptions[0].text, clips: out, tint: h.tint, hat, ...await figureCredits(from, own) });
+  return { ...r, clips: out.length, left, own, strands: av.bald && !!HAIR_STYLES[styleOf()] };
+}
+$('save').onclick = async () => {
+  if (!S || busy) return; const b = $('save'); b.disabled = true; $('saved').textContent = 'making the file…';
+  try {
+    const r = await glb(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.glb], { type: 'model/gltf-binary' })); a.download = `${$('template').value}.glb`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $('saved').textContent = [`Saved ${a.download}: ${(r.glb.length / 1e6).toFixed(1)} MB, ${r.triangles} triangles, ${r.clips === 1 ? 'one movement' : `${r.clips} movements`}. Its credits are in the file.`, r.left.length && `Left out, as they may not be passed on: ${r.left.join(', ')}.`, r.strands && 'The strands of hair are left out: the head is bald in the file.', r.own && 'It has your own face: share it only if you mean to.'].filter(Boolean).join(' ');
+  } catch (e) { console.error(e); $('saved').textContent = `That didn't work: ${e.message}`; } finally { b.disabled = false; }
+};
 canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove = (e) => { if (!e.buttons) return; V.yaw -= e.movementX * 0.008; V.pitch = Math.max(-0.6, Math.min(1.2, V.pitch + e.movementY * 0.006)); };
 canvas.onwheel = (e) => { e.preventDefault(); V.dist = Math.max(0.5, Math.min(6, V.dist * Math.exp(e.deltaY * 0.0015))); V.at[1] = V.dist < 1.6 ? 1.05 + 0.52 * (1.6 - V.dist) / 1.1 : 1.05; };
@@ -155,5 +174,5 @@ function frame(now) {
   R.updateAvatar(S.h, 0, [0, 0]); strands.update(dt, eye, h / (2 * Math.tan(0.3))); R.render({ eye, view, proj, vp: multiply(proj, view) });
 }
 requestAnimationFrame(frame);
-window.__w = { rows, putFace, set S(v) { S = v; }, get S() { return S; }, V, R, make, look }; await make();
+window.__w = { glb, rows, putFace, set S(v) { S = v; }, get S() { return S; }, V, R, make, look }; await make();
 </script></body></html>

@@ -46,6 +46,20 @@ A bone, 172 bytes: `i32` parent (−1: none); at rest, its place `f32[3]`, turn 
 - **Only what differs from the figure at rest is kept.** The rest stays as the figure has it.
 - Between two frames, turns are blended straight and made a unit again: signs are kept steady from frame to frame.
 
+## Out to other tools: glTF
+
+`wardrobe-trial.html` has **Save as glTF (.glb)**: the figure as it is dressed, with its hat, skin tone and hair colour, and one movement, all those on the page's list, or none. Blender opens it with File > Import > glTF 2.0; each movement is an action. The code is `js/gltf-export.js`: `writeGlb` works from plain data, in Node too.
+
+It is plain glTF 2.0, without extensions, in metres, y up, the feet on y = 0. What differs from the figure in our pages:
+
+- **The skirt isn't simulated.** It is hung once, and then follows the skin nearest it. Put a cloth simulation on it in Blender for more.
+- **Strands of hair are left out**; hair made of cards is there.
+- Under a gown to the floor, the legs aren't there either.
+- Credits and licences are in the file (`asset.copyright`, `asset.extras`; a movement's in its own `extras`). A movement whose licence isn't known to allow it is left out, and the page says so.
+- With your own face on it, the file holds your likeness.
+
+The other way, from glTF into the project, isn't made yet: clothes, faces, hair and seats all count on Rocketbox's skeleton.
+
 ## The 22 joints in between
 
 Recordings from different makers go to one plain skeleton first (`py/figures/retarget.py`, `CANONICAL`), then to the figures': hips, three of the spine, neck, head; on each side shoulder, upper arm, forearm, hand, thigh, calf, foot, toe. It stands in a T, faces +z, 0.95 m at the hips. Its clips are `.anim.bin` too, with those names.

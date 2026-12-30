@@ -146,6 +146,10 @@ Ours from elsewhere can be made again: `py/retarget_dances.py` and `py/retarget_
 
 **Licences decide.** Many collections forbid changed copies or commercial use, and putting a recording on another skeleton *is* a changed copy. Dances made from videos often carry the video's terms, too. If you can't find a clear yes, don't use it: make the movement in the pose tool.
 
+## Out to Blender
+
+`wardrobe-trial.html` saves any figure, dressed, with its movements, as glTF: see `formats.md`. It is the way to look at one closely, to make a picture of it, or to use it elsewhere.
+
 ## Likenesses
 
 A figure must not be made to look like a real person without that person's consent. A captured face stays with its owner, in their browser.
