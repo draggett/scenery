@@ -7,6 +7,7 @@
   "noun": "park",
   "title": "Park",
   "wear": "modern",
+  "portal": { "at": [11.5, -31], "yaw": -117, "out": 1, "look": [17, -25] },
   "lobby": { "at": [0, 0, -35.2], "yaw": 0 },
   "parts": [{ "part": "dancing" }]
  },

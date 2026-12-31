@@ -46,6 +46,7 @@ All optional.
 | `looks`, `wear` | the ready-made avatars offered first (`js/looks.js`), and the wardrobe's set of clothes (`modern`, `medieval`) |
 | `activities` | what can be done there, by name (`js/activities/<id>`; `docs/activity-tutorial.md`) |
 | `parts` | its own code, see below |
+| `portal` | `{ "at": [x, z], "yaw", "out", "look": [x, z] }`: the arch to the other worlds (`js/portal.js`), about 5.4 m wide and 3.6 m high with its broken walls, 1.5 m clear in the middle. Put it on the grass to one side, out of the first view from the entrance, and 8.5 m or more from the spawn: people come in up to 4.3 m round that, and the arch asks where to from 4.2 m (`check-world` says if it is too near). `yaw` in degrees turns its front, `out` 1 or -1 is its front, the side towards the entrance: one goes in there, and comes out behind it, from where it is only an arch, `look` what one faces then. It leads to the worlds with `"portal": true` in `scenes/index.json`; each needs its picture, `scenes/<world>/portal.jpg` (1024 x 768, from eye height) |
 | `music` | `{ "building", "tracks": [...], "where" }`: played in that building's room; `where` says it on the button |
 | `birds`, `chant` | `{ "tracks", "level" }` outdoors; `{ "building", "tracks", "level" }` indoors |
 | `talk` | what made-up people talk about: `{ "default": "home" }`, one of `park`, `cafe`, `meeting`, `home`, `castle`, `hall` |

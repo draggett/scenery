@@ -2305,6 +2305,7 @@ export class MeshRenderer {
       pass.setIndexBuffer(d.index, 'uint32');
       pass.drawIndexed(d.count);
     }
+    for (const x of this.extras || []) x.drawLast?.(pass, V === this.main);   // (see-through too: js/portal.js)
     pass.end();
     const sight = V === this.main && this.sightAsk ? this.#sightPass(enc, f, V) : null;
     if (timing) {

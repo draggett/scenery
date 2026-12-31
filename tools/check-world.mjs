@@ -31,6 +31,8 @@ export async function checkWorld(name, root = ROOT) {
     }
     if (!T.spawns?.length) bad(`${S.site}: no "spawns": nowhere to come in`);
     for (const s of T.spawns || []) if (!inside(s.at)) bad(`${S.site}: the spawn "${s.id}" is outside the bounds`);
+    { const s = (T.spawns || []).find((k) => k.id === spawn) || T.spawns?.[0], P = W.portal?.at, d = s && P ? Math.hypot(s.at[0] - P[0], s.at[1] - P[1]) : 99;   // (people come in up to 4.3 m round the spawn: js/arrive.js; the arch asks from 4.2 m)
+      if (d < 8.5) bad(`the arch (world.portal) is ${d.toFixed(1)} m from where people come in: put it 8.5 m off or more, so that nobody arrives in it`); }
     if (spawn && !(T.spawns || []).some((s) => s.id === spawn)) bad(`scene.json camera.walk.spawn is "${spawn}", but the spawns are ${(T.spawns || []).map((s) => s.id).join(', ') || 'none'}`);
     // the packages: here, as pinned, and enough for all there is
     const builds = new Set(), furniture = new Set();

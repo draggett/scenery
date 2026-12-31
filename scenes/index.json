@@ -1,1 +1,1 @@
-{"home": "castle", "scenes": [{"name": "park", "title": "Park"}, {"name": "castle", "title": "Castle in the mountains"}, {"name": "room", "title": "Living room (procedural)"}, {"name": "starter", "title": "Starter green", "sample": true}]}
+{"home": "castle", "scenes": [{"name": "park", "portal": true, "title": "Park"}, {"name": "castle", "portal": true, "title": "Castle in the mountains"}, {"name": "room", "title": "Living room (procedural)"}, {"name": "starter", "portal": true, "title": "Starter green", "sample": true}]}

@@ -41,6 +41,15 @@
       "licence": "ours",
       "title": "a wooden sign with words painted on it",
       "sha256": "f73ddaebd75fd1a3afa859503f1ac76d4e67d6cc6d0c2555fbad07885a65c465"
+    },
+    {
+      "id": "portal-picture",
+      "kind": "image",
+      "file": "portal.jpg",
+      "author": "this project: the world itself, as drawn",
+      "licence": "ours",
+      "title": "the starter green, seen through the arch (js/portal.js)",
+      "sha256": "665ad8885d82ea77d813a3d6e0e3e1757353d0c45b32cdf6a515e27e15de2bc4"
     }
   ]
 }

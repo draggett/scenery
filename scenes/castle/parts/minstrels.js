@@ -8,6 +8,8 @@
  *   follows from the server's clock, so everyone hears the same note, and sees the hands play it.
  * - (Dave, 27 Dec: the flute player, and "her "sister" playing the harp") The recorder has the tune too, a fourth above the score, the second time through or both
  *   times; the harp a root, fifth and octave under each bar, and the tune's strong notes while the recorder rests. Their notes are the alehouse's recordings.
+ * - (Dave, 31 Dec: "it is hard to distinguish the sounds of the lute and the harp") Each has its turn at the tune: in every other one the harp has it the first time through, the lute only its bass, and the
+ *   recorder waits; else the lute has it, the harp a rolled chord a bar. The harp is an octave higher than it was, clear and ringing on, to one side; the lute low, dry and short, its strings in pairs, to the other.
  * - The lute's strings are made here: a plucked string (Karplus and Strong's: a burst of noise going round a delay, a little dulled each time), no recording.
  */
 import { TUNES, notesOf, midi, shuffled } from './minstrel-tunes.js';
@@ -21,9 +23,10 @@ const smooth = (u) => { const t = Math.max(0, Math.min(1, u)); return t * t * (3
 
 // --- what is played: the tunes, each twice, a rest after each, shuffled afresh for each round of them, by the clock (Dave, 29 Dec: "randomise the play order")
 const DOWN = -7, REST = 22, OPEN = [67, 62, 57, 50];               // (semitones; s; the lute's courses, the highest first)
-const SONGS = TUNES.map((t, ti) => {
+export const SONGS = TUNES.map((t, ti) => {
   const { notes, beats } = notesOf(t), ev = [];
-  for (const n of notes) if (n.midi !== null) ev.push({ at: n.at, len: n.len, midi: n.midi + DOWN });
+  const harps = ti % 2 === 1;                                       // (the harp has the tune the first time through)
+  for (const n of notes) if (n.midi !== null) ev.push({ at: n.at, len: n.len, midi: n.midi + DOWN, pass: harps ? 1 : undefined });
   const bass = (t.drone ? [midi(t.drone[0]), midi(t.drone[1])] : [57, 52]).map((m) => { let k = m + DOWN; while (k < 45) k += 12; return k; });
   const step = t.bar >= 4 ? t.bar / 2 : t.bar;
   for (let b = t.pickup, k = 0; b < beats - 0.5; b += step, k++) ev.push({ at: b, len: step, midi: bass[k % 2], bass: true });
@@ -32,9 +35,13 @@ const SONGS = TUNES.map((t, ti) => {
   // (the drum's strokes: the stick on the low and high ones, his left hand's fingers on the rest; a tune with none he listens to)
   const hits = []; if (t.drum) for (let b = t.pickup, k = 0; b < beats - 0.5; b++, k++) { const n = t.drum[k % t.drum.length]; if (n !== '-') hits.push({ at: b, sound: n === 'shake' ? 'hand' : n, hand: n === 'low' || n === 'high' ? 'R' : 'L' }); }
   // (the recorder: pass: which times through, all when not said; the harp: L its left hand on the long strings, R its right)
-  const only = ti % 2 ? undefined : 1, pipe = [], harp = [], strong = (at) => Math.abs((((at - t.pickup) % step) + step) % step) < 1e-6;
-  for (const n of notes) if (n.midi !== null) { pipe.push({ at: n.at, len: n.len, midi: n.midi + 5, pass: only }); if (only && (strong(n.at) || n.len >= 1)) harp.push({ at: n.at, len: n.len, midi: n.midi + 5, hand: 'R', pass: 0 }); }
-  for (let b = t.pickup, k = 0; b < beats - 0.5; b += step, k++) { let root = bass[k % 2]; while (root < 48) root += 12; const n = step >= 3 ? 3 : 2; [0, 7, 12].slice(0, n).forEach((up, i) => { if (b + i * step / n < beats - 0.4) harp.push({ at: b + i * step / n, len: step - i * step / n, midi: root + up, hand: 'L' }); }); }
+  const pipe = [], harp = [], high = (m) => { while (m > 84) m -= 12; return m; };
+  for (const n of notes) if (n.midi !== null) { pipe.push({ at: n.at, len: n.len, midi: n.midi + 5, pass: 1 }); if (harps) harp.push({ at: n.at, len: n.len, midi: high(n.midi + 5), hand: 'R', pass: 0 }); }
+  for (let b = t.pickup, k = 0; b < beats - 0.5; b += step, k++) {
+    let root = bass[k % 2]; while (root < 60) root += 12; const n = step >= 3 ? 3 : 2;
+    [0, 7, 12].slice(0, n).forEach((up, i) => { if (b + i * step / n < beats - 0.4) harp.push({ at: b + i * step / n, len: step - i * step / n, midi: root + up, hand: 'L', pass: harps ? undefined : 1 }); });
+    if (!harps) [0, 7, 12, 16].forEach((up, i) => { const m = root + (up === 16 ? 19 : up); if (m <= 84) harp.push({ at: b + i * 0.09, len: step, midi: m, hand: i < 2 ? 'L' : 'R', pass: 0 }); });   // (a rolled chord: root, fifth, octave, and the fifth over it)
+  }
   harp.sort((a, b) => a.at - b.at);
   return { name: t.name, beat: t.beat * 1.08, beats, ev, hits, pipe, harp };
 });
@@ -59,7 +66,7 @@ export function string(ctx, m) {
   // (the pluck: noise dulled as by a fingertip, and struck a fifth of the way along)
   let seed = m * 7919 + 13; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x3fffffff) - 1; let lp = 0; const raw = Float32Array.from({ length: n + 1 }, () => (lp += 0.38 * (rnd() - lp)));
   const k = Math.round(n * 0.2); for (let i = 0; i <= n; i++) line[i] = raw[i] - 0.8 * raw[(i + k) % (n + 1)];
-  const keep = Math.pow(0.001, 1 / (f * (m < 55 ? 2.8 : 2.0))); let i = 0, prev = 0, top = 0;
+  const keep = Math.pow(0.001, 1 / (f * (m < 55 ? 1.9 : 1.2))); let i = 0, prev = 0, top = 0;
   for (let q = 0; q < d.length; q++) { const j = (i + 1) % (n + 1), x = line[i] * fr + line[j] * (1 - fr), y = keep * (0.5 * x + 0.5 * prev); prev = x; d[q] = x; line[i] = y; i = j; top = Math.max(top, Math.abs(x)); }
   for (let q = 0; q < d.length; q++) d[q] *= Math.min(1, q / 40, (d.length - q) / 2000) / (top || 1); return out;
 }
@@ -70,16 +77,17 @@ class Music {
   start() {
     const c = this.ctx = new AudioContext(), box = c.createBiquadFilter(), top = c.createBiquadFilter(), n = Math.round(c.sampleRate * 1.6), echo = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = echo.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.5; }
-    // (the lute's body: a low, broad resonance; its gut strings: nothing above 4.5 kHz)
-    this.in = c.createGain(); box.type = 'peaking'; box.frequency.value = 210; box.Q.value = 0.9; box.gain.value = 5; top.type = 'lowpass'; top.frequency.value = 4500;
-    this.out = c.createGain(); this.out.gain.value = 0; this.pan = c.createStereoPanner(); const room = this.room = c.createConvolver(), wet = c.createGain(); room.buffer = echo; wet.gain.value = 0.5;
-    this.in.connect(box).connect(top).connect(this.pan).connect(this.out); top.connect(room).connect(wet).connect(this.out); this.out.connect(c.destination);
+    // (the lute's body: a low, broad resonance; its gut strings: little above 3 kHz)
+    this.in = c.createGain(); box.type = 'peaking'; box.frequency.value = 210; box.Q.value = 0.9; box.gain.value = 5; top.type = 'lowpass'; top.frequency.value = 3200;
+    this.out = c.createGain(); this.out.gain.value = 0; this.pan = c.createStereoPanner(); this.panLute = c.createStereoPanner(); this.panHarp = c.createStereoPanner(); for (const q of [this.panLute, this.panHarp]) q.connect(this.out); const room = this.room = c.createConvolver(), wet = c.createGain(), dry = c.createGain(); room.buffer = echo; wet.gain.value = 0.5; dry.gain.value = 0.45;
+    this.in.connect(box).connect(top).connect(this.panLute); top.connect(dry).connect(room).connect(wet).connect(this.out); this.out.connect(c.destination);
     // (the drum: the alehouse's, scenes/castle/audio/minstrel; its knock lifted over its boom, which small loudspeakers hardly give: Dave, 26 Dec: "The drum still sounds quieter than the lute."; the left hand's
     //  taps are four from a recording Dave made, in turn, and not lifted so: the recording of a hand is a tambourine's, all jingles, which his drum has none of; Dave, 29 Dec: "I don't recognise the sound he is making with the left hand")
     if (this.drums) { this.skins = c.createGain(); this.skins.gain.value = 1.3; const knock = c.createBiquadFilter(); knock.type = 'highshelf'; knock.frequency.value = 300; knock.gain.value = 8; this.skins.connect(knock); knock.connect(this.pan); knock.connect(room); for (const [n, file] of [['low', 'low'], ['high', 'high'], ...[1, 2, 3, 4].map((k) => [`tap${k}`, `tap-${k}`])]) fetch(`${this.drums}drum-${file}.mp3`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); }).then((a) => c.decodeAudioData(a)).then((b) => { this.hit[n] = b; }).catch((e) => console.warn('minstrels: drum', n, e)); }
     // (the recorder and the harp: a few of the alehouse's recordings each, the nearest one tuned)
-    const side = (gain) => { const g = c.createGain(), w = c.createGain(); g.gain.value = gain; w.gain.value = 0.6; g.connect(this.pan); g.connect(w).connect(room); return g; }; this.pipe = side(0.36);   // (the recorder: half as strong again, Dave, 29 Dec: "make the flute a little louder")
-    this.harp = side(0.42);
+    const side = (gain, to = this.pan, echoed = 0.6) => { const g = c.createGain(), w = c.createGain(); g.gain.value = gain; w.gain.value = echoed; g.connect(to); g.connect(w).connect(room); return g; }; this.pipe = side(0.36);   // (the recorder: half as strong again, Dave, 29 Dec: "make the flute a little louder")
+    // (the harp: its recordings hold next to nothing over 300 Hz below middle C, so its clear part is lifted, and it rings in the hall)
+    const clear = c.createBiquadFilter(); clear.type = 'highshelf'; clear.frequency.value = 900; clear.gain.value = 7; clear.connect(side(0.55, this.panHarp, 1)); this.harp = clear;
     for (const [on, n] of [[this.blown, 'alto'], [this.plucked, 'harp']]) if (on) for (const k of KEYS[n]) fetch(`${this.samples}${n}-${k}.mp3`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); }).then((a) => c.decodeAudioData(a)).then((b) => { this.notes[n][k] = b; }).catch((e) => console.warn('minstrels:', n, k, e));
     if (this.unlocked) c.resume();
   }
@@ -90,13 +98,13 @@ class Music {
     if (n === 'alto') { const end = at + Math.max(0.08, secs * 0.9); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(strength, at + 0.03); g.gain.setValueAtTime(strength, end); g.gain.setTargetAtTime(0, end, 0.035); s.stop(end + 0.3); }
     else { const ring = Math.min(s.buffer.duration / s.playbackRate.value, secs + 2); g.gain.setValueAtTime(strength, at); g.gain.setTargetAtTime(0, at + Math.max(0.1, ring - 0.4), 0.12); s.stop(at + ring); }
   }
-  /** near: how much reaches the ear (0 to 1); pan: -1 the left .. 1 the right. */
-  update(now, near, pan, speaking) {
+  /** near: how much reaches the ear (0 to 1); pan: -1 the left .. 1 the right; apart: how far the harp is to the right of the lute, as heard (-1 .. 1). */
+  update(now, near, pan, speaking, apart = 0) {
     const target = this.on ? this.level * near * (speaking ? 0.45 : 1) : 0; if (target > 0.001 && !this.ctx) this.start(); const c = this.ctx; if (!c) return;
     if (target > 0.001 && this.unlocked && c.state !== 'running') c.resume();
     if (target <= 0.001 && this.want <= 0.001 && c.state === 'running') { c.suspend(); return; }
     if (Math.abs(target - this.want) > 0.002) { this.want = target; this.out.gain.setTargetAtTime(target, c.currentTime, speaking ? 0.15 : 0.5); }
-    this.pan.pan.setTargetAtTime(pan * 0.6, c.currentTime, 0.1); if (c.state !== 'running') return;
+    this.pan.pan.setTargetAtTime(pan * 0.6, c.currentTime, 0.1); for (const [q, by] of [[this.panLute, -0.45], [this.panHarp, 0.45]]) q.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan * 0.6 + by * apart)), c.currentTime, 0.1); if (c.state !== 'running') return;
     const from = Math.max(this.done, now), to = now + 0.35; if (to <= from) return; this.done = to;
     if (this.drums) for (const { t, e } of notesIn(playing(now), from, to, 'hits')) {
       const tap = e.sound === 'hand', b = this.hit[tap ? `tap${1 + (Math.floor(t * 7) % 4)}` : e.sound]; if (!b) continue;
@@ -107,7 +115,8 @@ class Music {
     if (this.plucked) for (const { t, e } of notesIn(playing(now), from, to, 'harp')) this.note('harp', e.midi, c.currentTime + Math.max(0, t - now) + 0.01 * Math.abs(Math.sin(t * 73.1)), e.len * playing(now).song.beat, (e.hand === 'R' ? 0.8 : 0.65) * (0.9 + 0.15 * Math.sin(t * 57.9)));
     for (const { t, e } of notesIn(playing(now), from, to)) {
       const s = c.createBufferSource(), g = c.createGain(); if (!this.sounds.has(e.midi)) this.sounds.set(e.midi, string(c, e.midi)); s.buffer = this.sounds.get(e.midi);
-      const w = Math.abs(Math.sin(t * 91.7)); g.gain.value = (e.bass ? 0.5 : 0.62) * (0.85 + 0.2 * w); s.connect(g).connect(this.in); s.start(c.currentTime + Math.max(0, t - now) + 0.012 * w);
+      const w = Math.abs(Math.sin(t * 91.7)); g.gain.value = (e.bass ? 0.42 : 0.5) * (0.85 + 0.2 * w); s.connect(g).connect(this.in); s.start(c.currentTime + Math.max(0, t - now) + 0.012 * w);
+      const s2 = c.createBufferSource(), g2 = c.createGain(); s2.buffer = s.buffer; s2.detune.value = 7; g2.gain.value = g.gain.value * 0.6; s2.connect(g2).connect(this.in); s2.start(c.currentTime + Math.max(0, t - now) + 0.012 * w + 0.014);   // (the pair's other string, a hair sharp and after it)
     }
   }
   stop() { removeEventListener('pointerdown', this.unlock, { capture: true }); removeEventListener('keydown', this.unlock, { capture: true }); this.ctx?.close(); this.ctx = null; }
@@ -127,7 +136,7 @@ function luteist(rig, now, dt, st) {
   const p = playing(now), rest = p.at > p.long + 0.6, T = p.song.beats * p.song.beat, beat = p.at / p.song.beat, k = 1 - Math.exp(-dt * 9);
   // the note now, and the one before it on each hand's part
   let cur = null, bass = null, next = null; const base = rest ? 0 : Math.floor(p.at / T) * T, tt = p.at - base;
-  if (!rest) for (const e of p.song.ev) { const t = e.at * p.song.beat; if (t <= tt) { if (e.bass) bass = e; else cur = e; } else if (!e.bass) { next = e; break; } }
+  if (!rest) for (const e of p.song.ev) { if (e.pass !== undefined && e.pass !== Math.floor(p.at / T)) continue; const t = e.at * p.song.beat; if (t <= tt) { if (e.bass) bass = e; else cur = e; } else if (!e.bass) { next = e; break; } }
   // the body: a little sway with the tune, the weight from foot to foot
   const w = (st.w = (st.w ?? 0) + ((rest ? 0 : 1) - (st.w ?? 0)) * (1 - Math.exp(-dt * 1.5))); rig.twist(0.05 * Math.sin(beat * Math.PI / 6) * w - 0.05, 0.03);
   const W = rig.fk(), chest = rig.at(W, rig.b.spine2); st.chest ??= chest; const drift = mul(sub(chest, st.chest), 0.8);
@@ -237,7 +246,7 @@ export class Minstrels {
     const world = ([x, y, z]) => { const a = x - W / 2, b = z - D / 2; return [(o?.at[0] ?? 0) + c * a + s * b, floor + y, (o?.at[1] ?? 0) - s * a + c * b]; };
     this.players = (desc.players || []).map((p, i) => ({ ...p, id: `minstrel:${i}`, pos: world(p.at), dir: (p.yaw || 0) * RAD + yaw, st: {} }));
     this.still = (desc.still || []).map((p, i) => ({ ...p, id: `minstrel:still:${i}`, pos: world(p.at), dir: (p.yaw || 0) * RAD + yaw }));
-    this.pos = this.players[0]?.pos ?? null;
+    this.pos = this.players[0]?.pos ?? null; [this.lute, this.harp] = ['lute', 'harp'].map((n) => this.players.find((p) => p.instrument === n)?.pos);
     // (nobody walks through a player)
     for (const p of this.players) page.model()?.nav?.walls?.push({ a: [p.pos[0], p.pos[2]], b: [p.pos[0], p.pos[2]], r: 0.24, y0: p.pos[1] + 0.05, y1: p.pos[1] + 1.8 });
   }
@@ -259,13 +268,13 @@ export class Minstrels {
     const page = this.page, at = this.pos; if (!at) return;
     const ear = page.ear(), R0 = ear && (this.room ??= page.heard.roomAt(at)), R1 = ear && (page.heard.roomAt(ear) || page.heard.roomAt([ear[0], ear[1] - 1, ear[2]])), inRoom = !!(R0 && R1 && R0.building === R1.building && R0.name === R1.name && R0.storey === R1.storey);
     const d = !ear ? 1e9 : inRoom ? Math.hypot(at[0] - ear[0], at[1] - ear[1], at[2] - ear[2]) : page.heard.over(at, ear, R0, now / 1000), f = page.facing(), l = Math.hypot(...f) || 1;
-    this.play({ inRoom, near: inRoom ? 0.35 + 0.65 / (1 + (d / 8) ** 2) : d < 22 ? 0.3 * (1 - d / 22) : 0, pan: ear ? ((ear[0] - at[0]) * f[1] - (ear[2] - at[2]) * f[0]) / l / Math.max(2, d) : 0, speaking: page.speaking() });
+    this.play({ inRoom, near: inRoom ? 0.35 + 0.65 / (1 + (d / 8) ** 2) : d < 22 ? 0.3 * (1 - d / 22) : 0, pan: ear ? ((ear[0] - at[0]) * f[1] - (ear[2] - at[2]) * f[0]) / l / Math.max(2, d) : 0, speaking: page.speaking(), apart: ear && this.lute && this.harp ? Math.max(-1, Math.min(1, 3 * ((ear[0] - this.harp[0]) * f[1] - (ear[2] - this.harp[2]) * f[0] - (ear[0] - this.lute[0]) * f[1] + (ear[2] - this.lute[2]) * f[0]) / l / 1.5)) : 0 });
   }
   /** Each frame. inRoom: I am in their room; near, pan: what reaches my ear, and from which side. */
-  play({ inRoom, near, pan, speaking }) {
+  play({ inRoom, near, pan, speaking, apart }) {
     const now = this.page.now() / 1000;
     if (inRoom && !this.up) { this.up = true; for (const p of this.players) this.page.figure(p.id, { body: p.body, pos: p.pos, yaw: p.dir, pose: (av, d) => this.#pose(p, av, d), drawn: (av) => this.#draw(p, av) }); }
-    this.music.update(now, near, pan, speaking);
+    this.music.update(now, near, pan, speaking, apart);
   }
   #pose(p, av, dt) { POSES[p.instrument]?.(av.rig, this.page.now() / 1000, dt, p.st); }
   #draw(p, av) { [p.st.frame, p.st.frame2].forEach((F, i) => { if (F) this.page.renderer.setDrawMatrix(i ? `${p.id}:${i}` : p.id, multiply(av.matrix, new Float32Array([...F.x, 0, ...F.y, 0, ...F.z, 0, ...F.o, 1]))); }); }

@@ -23,9 +23,9 @@
     }
     /* ripples opening from the middle while a world loads (Dave, 26 Dec: "a cheap ripple effect where the ripples are circular and spread into the centre, drawing the
        viewer in"; then, having seen it: "outwards, not inwards, as this makes it feel like the viewer is moving toward the centre"): each ring only grows and fades, which the browser does by itself while the page's scripts are busy. Slow in the middle and faster toward the edge, as things passed in depth are (the keyframes are written inwards, and run in reverse) */
-    #ripples { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: radial-gradient(circle, #1c2a3f 0, #111827 38%, #0b0e14 75%); transition: opacity .7s ease; pointer-events: none; }
+    #ripples { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #1c2a3f 0, #111827 38%, #0b0e14 75%); transition: opacity .7s ease; pointer-events: none; }
     #ripples.off { opacity: 0; }
-    #ripples i { position: absolute; left: 50%; top: 50%; width: 32vmax; height: 32vmax; margin: -16vmax 0 0 -16vmax; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+    #ripples i { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: 32vmax; height: 32vmax; margin: -16vmax 0 0 -16vmax; border-radius: 50%; opacity: 0; will-change: transform, opacity;
       background: radial-gradient(closest-side, transparent 62%, rgba(125,190,240,.05) 72%, rgba(165,215,250,.55) 86%, rgba(125,190,240,.08) 95%, transparent); animation: ripple 6s cubic-bezier(.16,.62,.45,1) infinite reverse; }
     @keyframes ripple { 0% { transform: scale(4.6); opacity: 0; } 22% { opacity: .55; } 75% { opacity: .5; } 100% { transform: scale(.02); opacity: 0; } }
     #ripples span { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font-size: 13px; color: #94a3b8; opacity: 0; animation: ripple-word .6s 1.5s forwards; }
@@ -486,6 +486,7 @@ import { Crowd } from './js/crowd.js';
 import { WorldParts } from './js/world-parts.js';
 import { ActivityHost, wanted as activitiesWanted } from './js/activities.js';
 import { WallScreens, closeUp } from './js/wall-screen.js';
+import { Portal } from './js/portal.js';
 import { VIEWS, Outside, reach, sideView, aboveView, cutAbove } from './js/views.js';
 import { CameraController } from './js/camera.js';
 import { identity, transformPoint, invert, multiply, lookAt, perspective, composeTRS } from './js/mat4.js';
@@ -1557,7 +1558,7 @@ $('walker-start').onclick = () => changeFigures({ walkers: { n: +$('walker-count
  * GPU time per frame (scene pass, avatar shadow pass) from timestamp queries. In a hidden or
  * throttled pane the frame interval says nothing; the JS and GPU times still do.
  */
-const backdropOn = () => !!scene?.backdrop && params.get('backdrop') !== '0';
+const backdropOn = (of = scene) => !!of?.backdrop && params.get('backdrop') !== '0';
 let prof = null, renderPaused = false, renderScale = 1, resizeCanvas = () => {};
 
 /**
@@ -1845,8 +1846,8 @@ function notice(text = '', more = '') {
   d.style.display = text ? 'block' : 'none'; d.firstChild.textContent = text; d.lastChild.textContent = more;
 }
 /** The ripples (at the top of the page) away, faded out, once there is something to see; back again for another world. */
-function ripples(on, what = '') {
-  const el = $('ripples'); clearTimeout(ripples.t);
+function ripples(on, what = '', from = null) {
+  const el = $('ripples'); clearTimeout(ripples.t); if (on) { el.style.setProperty('--x', `${from?.[0] ?? 50}%`); el.style.setProperty('--y', `${from?.[1] ?? 50}%`); }
   if (on) { el.style.display = ''; if (what) el.lastElementChild.textContent = `Loading the ${what}…`; void el.offsetWidth; el.classList.remove('off'); return; }
   if (el.classList.contains('off')) return;
   // (after two pictures of the world: the first is still being made when this is asked)
@@ -3087,25 +3088,34 @@ function throneHit(st, at, f, eye, d) {
   const box = (lo, hi) => { let a = 0, b = Infinity; for (let i = 0; i < 3; i++) { const u = (lo[i] - o[i]) / (q[i] || 1e-9), v = (hi[i] - o[i]) / (q[i] || 1e-9); a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } return a <= b ? a : Infinity; };
   return [Math.min(box([-S.hw, 0, S.back], [S.hw, S.top + 0.11, S.back + 0.12]), box([-S.hw, 0, S.back], [S.hw, 0.79, S.front])), box([-S.hw - 0.1, 0, S.back - 0.1], [S.hw + 0.1, S.top + 0.2, S.front + 0.2])];
 }
+/** Where a ray meets a bench, a settee, a chair or a stool, any of it (m; Infinity: missed), and how far along it from this seat of it (Dave, 31 Dec: the sample's bench). */
+function seatHit(st, at, f, eye, d) {
+  const S = st.solid, L = (v) => [f[1] * v[0] - f[0] * v[2], v[1], f[0] * v[0] + f[1] * v[2]], o = L(eye.map((v, i) => v - at[i])), q = L(d), x = S.x || 0, sit = st.back[1] + 0.06;
+  const box = (lo, hi) => { let a = 0, b = Infinity; for (let i = 0; i < 3; i++) { const u = (lo[i] - o[i]) / (q[i] || 1e-9), v = (hi[i] - o[i]) / (q[i] || 1e-9); a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } return a <= b ? a : Infinity; };
+  const t = Math.min(box([x - S.hw, 0, S.back], [x + S.hw, sit, S.front]), S.top > sit ? box([x - S.hw, 0, S.back], [x + S.hw, S.top, S.back + (S.thick || 0.1)]) : Infinity);
+  return [t, Math.abs(o[0] + q[0] * t)];
+}
 function pickSeat(clientX, clientY) {
   if (!model?.seats?.length) return null;
   const r = canvas.getBoundingClientRect(), nx = ((clientX - r.left) / r.width) * 2 - 1, ny = 1 - ((clientY - r.top) / r.height) * 2;
   const v = cam.view(), inv = invert(multiply(v.proj, v.view)), far = transformPoint(inv, [nx, ny, 1]), eye = v.eye;
   const d = [far[0] - eye[0], far[1] - eye[1], far[2] - eye[2]], l = Math.hypot(...d); d.forEach((_, i) => { d[i] /= l; });
   const taken = seatsTaken();
-  let best = null, bt = 15;
+  let best = null, bt = 15, off = Infinity;            // (off: how far to the side of the seat, of several on one bench)
   for (const st of model.seats) {
     if (taken.has(st.name) || st.actLive || !renderer.visible[st.storey > 0 ? 'upper' : 'scene']) continue;
     const { at, f } = seatPos(st), c = [at[0] + f[0] * 0.05, at[1] + st.back[1] - 0.05, at[2] + f[1] * 0.05];   // the seat's middle
     const w = [c[0] - eye[0], c[1] - eye[1], c[2] - eye[2]], t = w[0] * d[0] + w[1] * d[1] + w[2] * d[2];
-    if (t < 0.3 || t > bt) continue;
+    if (t < 0.3 || t > 15) continue;
     const miss = Math.hypot(w[0] - d[0] * t, w[1] - d[1] * t, w[2] - d[2] * t);
     // (or on its back, which is most of what is seen of a chair from behind)
     const b = [at[0] - f[0] * 0.18 - eye[0], at[1] + st.back[1] + 0.27 - eye[1], at[2] - f[1] * 0.18 - eye[2]], tb = b[0] * d[0] + b[1] * d[1] + b[2] * d[2], missB = st.chair ? Math.hypot(b[0] - d[0] * tb, b[1] - d[1] * tb, b[2] - d[2] * tb) : Infinity;
-    if ((miss < 0.32 + 0.004 * t || missB < 0.24 + 0.004 * t) && !wallBefore(eye, d, t)) { best = { st, t }; bt = t; }
+    // (any of a bench, a settee or a chair is it, and of its seats the one tapped nearest; or a little beside it)
+    const [h, side] = st.solid && !(st.solid.top > 1.2) ? seatHit(st, at, f, eye, d) : [Infinity, Infinity], on = h > 0.3 && h < 15, u = on ? h : t, o = on ? side : miss;
+    if ((on || miss < 0.32 + 0.004 * t || missB < 0.24 + 0.004 * t) && (u < bt - 0.25 || u < bt + 0.25 && o < off) && !wallBefore(eye, d, on ? h - 0.05 : t)) { best = { st, t: u }; bt = u; off = o; }
     // a throne is tapped anywhere on it (Dave, 24 Dec: "Tapping on the throne seats doesn't allow my avatar to sit on a throne": being taller than
     // 1.5 m it counted as a wall before its own seat, and its back was no part of the seat)
-    else if (st.solid?.top > 1.2) { const [h, near] = throneHit(st, at, f, eye, d); if (h > 0.3 && h < bt && !wallBefore(eye, d, near)) { best = { st, t: h }; bt = h; } }
+    else if (st.solid?.top > 1.2) { const [h, near] = throneHit(st, at, f, eye, d); if (h > 0.3 && h < bt && !wallBefore(eye, d, near)) { best = { st, t: h }; bt = h; off = 0; } }
   }
   return best;
 }
@@ -4173,6 +4183,8 @@ function seenOnPage(s, [a, b]) {
   return { x: p[0], y: p[1], w: q[0] - p[0], h: q[1] - p[1] };
 }
 /** The display, tapped from its own room. */
+/** Which way a point of the page is seen in, from the eye. */
+function rayAt(x, y) { const r = canvas.getBoundingClientRect(), v = cam.view(), f = transformPoint(invert(multiply(v.proj, v.view)), [((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2, 1]), d = f.map((q, i) => q - v.eye[i]), l = Math.hypot(...d); return d.map((q) => q / l); }
 function pickScreen(clientX, clientY) {
   const s = screenHere; if (!s) return false;
   const r = canvas.getBoundingClientRect(), v = cam.view(), far = transformPoint(invert(multiply(v.proj, v.view)), [((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2, 1]);
@@ -4505,6 +4517,7 @@ function goSpawn(frame = false) {
   const [kind, i] = String($('spawn-select').value || 'spawn:0').split(':');
   let pos = [0, 0, 0], yaw = Math.PI, place = null;
   if (kind === 'place') { place = model.places[+i]; pos = place.pos; yaw = place.yaw; }
+  else if (kind === 'arch' && portal.spec) ({ pos, yaw } = portal.before());
   else { const s = model.spawns[+i]; if (s) { pos = [s.matrix[12], s.matrix[13], s.matrix[14]]; yaw = yawOf(s.matrix); } }
   if (frame) cam.letGo();   // (from above the chess board: I went, and the view stayed; Dave, 30 Dec: "When I tried to move to the kitchen, the chess board was shown from above")
   cam.setWalk(freeSpot(pos), yaw, scene.camera?.walk?.eyeHeight ?? 1.6);
@@ -4543,7 +4556,7 @@ function freeSpot(pos, { onlyPeer = null, turn = 0 } = {}) {
 /** Where I come in: my own place among those round the entrance (js/arrive.js), by the number the server gave me; the entrance itself if there is none. */
 function arrivalSpot(pos, id) {
   const s = standing(pos); if (!s) return pos;
-  return placeFor(id, places(pos, (x, z) => s.floor(x, z) && s.reach(x, z)), (x, z) => !s.room(x, z)) ?? freeSpot(pos);
+  return placeFor(id, places(pos, (x, z) => s.floor(x, z) && s.reach(x, z) && portal.clearOf(x, z)), (x, z) => !s.room(x, z)) ?? freeSpot(pos);
 }
 /** About standing near pos: floor(x, z), a place for one's feet; room(x, z), and nobody and nothing there now; reach(x, z), in plain reach of pos. Null with no map of the ground. */
 function standing(pos, onlyPeer = null) {
@@ -5148,6 +5161,10 @@ function clickAction(x, y) {
   // up close to the display: a tap outside it goes back to my own view (Dave, 27 Dec), one on it changes nothing
   if (viewNow === 'screen') { const on = pickScreen(x, y); return Object.assign(() => { if (!on) setView('own'); }, { inPlace: true }); }
   const p = pickFloor(x, y), door = pickDoor(x, y), who = me && !inLobby ? pickPerson(x, y) : null, seat = me ? pickSeat(x, y) : null;
+  if (me && !inLobby && portal.spec) {                        // (the arch to other worlds)
+    const eye = cam.view().eye, a = portal.pick(eye, rayAt(x, y), p ? p.wallT ?? Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) : Infinity);
+    if (a && !(who && who.t < a.t) && !(seat && seat.t < a.t) && !(door && door.t < a.t)) return a.act;
+  }
   // an activity's target (a candle stand, a horse: js/activities.js) in front of the floor or door behind it
   let act = null;
   if (activities.acts.length) {
@@ -5210,42 +5227,79 @@ function markerPrimitive(model) {
   }];
 }
 
+// ---- from one world to another (Dave, 31 Dec), in the same page: by the arch (js/portal.js), coming out of the other's, or by the panel's Scene menu, to its entrance
+let worldList = [], shown = '';                  // (shown: the world there is now)
+const portal = new Portal({ get renderer() { return renderer; }, worlds: () => worldList, pos: () => cam.pos, yaw: () => cam.lookYaw, walkTo: (p, then) => walkTo(p, then ? { act: then, label: 'the arch' } : null), face: (p) => { cam.lookYaw = Math.atan2(p[0] - cam.pos[0], p[2] - cam.pos[2]); cam.lookPitch = 0; }, go: (name) => travel(name, true), stay: (p) => { autoWalk = null; $('target-mark').style.display = 'none'; cam.pos[0] = p[0]; cam.pos[2] = p[2]; } });
+async function travel(name, byArch = false) {
+  if (travelling) return; const sel = $('scene-select'), old = shown, from = worldList.find((w) => w.name === old), was = worldNoun(), arch = byArch && archOnPage();
+  travelling = true; ripples(true, name, arch); if (arch) await new Promise((r) => setTimeout(r, 450));   // (they open from the arch, over the world one leaves)
+  autoWalk = null; leaveMeeting(); sel.value = name; let there = false;       // (sceneKey: the world asked for, while it is made)
+  try { await loadScene(name); there = true; } catch (err) { setStatus(err.message, true); console.error(err); }
+  const now = shown; sel.value = now; const u = new URL(location.href); u.searchParams.set('scene', now); history.replaceState(null, '', u);
+  if (!there && now !== name) { notice(`The way to the ${name} is shut just now`, 'You are where you were'); setTimeout(notice, 4000); }
+  const out = there && byArch && portal.arrival();
+  if (out) {
+    cam.setWalk([...out.pos], out.yaw, scene.camera?.walk?.eyeHeight ?? 1.6); cam.lookPitch = 0; setMode('walk'); outOfArch(out.pos);
+    portal.arrived(`the ${worldNoun()}`, from && { ...from, title: `the ${was}` }, () => $('meet-avatar').onclick()); setStatus(`${scene.name}: walking (click a spot to walk there)`);
+  }
+  travelling = false; if (alone()) stayAlone(); ripples(false); canvas.focus();
+}
+/** Out of an arch, to a place of my own a little way off, any of those round it; and to another if somebody has it once I know who is there, the later comer giving way as at the entrance. */
+function outOfArch(pos) {
+  const s = standing(pos), all = s ? portal.outside((x, z) => s.floor(x, z) && s.reach(x, z)) : [], inWorld = shown;
+  const put = (p) => { cam.pos[0] = p[0]; cam.pos[2] = p[2]; at = [...cam.pos]; }; let at;
+  put(placeFor(Math.floor(Math.random() * 1000), all, s && ((x, z) => !s.room(x, z))) ?? freeSpot(pos));
+  const settle = (onlyPeer) => {
+    if (shown !== inWorld || travelling || inLobby || mySeat || autoWalk || cam.flight || cam.held || cam.mode !== 'walk' || Math.hypot(cam.pos[0] - at[0], cam.pos[2] - at[2]) > 0.05) return;
+    const r = standing(at, onlyPeer); if (!r || r.room(at[0], at[2])) return;
+    put(placeFor(presence.id ?? 0, all, (x, z) => !r.room(x, z)) ?? freeSpot(at, { onlyPeer }));
+  };
+  arrive = () => { arrive = null; settle(null); }; for (const ms of [1500, 3000, 5000]) setTimeout(settle, ms, (id) => presence.id == null || id < presence.id);
+}
+/** Where on the page the arch's opening is ([x, y] in %), for the ripples to open from; null if out of sight. */
+function archOnPage() {
+  if (!portal.spec) return null; const v = cam.view(), M = multiply(v.proj, v.view), p = portal.at, c = [0, 1, 3].map((r) => M[r] * p[0] + M[4 + r] * (p[1] + 1.35) + M[8 + r] * p[2] + M[12 + r]);
+  return c[2] > 0.3 ? [c[0] / c[2] * 50 + 50, 50 - c[1] / c[2] * 50].map((x) => Math.max(0, Math.min(100, x))) : [50, 50];
+}
 async function loadScene(name) {
   const base = `scenes/${name}/`;
   setStatus(`Loading ${name}…`);
   const t0 = performance.now();
   const res = await fetch(base + 'scene.json');
   if (!res.ok) throw new Error(`${base}scene.json: HTTP ${res.status}`);
-  scene = await res.json();
-  // gowns and habits as one sheet of cloth (js/cloth-sheet.js; ?cloth=verlet: hanging strands), and knees no wider apart than people's when they bend down (?knees=0)
-  renderer.gowns = params.get('cloth') || scene.world?.cloth; Avatar.kneesIn = params.has('knees') ? params.get('knees') !== '0' : !!scene.world?.knees;
+  // (made whole before it takes the place of the world there is: whatever asks about the scene meanwhile, as the lights when the role changes, had the new one's description and the
+  //  old one's things. And if it can't be had, one is still where one was; 31 Dec)
+  const next = await res.json(); let site = null, plan = null, made = null;
   let extraInfo = '';
-  if (scene.site) {
-    const r = await fetch(base + scene.site);
-    if (!r.ok) throw new Error(`${base}${scene.site}: HTTP ${r.status}`);
-    siteJson = await r.json();
-    planJson = scene.world?.plan ? await (await fetch(`scenes/${scene.world.plan}/site.json`)).json() : null;   // (the preview room: another world's places, its buildings not drawn)
-    const siteOpts = { groundMargin: backdropOn() ? scene.backdrop.groundMargin ?? 5 : null };
+  if (next.site) {
+    const r = await fetch(base + next.site);
+    if (!r.ok) throw new Error(`${base}${next.site}: HTTP ${r.status}`);
+    site = await r.json();
+    plan = next.world?.plan ? await (await fetch(`scenes/${next.world.plan}/site.json`)).json() : null;   // (the preview room: another world's places, its buildings not drawn)
+    const siteOpts = { groundMargin: backdropOn(next) ? next.backdrop.groundMargin ?? 5 : null };
     // a world built from packages (docs/castle-plan.md): the castle, whose manifest pins them ("uses");
     // ?world=1 builds any site that way from the catalogue (to check the packages against js/site.js)
-    if (scene.packages || params.get('world') === '1') {
+    if (next.packages || params.get('world') === '1') {
       let uses = null;
-      if (scene.packages) { const mr = await fetch(base + scene.packages); if (!mr.ok) throw new Error(`${base}${scene.packages}: HTTP ${mr.status}`); uses = (await mr.json()).uses; }
+      if (next.packages) { const mr = await fetch(base + next.packages); if (!mr.ok) throw new Error(`${base}${next.packages}: HTTP ${mr.status}`); uses = (await mr.json()).uses; }
       else uses = (await catalogue()).packages.map((p) => ({ package: p.name, id: p.id }));
       const reg = await loadPackages(uses);
-      model = await buildWorld(siteJson, reg, { ...siteOpts, base, packed: PACKED && renderer.device.features.has(ASTC) });          // (base: the scene's folder, for files a package reads there)
-      if (model.fallbacks.length) console.info('world: fallbacks', model.fallbacks);
-    } else model = await buildSite(siteJson, siteOpts);
+      made = await buildWorld(site, reg, { ...siteOpts, base, packed: PACKED && renderer.device.features.has(ASTC) });          // (base: the scene's folder, for files a package reads there)
+      if (made.fallbacks.length) console.info('world: fallbacks', made.fallbacks);
+    } else made = await buildSite(site, siteOpts);
     // lights follow the site's sun
-    const sun = model.sunDirection;
-    scene.lights = { ...(scene.lights || {}), sun: { ...(scene.lights?.sun || {}), direction: sun.map((x) => -x) } };
-    scene.bounds = model.bounds;
-    extraInfo = ` ${model.trees.length} procedural trees (${model.leafCards.toLocaleString()} leaf cards), ${model.plants.toLocaleString()} plants in the beds, ${model.buildings} buildings with ${model.doors.list.length} doors and ${model.roomLights.length} room lights` + (model.dropped.length ? `; dropped: ${model.dropped.join(', ')}` : '') + '.';
-    if (model.dropped.length) console.warn('site: dropped', model.dropped);
+    const sun = made.sunDirection;
+    next.lights = { ...(next.lights || {}), sun: { ...(next.lights?.sun || {}), direction: sun.map((x) => -x) } };
+    next.bounds = made.bounds;
+    extraInfo = ` ${made.trees.length} procedural trees (${made.leafCards.toLocaleString()} leaf cards), ${made.plants.toLocaleString()} plants in the beds, ${made.buildings} buildings with ${made.doors.list.length} doors and ${made.roomLights.length} room lights` + (made.dropped.length ? `; dropped: ${made.dropped.join(', ')}` : '') + '.';
+    if (made.dropped.length) console.warn('site: dropped', made.dropped);
   } else {
-    if (!scene.meshes?.length) throw new Error('scene has no meshes or site (splat scenes come in S0b)');
-    model = await loadGltf(base + scene.meshes[0].file, (m) => setStatus(`Loading ${name}: ${m}`));
+    if (!next.meshes?.length) throw new Error('scene has no meshes or site (splat scenes come in S0b)');
+    made = await loadGltf(base + next.meshes[0].file, (m) => setStatus(`Loading ${name}: ${m}`));
   }
+  shown = name; scene = next; siteJson = site; planJson = plan; model = made;
+  // gowns and habits as one sheet of cloth (js/cloth-sheet.js; ?cloth=verlet: hanging strands), and knees no wider apart than people's when they bend down (?knees=0)
+  renderer.gowns = params.get('cloth') || scene.world?.cloth; Avatar.kneesIn = params.has('knees') ? params.get('knees') !== '0' : !!scene.world?.knees;
   // the world's own words in the lobby (scene.json world.noun; the park's by default)
   $('lobby-enter').textContent = fitting() ? `Done: back to the ${wordsOf(backQuery().get('scene'))}` : enterWords().replace(/^./, (c) => c.toUpperCase());
   $('goto-sub').textContent = `${worldNoun()} spots and rooms`; syncMusic();
@@ -5258,7 +5312,9 @@ async function loadScene(name) {
   await activities.load(scene.site ? activitiesWanted(scene, params, { drafts: LOCAL }) : [], scene.site ? scene.world?.activities || [] : []);
   // this world's own code (js/world-parts.js)
   await parts.load(name, scene.world?.parts ?? []);
-  renderer.setScene(model, [...markerPrimitive(model), ...activities.props(), ...parts.props()]);
+  // the arch to the other worlds (js/portal.js)
+  const arch = await portal.set(fitting() ? null : scene.world?.portal, name).catch((e) => { console.warn('portal', e); return []; }); if (portal.spec) model.nav?.walls.push(...portal.walls);
+  renderer.setScene(model, [...markerPrimitive(model), ...activities.props(), ...parts.props(), ...arch]);
   // (Dave, 24 Dec: "safari shows a black background rather than rendering the castle": it needs half a minute the first time, so say so)
   { const t = performance.now(); try { await renderer.prepare((n, of) => { if (performance.now() - t > 1200) notice(`Preparing the ${worldNoun()} for this browser: ${n} of ${of}`, 'Only on the first visit: up to half a minute'); }); } finally { notice(); } }
   activitySeats();
@@ -5294,6 +5350,7 @@ async function loadScene(name) {
   sel.append(park);
   const groups = new Map();
   (model.places || []).forEach((p, i) => { if (!groups.has(p.group)) { const g = document.createElement('optgroup'); g.label = p.group[0].toUpperCase() + p.group.slice(1); groups.set(p.group, g); sel.append(g); } groups.get(p.group).append(new Option(p.label, `place:${i}`)); });
+  if (portal.spec) park.append(new Option('the arch to other worlds', 'arch:0'));
   const want = scene.camera?.walk?.spawn;
   const wi = model.spawns.findIndex((s) => s.title === want || s.name === want);
   if (wi >= 0) sel.value = `spawn:${wi}`;
@@ -5328,8 +5385,8 @@ async function main() {
   resize();
   window.addEventListener('resize', resize);
 
-  let names = ['room']; const samples = new Map();       // (samples: scenes/index.json "sample", listed apart)
-  try { const r = await fetch('scenes/index.json'); if (r.ok) { const x = await r.json(); names = x.scenes.map((s) => s.name); for (const s of x.scenes) if (s.sample) samples.set(s.name, s.title || s.name); homeWorld = x.home ?? names[0] ?? homeWorld; } } catch { /* single scene */ }
+  let names = ['room'], worlds = []; const samples = new Map();       // (samples: scenes/index.json "sample", listed apart)
+  try { const r = await fetch('scenes/index.json'); if (r.ok) { const x = await r.json(); names = x.scenes.map((s) => s.name); worlds = x.scenes.filter((s) => s.portal); for (const s of x.scenes) if (s.sample) samples.set(s.name, s.title || s.name); homeWorld = x.home ?? names[0] ?? homeWorld; } } catch { /* single scene */ }
   const sel = $('scene-select');
   names.filter((n) => !samples.has(n)).forEach((n) => sel.add(new Option(n, n)));
   if (samples.size) { const g = document.createElement('optgroup'); g.label = 'Samples to copy'; for (const [n, title] of samples) g.append(new Option(`${title} (sample)`, n)); sel.append(g); }
@@ -5337,11 +5394,8 @@ async function main() {
   const ask = params.get('scene') || '', name = names.includes(ask) || ['wardrobe', 'preview'].includes(ask) || (LOCAL && WORLD_NAME.test(ask)) ? ask : names.includes(homeWorld) ? homeWorld : names[0];   // (no world named: home, scenes/index.json)
   if (!names.includes(name) && LOCAL && !['wardrobe', 'preview'].includes(name)) sel.add(new Option(`${name} (being made)`, name));
   sel.value = name;
-  sel.onchange = async () => {
-    const u = new URL(location.href); u.searchParams.set('scene', sel.value); history.replaceState(null, '', u);
-    ripples(true, sel.value); travelling = true; leaveMeeting();
-    try { await loadScene(sel.value); } catch (err) { setStatus(err.message, true); console.error(err); } travelling = false; if (alone()) stayAlone(); ripples(false);
-  };
+  sel.onchange = () => travel(sel.value);
+  worldList = worlds;
   try { await loadScene(name); } catch (err) { ripples(false); document.body.classList.remove('in-lobby'); setStatus(err.message, true); console.error(err); return; }   // (the panel, to show why)
   // (a link to a world that isn't here: said, not passed over in silence; Dave, 28 Dec: "saw the regular park despite the URL having scene=starter")
   if (ask && ask !== name) { const d = document.createElement('div'); d.className = 'hint'; d.id = 'lobby-other'; d.style.color = '#fbbf24'; d.textContent = `There is no world called “${ask.slice(0, 40)}” here, so this is ${scene.name}.`; $('lobby-sub').after(d); }
@@ -5421,6 +5475,7 @@ async function main() {
     step('crowd', () => { const V = cam.view(); crowd.begin(V, now, outdoorOpts(V, 'main', now), now - alsoSeenAt < 200); });
     step('groups', () => updateGroup(now, dt));
     step('parts', () => parts.update(now, dt));
+    step('portal', () => portal.update(now, dt, !inLobby && !travelling && !mySeat && !!me && cam.mode === 'walk' && !cam.flight));
     step('walkers', () => updateWalkers(now, dt));
     if (actFigures.size) updateActFigures(dt);
     step('face', () => updateFace(now, dt));
@@ -5463,7 +5518,7 @@ async function main() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__scene = { parts, pickSeat, seatsTaken, chooseLook, setMe, snapMe, LOOKS, activities, freeSpot, arrivalSpot, get crowd() { return crowd; }, get strandHair() { return strandHair; }, HAIR_STYLES, get headAnchors() { return headAnchors; }, get meGpu() { return meGpu; }, get model() { return model; }, renderer, cam, presence, peers, walkTo, pickFloor, pickDoor, enterDoor, goSit, standUp, roomsUnseen, outdoorOpts, seatBeside, clickAction, gaze, toggleDoor, earshot, seatGroup, fillCount, get mySeat() { return mySeat; }, outdoorsSeen, setCull: (on) => { cullOutdoors = on; outdoorMemo.clear(); }, get mySeq() { return mySeq; }, get inLobby() { return inLobby; }, get autoWalk() { return autoWalk; }, get tour() { return tour; }, startTour, stopTour, get planner() { return planner; }, get walkers() { return walkers; }, get avatar() { return avatar; }, get me() { return me; }, face, mic, startMic, myShape, reshapeMe, get headData() { return headData; }, setMyPhoto: (p) => { myPhoto = p; return reshapeMe(); }, get speech() { return speech; }, get groups() { return groups; }, setAvatar, profileCrowd, profileScene, setGpuCrowd: (on) => { gpuCrowd = on; }, get model() { return model; }, get scene() { return scene; }, seatRoute, groupExit, seatApproach, movingObstacles, myTone: () => skinFromPhotos(myPhoto?.views3), get skin() { return skin; }, get skirtTest() { return skirtTest; }, startSkirts };
+  window.__scene = { portal, travel, parts, pickSeat, seatsTaken, chooseLook, setMe, snapMe, LOOKS, activities, freeSpot, arrivalSpot, get crowd() { return crowd; }, get strandHair() { return strandHair; }, HAIR_STYLES, get headAnchors() { return headAnchors; }, get meGpu() { return meGpu; }, get model() { return model; }, renderer, cam, presence, peers, walkTo, pickFloor, pickDoor, enterDoor, goSit, standUp, roomsUnseen, outdoorOpts, seatBeside, clickAction, gaze, toggleDoor, earshot, seatGroup, fillCount, get mySeat() { return mySeat; }, outdoorsSeen, setCull: (on) => { cullOutdoors = on; outdoorMemo.clear(); }, get mySeq() { return mySeq; }, get inLobby() { return inLobby; }, get autoWalk() { return autoWalk; }, get tour() { return tour; }, startTour, stopTour, get planner() { return planner; }, get walkers() { return walkers; }, get avatar() { return avatar; }, get me() { return me; }, face, mic, startMic, myShape, reshapeMe, get headData() { return headData; }, setMyPhoto: (p) => { myPhoto = p; return reshapeMe(); }, get speech() { return speech; }, get groups() { return groups; }, setAvatar, profileCrowd, profileScene, setGpuCrowd: (on) => { gpuCrowd = on; }, get model() { return model; }, get scene() { return scene; }, seatRoute, groupExit, seatApproach, movingObstacles, myTone: () => skinFromPhotos(myPhoto?.views3), get skin() { return skin; }, get skirtTest() { return skirtTest; }, startSkirts };
 }
 main();
 </script>

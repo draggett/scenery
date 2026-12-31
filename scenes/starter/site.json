@@ -16,7 +16,7 @@
         "rooms": [{ "id": "living", "rect": [0, 0, 6, 5], "floor": "wood" }],
         "doors": [{ "at": [2, 5], "width": 1.0, "hinge": "left" }],
         "furniture": [
-          { "type": "diningSet", "at": [4, 2.2], "yaw": 0, "w": 1.4, "d": 0.8 }, { "type": "bookshelf", "at": [0.5, 1.5], "yaw": 90, "w": 1.2 },
+          { "type": "diningSet", "at": [4, 2.2], "yaw": 0, "w": 1.4, "d": 0.8 }, { "type": "sofa", "at": [2, 0.6], "yaw": 0, "w": 1.7 }, { "type": "bookshelf", "at": [0.5, 1.5], "yaw": 90, "w": 1.2 },
           { "type": "pendant", "at": [3, 2.5] }, { "type": "rug", "at": [2, 2.6], "w": 1.8, "d": 1.2, "colour": "#3a4f7a" }
         ]
       }] }

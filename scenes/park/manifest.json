@@ -127,6 +127,15 @@
       "licence": "ours",
       "title": "its music",
       "sha256": "3cb4d18be3a4f90bf094c27ce3112eeb934871aec4876e27623ae4b936b63659"
+    },
+    {
+      "id": "portal-picture",
+      "kind": "image",
+      "file": "portal.jpg",
+      "author": "this project: the world itself, as drawn",
+      "licence": "ours",
+      "title": "the avenue in the park, seen through the arch (js/portal.js)",
+      "sha256": "9e540502871e0bdef2d49330474d4d598961aaf7db75c840c29c9b17034286e6"
     }
   ]
 }

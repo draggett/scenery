@@ -1270,7 +1270,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "the players in the hall's gallery",
-      "sha256": "51053db257278298286707fce347a2ca1bcbc55e201c41f7c4e41dff10f53a16"
+      "sha256": "37a9d94fb91311ed0de6427b025e0e564a894bfbcf32678e00f4390b68c2d5ca"
     },
     {
       "id": "part-minstrel",
@@ -1487,6 +1487,15 @@
       "licence": "ours",
       "title": "what the packed pictures are",
       "sha256": "7a9dca9cd9b27971ab60731adc9914cc14538a32bd65eec9b602b3f3f9b2f0ad"
+    },
+    {
+      "id": "portal-picture",
+      "kind": "image",
+      "file": "portal.jpg",
+      "author": "this project: the world itself, as drawn",
+      "licence": "ours",
+      "title": "the castle from its meadow, seen through the arch (js/portal.js)",
+      "sha256": "4ca21d7aeb9a01310c8363f506cd6598852482c9ab32117b1b6a15f14370003b"
     },
     {
       "id": "source-hay-texture",

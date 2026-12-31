@@ -39,6 +39,7 @@
     "cloth": "sheet",
     "knees": true,
     "hands": true,
+    "portal": { "at": [-18.5, 51], "yaw": -20, "out": 1, "look": [-32, 40] },
     "lobby": {
       "at": [
         -31,
