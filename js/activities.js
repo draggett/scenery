@@ -13,8 +13,8 @@
 // clears everything. Activities are trusted code for now (API 1.0, our own); others' would run in a Worker
 // (notes/activity-modules-review.md).
 //
-// Off by default: a scene accepts activities in scene.json world.activities, and the page loads them only with
-// ?activities=1 (all it accepts) or ?activities=candles,horses (some of them), until Dave says otherwise.
+// A scene accepts activities in scene.json world.activities, and the page loads them all (Dave, 31 Dec: "so I don't need
+// to set all the flags"); ?activities=candles,horses: some of them; ?activities=0: none.
 
 import { composeTRS, multiply, transformPoint } from './mat4.js';
 
@@ -25,10 +25,10 @@ export const SKILLS = new Set(['walkTo', 'carry', 'face', 'reach', 'shot', 'step
 /** The activities to load in this scene: those it accepts and the page asks for. */
 /** `drafts`: on this machine only (the page says so), "draft:<id>" loads a package being made, which no world has accepted yet. */
 export function wanted(scene, params, { drafts = false } = {}) {
-  const accepted = scene?.world?.activities || [], ask = params.get('activities');
-  const mine = drafts ? (ask || '').split(',').map((s) => /^\s*draft:([a-z0-9][a-z0-9-]*)\s*$/.exec(s)?.[1]).filter(Boolean) : [];
+  const accepted = scene?.world?.activities || [], ask = params.get('activities') || '1';
+  const mine = drafts ? ask.split(',').map((s) => /^\s*draft:([a-z0-9][a-z0-9-]*)\s*$/.exec(s)?.[1]).filter(Boolean) : [];
   if (mine.length) return [...new Set([...mine, ...accepted.filter((id) => ask.split(',').includes(id))])];
-  if (!accepted.length || !ask || ask === '0') return [];
+  if (!accepted.length || ask === '0') return [];
   if (ask === '1' || ask === 'all') return accepted;
   const want = ask.split(',').map((s) => s.trim());
   // (an activity rewritten as an activity script, on trial: "<id>-script" in place of <id>; docs/activity-scripts.md)

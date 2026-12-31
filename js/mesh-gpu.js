@@ -12,6 +12,7 @@ import { Skirt, underGown } from './skirt.js';
 import { cardNormals } from './hair-colour.js';
 import { wantShapes } from './face-shapes.js';
 import { FEATURE as ASTC, Packed, packedTexture } from './packed.js';
+import { Blocks, blocksTexture, blocksView, BC } from './blocks.js';
 import { viewOf, drawn, keepFresh } from './fresh-views.js';   // (Safari: a view kept too long fills its graphics process)
 
 const FRAME_BYTES = 608;
@@ -26,7 +27,14 @@ const MAX_ROOM_LIGHTS = 128, ROOM_UNROLL = 10;
 const LIT_AS_HEAD = new Set(['female_adult_01']);
 const DRAW_STRIDE = 256;   // per-draw uniform slot (dynamic offset alignment)
 const SAMPLES = 4;
-const CREASE = [2.2, 2.6, 4, 3];   // each expression's creases (js/face-creases.js EXPR), times what the camera saw (it softens fine lines, and the pale lit skin here shows less of them; a frown's are partly in the resting face): by eye, beside the photos
+const CREASE = [2.2, 2.6, 4, 3, 2.2, 2.2], CREASE_TOP = 5;   // each expression's creases (js/face-creases.js EXPR), times what the camera saw (it softens fine lines, and the pale lit skin here shows less of them; a frown's are partly in the resting face): by eye, beside the photos
+/** An avatar's creases as the shader takes them (D.crease): for the half of the face with the lower u, then the other, and where the halves meet; near: 0-1, by how close it is. */
+function creasesOf(av, near) {
+  const own = av.ownFace, [L, R] = own.sides ?? [own.w, own.w], byte = (w, e) => Math.round(255 * Math.min(1, (w[e] * near * CREASE[e]) / CREASE_TOP)), four = (a, b, c, d) => (a | (b << 8) | (c << 16) | (d << 24)) >>> 0;
+  const [lo, hi] = av.creases.leftHigh ? [R, L] : [L, R]; if (![...lo, ...hi].some((v) => v > 0)) return null;
+  const all = (w) => four(byte(w, 0), byte(w, 1), byte(w, 2), byte(w, 3)), [u, v] = av.creases.split;
+  return [all(lo), all(hi), four(byte(lo, 4), byte(lo, 5), byte(hi, 4), byte(hi, 5)), (Math.max(1, Math.round(65535 * u)) | (Math.round(65535 * v) << 16)) >>> 0];
+}
 // scene parts by material (for the scene profiler): ground, hedges, leaves, bark, buildings, glass
 const PART_OF_PROC = { 1: 'ground', 13: 'ground', 2: 'hedges', 3: 'leaves', 4: 'bark', 5: 'buildings', 6: 'glass' };
 const SKY_DIV = 3;   // the sky and clouds are drawn at 1/3 width and height, then scaled up
@@ -118,7 +126,8 @@ struct Draw {
   params: vec4f,        // ground: material map rect (x0, z0, 1/width, 1/depth)
   eye: vec4f,           // an avatar's head: eye colour (linear rgb) and 1 / the iris's own mean luminance (0: its own)
   eyeDisc: vec4f,       // the iris in the head texture: centre uv, radius (both eyes share it on a Rocketbox head); w: a sheer garment's opacity
-  crease: vec4f,        // an avatar's own creases: how strongly each of its four expressions shows (js/face-creases.js)
+  crease: vec4u,        // an avatar's own creases (js/face-creases.js): how strongly each expression shows on either half of the face, packed (creasesOf); 0: none
+  face: vec4f,          // where its own face lies on the shared head picture (corner and size, in uv; size 0: none; js/face-crop.js)
 };
 @group(0) @binding(0) var<uniform> F: Frame;
 @group(0) @binding(1) var shadowMap: texture_depth_2d;
@@ -144,6 +153,7 @@ fn skinAt(i: u32) -> mat4x4f { return skin[anim.b0 + i] * (1.0 - anim.w) + skin[
 @group(1) @binding(1) var tex: texture_2d<f32>;
 @group(1) @binding(2) var samp: sampler;
 @group(1) @binding(3) var creaseTex: texture_2d<f32>;
+@group(1) @binding(4) var faceTex: texture_2d<f32>;
 
 struct VOut {
   @builtin(position) pos: vec4f,
@@ -886,12 +896,24 @@ fn fs(v: VOut, @builtin(front_facing) front: bool) -> @location(0) vec4f {
       base = vec4f(base.rgb * t, 1.0);
     }
   } else if (D.flags.x != 0u) {
-    let t = textureSample(tex, samp, v.uv);
+    var t = textureSample(tex, samp, v.uv);
     if (D.flags.w == 7u && D.emissive.w == 0.0) {
+      if (D.flags.x == 2u) { t.a = 1.0 - t.a; }   // (kept the other way round: js/blocks.js)
+      // its own face over the shared head's, fading into it over the rim, where the two are the same
+      if (D.face.z > 0.0) {
+        let q = (v.uv - D.face.xy) / D.face.zw; let own = textureSample(faceTex, samp, q);
+        let rim = min(q, 1.0 - q) * vec2f(textureDimensions(faceTex));
+        t = mix(t, own, clamp(min(rim.x, rim.y) / 8.0, 0.0, 1.0));
+      }
       // an avatar's own skin tone: alpha holds the skin mask (avatar.js skinTextures), baseColor the tint
       base = vec4f(mix(t.rgb, t.rgb * D.baseColor.rgb, t.a), 1.0);
       // the creases of the expression it is making, each channel lighter or darker about 0.5
-      if (any(D.crease > vec4f(0.0))) { base = vec4f(base.rgb * exp(dot(textureSample(creaseTex, samp, v.uv) - 128.0 / 255.0, D.crease)), 1.0); }
+      if (D.crease.w != 0u) {
+        // (either side of the face's middle its own strengths; under the eyes the second and third channels are two other expressions')
+        let line = unpack2x16unorm(D.crease.w); let k = smoothstep(line.x - 0.02, line.x + 0.02, v.uv.x);
+        let s = mix(unpack4x8unorm(D.crease.x), unpack4x8unorm(D.crease.y), k); let two = unpack4x8unorm(D.crease.z); let u = mix(two.xy, two.zw, k);
+        base = vec4f(base.rgb * exp(${CREASE_TOP}.0 * dot(textureSample(creaseTex, samp, v.uv) - 128.0 / 255.0, select(s, vec4f(s.x, u, s.w), v.uv.y > line.y))), 1.0);
+      }
       // your eye colour (Dave, 4 Dec): the iris takes it, keeping its own light and dark (pupil and
       // ring stay dark); the white round it and the skin beyond the disc untouched
       if (D.eye.w > 0.0) {
@@ -1168,7 +1190,7 @@ export class MeshRenderer {
     keepFresh();
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) throw new Error('no WebGPU adapter');
-    const features = adapter.features.has('timestamp-query') && !LESS.has('time') ? ['timestamp-query'] : []; if (adapter.features.has(ASTC)) features.push(ASTC);
+    const features = adapter.features.has('timestamp-query') && !LESS.has('time') ? ['timestamp-query'] : []; for (const f of [ASTC, BC]) if (adapter.features.has(f)) features.push(f);
     const device = await adapter.requestDevice({ requiredFeatures: features });
     const r = new MeshRenderer(canvas, device); r.adapterInfo = adapter.info || null; return r;
   }
@@ -1221,7 +1243,8 @@ export class MeshRenderer {
         { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {} },
         { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} },
         { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
-        { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: {} }
+        { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: {} },
+        { binding: 4, visibility: GPUShaderStage.FRAGMENT, texture: {} }
       ]
     });
     const layout = device.createPipelineLayout({ bindGroupLayouts: [this.frameLayout, this.drawLayout] });
@@ -1249,7 +1272,7 @@ export class MeshRenderer {
     // frame's sky where the same direction was (clouds are far enough away that only the direction
     // matters), so turning does not smear them. Uniform (Draw-shaped): model = previous view-projection,
     // flags = (frame, SKY_REUSE, previous valid, 0).
-    this.skyPrevBuf = device.createBuffer({ size: 240, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.skyPrevBuf = device.createBuffer({ size: 256, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.skyReuse = 4; this.skyFrame = 0; this.skyIdx = 0; this.prevVP = null;
     const skyPipeline = (samples = SAMPLES) => ({
       layout,
@@ -1465,7 +1488,7 @@ export class MeshRenderer {
   setMirrorView(id, v) { if (!v.mirrors.includes(id)) v.mirrors.push(id); this.#bindMirror(id, v); }
   #bindMirror(id, v) {
     const d = this.draws[this.drawIds.get(id)]; if (!d) return;
-    d.bindGroup = this.device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: this.drawBuf, offset: d.slot * DRAW_STRIDE, size: 240 } }, { binding: 1, resource: v.colorTex.createView() }, { binding: 2, resource: this.mirrorSampler ||= this.device.createSampler({ minFilter: 'linear', magFilter: 'linear' }) }, { binding: 3, resource: this.white.createView() }] });
+    d.bindGroup = this.device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: this.drawBuf, offset: d.slot * DRAW_STRIDE, size: 256 } }, { binding: 1, resource: v.colorTex.createView() }, { binding: 2, resource: this.mirrorSampler ||= this.device.createSampler({ minFilter: 'linear', magFilter: 'linear' }) }, { binding: 3, resource: this.white.createView() }, { binding: 4, resource: this.white.createView() }] });
   }
   #targets(v, width, height) {
     v.w = width; v.h = height; v.samples = this.samples;
@@ -1477,17 +1500,18 @@ export class MeshRenderer {
     // to composite sky i; and to march sky i with the other one as the previous frame's
     v.skyBindGroups = v.skyTexes.map((t) => this.device.createBindGroup({
       layout: this.drawLayout,
-      entries: [{ binding: 0, resource: { buffer: this.frameBuf, size: 240 } }, { binding: 1, resource: t.createView() }, { binding: 2, resource: this.skySampler }, { binding: 3, resource: this.white.createView() }]
+      entries: [{ binding: 0, resource: { buffer: this.frameBuf, size: 256 } }, { binding: 1, resource: t.createView() }, { binding: 2, resource: this.skySampler }, { binding: 3, resource: this.white.createView() }, { binding: 4, resource: this.white.createView() }]
     }));
     v.skyPrevGroups = v.skyTexes.map((t, i) => this.device.createBindGroup({
       layout: this.drawLayout,
-      entries: [{ binding: 0, resource: { buffer: this.skyPrevBuf } }, { binding: 1, resource: viewOf(v.skyTexes[1 - i]) }, { binding: 2, resource: this.skySampler }, { binding: 3, resource: viewOf(this.white) }]
+      entries: [{ binding: 0, resource: { buffer: this.skyPrevBuf } }, { binding: 1, resource: viewOf(v.skyTexes[1 - i]) }, { binding: 2, resource: this.skySampler }, { binding: 3, resource: viewOf(this.white) }, { binding: 4, resource: viewOf(this.white) }]
     }));
     v.prevVP = null; v.skyIdx = 0;
   }
 
   #texture(image, linear = false) {
     if (image instanceof Packed) return packedTexture(this.device, [image], !linear);
+    if (image instanceof Blocks) return blocksTexture(this.device, image, !linear, image.as ?? this.blocksAs) ?? this.white;
     // (a greyscale JPEG straight from an <img> comes out scrambled in Safari's engine: the white chessmen on an iPad, Dave 23 Dec; by a canvas it is right)
     if (typeof HTMLImageElement !== 'undefined' && image instanceof HTMLImageElement) { const c = document.createElement('canvas'); c.width = image.naturalWidth; c.height = image.naturalHeight; c.getContext('2d').drawImage(image, 0, 0); image = c; }
     const device = this.device, format = linear ? 'rgba8unorm' : 'rgba8unorm-srgb', mipPipeline = this.mipPipelines[format];
@@ -1582,18 +1606,18 @@ export class MeshRenderer {
         vertexBuf(p.colour || new Float32Array(n * 4).fill(1))
       ];
       const index = vertexBuf(p.indices, GPUBufferUsage.INDEX);
-      const bindGroup = device.createBindGroup({
+      const own = texFor(m.image, m.linear), drawBuf = this.drawBuf, bind = () => device.createBindGroup({
         layout: this.drawLayout,
         entries: [
-          { binding: 0, resource: { buffer: this.drawBuf, offset: i * DRAW_STRIDE, size: 240 } },
-          { binding: 1, resource: texFor(m.image, m.linear).createView() },
+          { binding: 0, resource: { buffer: drawBuf, offset: i * DRAW_STRIDE, size: 256 } },
+          { binding: 1, resource: blocksView(own) },
           { binding: 2, resource: sampFor(m.sampler) },
-          { binding: 3, resource: this.white.createView() }
+          { binding: 3, resource: this.white.createView() }, { binding: 4, resource: this.white.createView() }
         ]
       });
-      this.draws.push({ slot: i, buffers, index, count: p.indices.length, bindGroup, twoSided: m.doubleSided, noShadow: !!p.noShadow, a2c: m.doubleSided && m.alphaCutoff > 0, blend: !!p.blend, solid: solidDraw(p, m), kind: kindOf(p), group: p.group || 'scene', proc: p.procId || 0, part: p.part || PART_OF_PROC[p.procId || 0] || 'other',
+      this.draws.push({ slot: i, buffers, index, count: p.indices.length, bindGroup: bind(), twoSided: m.doubleSided, noShadow: !!p.noShadow, a2c: m.doubleSided && m.alphaCutoff > 0, blend: !!p.blend, solid: solidDraw(p, m), kind: kindOf(p), group: p.group || 'scene', proc: p.procId || 0, part: p.part || PART_OF_PROC[p.procId || 0] || 'other',
         inside: p.inside || null, dark: p.dark || null, box: boxOf(p.position), ball: null });
-      this.draws[i].ball = ballOf(this.draws[i].box, p.matrix);
+      this.draws[i].ball = ballOf(this.draws[i].box, p.matrix); const d = this.draws[i], first = d.bindGroup; own.whole?.then((ok) => { if (ok && d.bindGroup === first) d.bindGroup = bind(); });   // (its finest size has come: js/blocks.js)
     });
     this.textures = [...texCache.values()];
     this.visible = { scene: true, markers: true, upper: true, roof: true };
@@ -1730,19 +1754,22 @@ export class MeshRenderer {
     const creases = av.creases ? this.#texture(av.creases.map, true) : null; if (creases) (h.ownTex ||= []).push(creases);   // (its own expressions' creases: js/face-creases.js)
     m.materials.forEach((mt, i) => {
       // a texture of its own for this avatar (a face picture baked in: js/face-texture.js), or the body's
-      const own = av.ownImages?.[i] ? this.#texture(av.ownImages[i]) : null;
+      // (a part of it, over the body's: { crop, rect }, js/face-crop.js)
+      const mine = av.ownImages?.[i], own = mine ? this.#texture(mine.crop ?? mine) : null, face = mine?.crop ? own : null;
       if (own) (h.ownTex ||= []).push(own);
-      const img = own || shared.textures[i];
+      const img = (!face && own) || shared.textures[i];
       const tex = img || this.white;
       const a2c = !!(mt.flags & 2);
+      const bind = () => device.createBindGroup({
+        layout: this.drawLayout,
+        entries: [{ binding: 0, resource: { buffer: h.drawBuf, offset: i * DRAW_STRIDE, size: 256 } }, { binding: 1, resource: blocksView(tex) }, { binding: 2, resource: sampler }, { binding: 3, resource: (av.creases?.slot === i ? creases : this.white).createView() }, { binding: 4, resource: (face || this.white).createView() }]
+      });
       h.draws.push({
         first: mt.first, count: mt.count, a2c, asScalp: a2c && !!ownNrm, sheer: mt.sheer || 0, slot: i, skin: !a2c && /head/i.test(mt.name),
-        bindGroup: device.createBindGroup({
-          layout: this.drawLayout,
-          entries: [{ binding: 0, resource: { buffer: h.drawBuf, offset: i * DRAW_STRIDE, size: 240 } }, { binding: 1, resource: tex.createView() }, { binding: 2, resource: sampler }, { binding: 3, resource: (av.creases?.slot === i ? creases : this.white).createView() }]
-        }),
-        hasTex: !!img
+        bindGroup: bind(),
+        hasTex: !!img, turned: !(own && !face) && !!av.images[i]?.turned, face: face && mine.rect
       });
+      const d = h.draws.at(-1); tex.whole?.then((ok) => { if (ok && this.avatars.includes(h)) d.bindGroup = bind(); });   // (its finest size has come: js/blocks.js)
     });
     this.avatars.push(h);
     // a dancer's skirt (js/skirt.js), simulated each frame in updateAvatar
@@ -1857,7 +1884,7 @@ export class MeshRenderer {
     if (h.av.richFace ?? h.av.constructor.richFaces) this.#faceShapes(h); else if (h.shaped) this.#faceShapes(h, true);
     // its creases, as strongly as its face is made up, and only near the camera: whole to 2.5 m, gone (and not looked up) at 5 m
     const own = h.av.creases && h.av.ownFace?.w, near = own && this.eye ? Math.max(0, Math.min(1, (5 - Math.hypot(h.av.pos[0] - this.eye[0], h.av.pos[1] + 1.6 - this.eye[1], h.av.pos[2] - this.eye[2])) / 2.5)) : 1;
-    const crease = own && near > 0 ? own.map((w, e) => w * near * CREASE[e]) : null;
+    const crease = own && near > 0 ? creasesOf(h.av, near) : null;
     for (const d of h.draws) {
       const u = new ArrayBuffer(DRAW_STRIDE), f = new Float32Array(u), w = new Uint32Array(u);
       f.set(M, 0); f.set(normalMatrix(M), 16);
@@ -1866,10 +1893,10 @@ export class MeshRenderer {
       // (the head's skin, a closed surface, keeps its normal on its back faces: they show only where a sliver
       // is folded over by the face shape, and lit from inside they were dark cracks across man: tweed
       // jacket's bald forehead, the bald clone's stitch; Dave, 4 Dec)
-      w[40] = d.hasTex ? 1 : 0; w[41] = d.skin || d.asScalp ? 0 : 1; w[42] = 0; w[43] = d.a2c && !d.asScalp ? 10 : 7;   // 10: hair cards (lit through, soft self-shadow)
+      w[40] = d.hasTex ? (d.turned ? 2 : 1) : 0; if (d.face) f.set(d.face, 60); w[41] = d.skin || d.asScalp ? 0 : 1; w[42] = 0; w[43] = d.a2c && !d.asScalp ? 10 : 7;   // 10: hair cards (lit through, soft self-shadow)
       f.set([0, indoor, lights[0], lights[1]], 44);
       if (h.eye && d.slot === h.eye.slot) { f.set([...h.eye.colour, h.eye.gain], 48); f.set([...h.eye.disc, 0], 52); }
-      if (crease && d.slot === h.av.creases.slot) f.set(crease, 56);
+      if (crease && d.slot === h.av.creases.slot) w.set(crease, 56);
       if (d.sheer) f[55] = d.sheer;   // (eyeDisc.w: a sheer garment's opacity, drawn blended)
       device.queue.writeBuffer(h.drawBuf, d.slot * DRAW_STRIDE, u);
     }
@@ -1877,7 +1904,7 @@ export class MeshRenderer {
     if (h.cloth) {   // plain lit colour (kind 7, no texture), normals flipped on the back faces
       const u = new ArrayBuffer(DRAW_STRIDE), f = new Float32Array(u), w = new Uint32Array(u);
       f.set(M, 0); f.set(normalMatrix(M), 16); f.set([...h.cloth.colour, 1], 32);
-      w[40] = h.cloth.tex ? 1 : 0; w[41] = 1; w[42] = 0; w[43] = 7; f.set([0, indoor, lights[0], lights[1]], 44);
+      w[40] = h.cloth.tex ? (h.cloth.turned ? 2 : 1) : 0; w[41] = 1; w[42] = 0; w[43] = 7; f.set([0, indoor, lights[0], lights[1]], 44);
       device.queue.writeBuffer(h.cloth.drawBuf, 0, u);
     }
     if (h.hat) {
@@ -1916,7 +1943,7 @@ export class MeshRenderer {
     this.accSampler ??= device.createSampler({ minFilter: 'linear', magFilter: 'linear' });
     const draws = acc.parts.map((pt, i) => ({
       first: pt.first, count: pt.count, slot: i, lens: pt.kind === 'lens',
-      bindGroup: device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: i * DRAW_STRIDE, size: 240 } }, { binding: 1, resource: this.white.createView() }, { binding: 2, resource: this.accSampler }, { binding: 3, resource: this.white.createView() }] }),
+      bindGroup: device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: i * DRAW_STRIDE, size: 256 } }, { binding: 1, resource: this.white.createView() }, { binding: 2, resource: this.accSampler }, { binding: 3, resource: this.white.createView() }, { binding: 4, resource: this.white.createView() }] }),
     }));
     h.acc = { buffers: [acc.position, acc.normal, acc.uv, acc.boneIdx, acc.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)), index: mk(acc.index, GPUBufferUsage.INDEX), drawBuf, draws, look };
     this.updateAvatar(h, h.lastIndoor || 0, h.lastLights || [0, 0]);
@@ -1937,8 +1964,9 @@ export class MeshRenderer {
     this.accSampler ??= device.createSampler({ minFilter: 'linear', magFilter: 'linear' });
     // (its own picture, if the outfit has one: the lord's purse and dagger painted on his skirt, Dave 11 Dec)
     const tex = image ? this.#texture(image) : null;
-    const bindGroup = device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: 0, size: 240 } }, { binding: 1, resource: (tex || this.white).createView() }, { binding: 2, resource: this.accSampler }, { binding: 3, resource: this.white.createView() }] });
-    h.cloth = { buffers: [cloth.position, cloth.normal, cloth.uv, cloth.boneIdx, cloth.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)), index: mk(cloth.index, GPUBufferUsage.INDEX), count: cloth.index.length, drawBuf, bindGroup, colour: tex ? [1, 1, 1] : colour, tex };
+    const bind = () => device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: 0, size: 256 } }, { binding: 1, resource: blocksView(tex || this.white) }, { binding: 2, resource: this.accSampler }, { binding: 3, resource: this.white.createView() }, { binding: 4, resource: this.white.createView() }] });
+    h.cloth = { buffers: [cloth.position, cloth.normal, cloth.uv, cloth.boneIdx, cloth.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)), index: mk(cloth.index, GPUBufferUsage.INDEX), count: cloth.index.length, drawBuf, bindGroup: bind(), colour: tex ? [1, 1, 1] : colour, tex, turned: !!image?.turned };
+    const c = h.cloth; tex?.whole?.then((ok) => { if (ok && h.cloth === c) c.bindGroup = bind(); });
     this.updateAvatar(h, h.lastIndoor || 0, h.lastLights || [0, 0]);
   }
   /** New positions (rest space, Float32Array 3V) and normals (Uint32Array V) for the avatar's cloth. */
@@ -1959,7 +1987,7 @@ export class MeshRenderer {
     const drawBuf = device.createBuffer({ size: DRAW_STRIDE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.hatSampler ??= device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear', maxAnisotropy: 8 });
     const T = (this.hatTextures ??= new Map()), tex = T.get(image) ?? T.set(image, this.#texture(image)).get(image);   // (one for all who wear it)
-    const bindGroup = device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: 0, size: 240 } }, { binding: 1, resource: tex.createView() }, { binding: 2, resource: this.hatSampler }, { binding: 3, resource: this.white.createView() }] });
+    const bindGroup = device.createBindGroup({ layout: this.drawLayout, entries: [{ binding: 0, resource: { buffer: drawBuf, offset: 0, size: 256 } }, { binding: 1, resource: tex.createView() }, { binding: 2, resource: this.hatSampler }, { binding: 3, resource: this.white.createView() }, { binding: 4, resource: this.white.createView() }] });
     h.hat = { buffers: [hat.position, hat.normal, hat.uv, hat.boneIdx, hat.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)), index: mk(hat.index, GPUBufferUsage.INDEX), count: hat.index.length, drawBuf, bindGroup, worn: mk(hat.worn, GPUBufferUsage.VERTEX), points: hat.worn };
     h.buffers[0] = h.hat.worn;
     this.updateAvatar(h, h.lastIndoor || 0, h.lastLights || [0, 0]);

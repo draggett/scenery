@@ -4,5 +4,8 @@ scenes/external/
 captures/
 data/clips/local/
 previews/
+# (kept as .br: js/figure-blocks.js)
+/data/blocks/figures/*/*
+!/data/blocks/figures/*/*.br
 # what others made and the tools read: Rocketbox, recordings (docs/making-figures.md)
 /external/

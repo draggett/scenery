@@ -10,6 +10,8 @@
 // The avatar's own frame is the same (+x its left, +y up, +z forward), so a turn of the head to the
 // user's left turns the avatar's head to its left.
 
+import { SAID } from './face-shapes.js';
+
 /** The blendshapes used, in the order sent. */
 export const BS = [
   'eyeBlinkLeft', 'eyeBlinkRight', 'eyeWideLeft', 'eyeWideRight', 'eyeSquintLeft', 'eyeSquintRight',
@@ -24,6 +26,18 @@ export const BS = [
   // for Rocketbox's face shapes (js/face-shapes.js; the bones make nothing of them). Added last (31 Dec), and sent and kept in a field of their own, so older pages, servers and kept faces still read the first 43
   'noseSneerLeft', 'noseSneerRight', 'mouthPressLeft', 'mouthPressRight', 'mouthDimpleLeft', 'mouthDimpleRight', 'mouthShrugLower', 'mouthShrugUpper', 'mouthLeft', 'mouthRight'
 ];
+/**
+ * How far the nose is wrinkled and the upper lip raised, as in disgust, 0-1, from the values by name (v). The camera's finder never tells: its noseSneer and
+ * mouthUpperUp stay 0 (seen on figures making the face, 31 Dec). What it does say then is that the upper lip is pushed up (0.17 to 0.48, at most 0.1 in other
+ * faces, 0.001 in Dave's eight photos) with the chin at rest; when the chin pushes it, the chin's own value is as high.
+ */
+export const disgust = (v) => Math.max(0, Math.min(1, 3.5 * (v('mouthShrugUpper') - 0.6 * v('mouthShrugLower') - 0.015)));
+/** The values with that in its place: bs in BS order, changed. */
+export function withDisgust(bs) {
+  const x = disgust((n) => bs[IDX[n]] || 0); if (!x) return bs;
+  for (const S of ['Left', 'Right']) { bs[IDX['noseSneer' + S]] = Math.max(bs[IDX['noseSneer' + S]], x); bs[IDX['mouthUpperUp' + S]] = Math.max(bs[IDX['mouthUpperUp' + S]], 0.7 * x); }
+  bs[IDX.mouthShrugUpper] *= 1 - x; return bs;
+}
 /** How many values there were before those. */
 export const BS_FIRST = 43, BS_MORE = BS.length - BS_FIRST;
 const IDX = Object.fromEntries(BS.map((n, i) => [n, i]));
@@ -155,7 +169,7 @@ export class FaceDriver {
 
   /** The eyes in the state: the camera's (blinks with a gain) as far as the eyes are seen clearly, blinks of its own the rest. */
   #eyes(bs, t) {
-    const ew = this.ew, auto = this.blinker.value(t);
+    const ew = this.ew, auto = FaceDriver.liveEyes ? 0 : this.blinker.value(t);   // (liveEyes: none sent instead, and whoever draws me gives me some, js/avatar.js #withEyes)
     // (squeezing the eyes half shut looks like a bad view of them, and was lost just when made: with expressions of one's own, js/face-creases.js,
     // what the two eyes agree on stays)
     const both = this.keepSquint ? (1 - ew) * Math.min(bs[IDX.eyeSquintLeft], bs[IDX.eyeSquintRight]) : 0;
@@ -200,7 +214,7 @@ export class FaceDriver {
     const f = this.filter.filter(v, dt);
     const ql = Math.hypot(f[0], f[1], f[2], f[3]) || 1;
     this.ew = this.eyeQ.update(r.landmarks, r.aspect, [v[4 + IDX.eyeBlinkLeft], v[4 + IDX.eyeBlinkRight]], dt);
-    this.raw = Float32Array.from(f.subarray(4));
+    this.raw = withDisgust(Float32Array.from(f.subarray(4)));
     this.state = { q: [f[0] / ql, f[1] / ql, f[2] / ql, f[3] / ql], bs: this.#eyes(Float32Array.from(this.raw), t), ew: this.ew };
     return this.state;
   }
@@ -211,18 +225,21 @@ function slerpTo(a, b, k) { const q = a.map((x, i) => x + (b[i] - x) * k), l = M
 export function packFace(s) { return s ? [...s.q.map((x) => Math.round(x * 1000)), ...Array.from(s.bs.slice(0, BS_FIRST), (x) => Math.round(x * 100))] : null; }
 /** The values added later, likewise (the state's fx); undefined when all are 0. */
 export function packMore(s) { const m = s ? Array.from(s.bs.slice(BS_FIRST), (x) => Math.round(x * 100)) : []; return m.some(Boolean) ? m : undefined; }
-export function unpackFace(a, more) {
+/** How far each of the mouth's shapes for speech is made (the state's vs; js/face-shapes.js SAID), when the voice moves the mouth; undefined when it is still. */
+export function packSaid(s) { const m = s?.said ? Array.from(s.said, (x) => Math.round(x * 100)) : []; return m.some(Boolean) ? m : undefined; }
+export function unpackFace(a, more, said) {
   if (!Array.isArray(a) || a.length !== 4 + BS_FIRST) return null;
   if (Array.isArray(more) && more.length === BS_MORE) a = a.concat(more);
   const q = a.slice(0, 4).map((x) => x / 1000), l = Math.hypot(...q) || 1;
-  return { q: q.map((x) => x / l), bs: Float32Array.from(BS, (_, i) => Math.max(0, Math.min(1, (a[4 + i] || 0) / 100))) };
+  return { ...(Array.isArray(said) && said.length === SAID.length ? { said: Float32Array.from(said, (x) => Math.max(0, Math.min(1, x / 100 || 0))) } : {}), q: q.map((x) => x / l), bs: Float32Array.from(BS, (_, i) => Math.max(0, Math.min(1, (a[4 + i] || 0) / 100))) };
 }
 /** Ease a displayed face toward a received one (k per frame). */
 export function easeFace(cur, target, k) {
   if (!target) return cur;
-  if (!cur) return { q: [...target.q], bs: Float32Array.from(target.bs) };
+  if (!cur) return { q: [...target.q], bs: Float32Array.from(target.bs), ...(target.said ? { said: Float32Array.from(target.said) } : {}) };
+  const a = cur.said, b = target.said, said = a || b ? { said: Float32Array.from(SAID, (_, i) => { const x = a?.[i] ?? 0; return x + ((b?.[i] ?? 0) - x) * k; }) } : {};   // (the voice's mouth shapes: from none, or to none)
   let t = target.q; if (cur.q[0] * t[0] + cur.q[1] * t[1] + cur.q[2] * t[2] + cur.q[3] * t[3] < 0) t = t.map((x) => -x);
-  return { q: slerpTo(cur.q, t, k), bs: cur.bs.map((x, i) => x + (target.bs[i] - x) * k) };
+  return { ...said, q: slerpTo(cur.q, t, k), bs: cur.bs.map((x, i) => x + (target.bs[i] - x) * k) };
 }
 /** With no live face any more (the camera turned off; between words, the voice-driven mouth): ease the
  *  displayed one back to rest, head straight and every value 0 (k per frame), then null, the avatar's own

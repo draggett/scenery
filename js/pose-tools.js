@@ -4,7 +4,7 @@
 // axes need to be known: forward kinematics gives each bone's origin and its child's, and a bone is
 // turned (in world space, then expressed in its parent's frame) so the child lands on the target.
 
-import { addedOver, shapeWeights, smiling } from './face-shapes.js';
+import { addedOver, shapeWeights, smiling, spoken } from './face-shapes.js';
 import { computeSkinMatrices, computeWorld, computeWorldUnder, skinOf } from './splat-format.js';
 
 // ---------------------------------------------------------------- small maths
@@ -251,14 +251,14 @@ export class Rig {
       P[o] += l[0]; P[o + 1] += l[1]; P[o + 2] += l[2];
     };
     // (with Rocketbox's face shapes, js/face-shapes.js, the brows, cheeks and lips are theirs as far as they are made, near the camera; the lids, eyes, jaw and tongue stay here)
-    const rich = (this.av.richFace ?? this.av.constructor.richFaces) && this.av.faceState && this.av.shapes ? this.av.shapeK ?? 0 : 0, less = 1 - rich; let add = own?.add;
-    if (rich) { this.av.faceW = shapeWeights(v); if (own) { const A = (own.over?.shapes === this.av.shapes && own.over.add === add ? own.over : (own.over = { shapes: this.av.shapes, add, l: addedOver(this.av.shapes, own, faceNudges, besideShapes, F) })).l; add = add.map((e, i) => Object.fromEntries(Object.keys(e).map((k) => [k, e[k].map((x, c) => x * less + (A[i][k]?.[c] ?? 0) * rich)]))); } }
+    const rich = (this.av.richFace ?? this.av.constructor.richFaces) && this.av.faceState && this.av.shapes ? this.av.shapeK ?? 0 : 0, less = 1 - rich; let add = own?.add, beside = v;
+    if (rich) { const said = this.av.faceState.said ?? null; this.av.faceW = shapeWeights(v, said); if (said) beside = spoken(v, said); if (own) { const A = (own.over?.shapes === this.av.shapes && own.over.add === add ? own.over : (own.over = { shapes: this.av.shapes, add, l: addedOver(this.av.shapes, own, faceNudges, besideShapes, F) })).l; add = add.map((e, i) => Object.fromEntries(Object.keys(e).map((k) => [k, e[k].map((x, c) => x * less + (A[i][k]?.[c] ?? 0) * rich)]))); } }
     for (const [S, sg] of [['Left', 1], ['Right', -1]]) {
       const X = S[0];
       // (an avatar with its own expressions measured, js/face-creases.js: as far as the person's face goes, over what these values make of it)
       const N = faceNudges(v, S, sg); if (rich) for (const k in N) if (!/^lid/.test(k)) N[k] = N[k].map((x) => x * less);
-      if (rich) { const B = besideShapes(v, S, sg); for (const k in B) N[k] = N[k].map((x, c) => x + rich * B[k][c]); }
-      if (own) add.forEach((e, i) => { if (own.w[i]) for (const k in e) N[k] = N[k].map((x, c) => x + (c ? 1 : sg) * own.w[i] * e[k][c]); });
+      if (rich) { const B = besideShapes(beside, S, sg); for (const k in B) N[k] = N[k].map((x, c) => x + rich * B[k][c]); }
+      const ow = own && (own.sides?.[sg > 0 ? 0 : 1] ?? own.w); if (own) add.forEach((e, i) => { if (ow[i]) for (const k in e) N[k] = N[k].map((x, c) => x + (c ? 1 : sg) * ow[i] * e[k][c]); });
       for (const k in N) nudge(F[X + k], ...N[k]);
       // the eyes: up/down about the head's side axis, in/out about its up axis (+ toward the avatar's left)
       const eye = F[`${X}eye`];
@@ -273,7 +273,7 @@ export class Rig {
     nudge(F.bottomLip, 0, less * -3.5 * lowerDown, less * (3 * v('mouthPucker') + 2.5 * v('mouthFunnel') - 2 * v('mouthRollLower')));
     nudge(F.browMid, 0, less * (4 * v('browInnerUp') - 2.5 * (v('browDownLeft') + v('browDownRight')) / 2) + (own ? add.reduce((s, e, i) => s + (e.browIn ? own.w[i] * e.browIn[1] : 0), 0) : 0), 0);
     // the jaw last (it carries the lower lip, the lower mouth corners and the tongue)
-    const jaw = 0.32 * Math.max(0, v('jawOpen') - 0.6 * v('mouthClose')), jawSide = 0.08 * (v('jawLeft') - v('jawRight'));
+    const jaw = 0.32 * Math.max(0, v('jawOpen') + rich * (beside('jawOpen') - v('jawOpen')) - 0.6 * v('mouthClose')), jawSide = 0.08 * (v('jawLeft') - v('jawRight'));
     if (b.jaw >= 0 && (jaw || jawSide)) this.turn(W, b.jaw, qmul(qaxis(up, jawSide), qaxis(side, jaw)));
     // the tongue (from the voice): tip up toward the ridge behind the teeth (t, d, n, l), out between
     // the teeth (th), back and up (k, g, r)

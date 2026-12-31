@@ -1,10 +1,11 @@
 /**
  * Pictures packed for the graphics chip (tools/pack-pictures.py; Dave, 30 Dec: "Yes to trying packed pictures"). A JPEG must be unpacked before the chip can
  * draw from it: 4 bytes for every pixel. ASTC, which the chips of iPads, iPhones, Macs and most phones read as it is, takes 16 bytes for each 4 x 4 pixels, a
- * quarter; it is sent there as fetched, with its smaller copies made beforehand. A trial: ?packed=1.
+ * quarter; it is sent there as fetched, with its smaller copies made beforehand. A world that has them says so
+ * (site.json "packed": true); they are used wherever the chip reads them (Dave, 30 Dec: "Yes, do that"); ?packed=0: the JPEGs.
  */
 const asked = new URLSearchParams(globalThis.location?.search ?? '').get('packed');
-export const PACKED = asked === '1';
+export const PACKED = asked !== '0';
 export const FEATURE = 'texture-compression-astc';
 
 /** Stands where an ImageBitmap would: width, height, close(). levels: [{ w, h, data }], the largest first. */
@@ -28,10 +29,12 @@ export function packedTexture(device, pictures, srgb = true) {
   }));
   return tex;
 }
-/** Of a world's folder: name -> Promise of a Packed, or null where there is none. */
+/** Of a world's folder: name -> Promise of a Packed, or null where there is none, or it didn't come whole (then the JPEG does). */
 export async function packedPictures(base) {
   try {
     const r = await fetch(new URL('packed/index.json', base)); if (!r.ok) return () => null; const index = await r.json();
-    return async (name) => { const d = index[name]; if (!d) return null; const f = await fetch(new URL(`packed/${name}.astc`, base)); return f.ok ? new Packed(new Uint8Array(await f.arrayBuffer()), d) : null; };
+    return async (name) => { const d = index[name]; if (!d) return null;
+      try { const f = await fetch(new URL(`packed/${name}.astc`, base)); if (!f.ok) throw new Error(`HTTP ${f.status}`); return new Packed(new Uint8Array(await f.arrayBuffer()), d); } catch (e) { console.warn(`packed ${name}:`, e.message); return null; }
+    };
   } catch { return () => null; }
 }

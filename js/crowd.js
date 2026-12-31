@@ -52,6 +52,7 @@ export class Crowd {
     p.acc += dt; p.dance = dance; p.still = still;
     p.d = Math.hypot(x - e[0], y + 1 - e[1], z - e[2]) * this.zoom;
     const by = (m) => inPlanes(this.planes, x, y + 1, z, m), hid = !!this.hid?.(h.av.pos);
+    h.av.eyesFar = p.d > 12;                              // (js/eyes.js: too far to tell)
     p.seen = !hid && (by(4) || (this.wide && p.d < 15));
     let every;
     if (!this.on || p.fresh) every = 0;

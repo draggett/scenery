@@ -73,6 +73,9 @@ def parse_hello(m):
             hello['photoExpr'] = {k: pe[k] for k in ('jpg', 'lm', 'bs', 'mv')}
             more = pe.get('more')       # the ten values added on 31 Dec (js/face-drive.js BS_MORE), if they have them
             if isinstance(more, list) and len(more) == 4 and all(ints(b, 0, 0) or ints(b, 10, 100) for b in more): hello['photoExpr']['more'] = more
+            ex, some = pe.get('extra'), lambda a, n: isinstance(a, list) and len(a) == 2 and all(ints(b, 0, 0) or ints(b, n, 100) for b in a)      # disgust and pressed lips (31 Dec), if they have either
+            if isinstance(ex, dict) and isinstance(ex.get('jpg'), str) and ex['jpg'].startswith('data:image/jpeg;base64,') and len(ex['jpg']) < 150000 and some(ex.get('bs'), 43) and some(ex.get('more'), 10):
+                hello['photoExpr']['extra'] = {k: ex[k] for k in ('jpg', 'bs', 'more')}
     hs = m.get('hairStyle')             # strand hair style (a name from js/strand-hair.js STYLES)
     if isinstance(hs, str) and hs.isalpha() and len(hs) <= 20:
         hello['hairStyle'] = hs
@@ -159,6 +162,8 @@ def parse_state(m):
         state['f'] = f
         fx = m.get('fx')                # its ten values added on 31 Dec (js/face-drive.js BS_MORE)
         if isinstance(fx, list) and len(fx) == 10 and all(number(x) for x in fx): state['fx'] = fx
+        vs = m.get('vs')                # the mouth's 14 shapes for speech, while the voice moves it (js/face-shapes.js SAID)
+        if isinstance(vs, list) and len(vs) == 14 and all(number(x) for x in vs): state['vs'] = vs
     st = m.get('s')                     # seated: [seat name, height, front edge], and while
     # getting up or sitting down [kind, seconds in, side, chair back] (js/seating.js)
     if isinstance(st, list) and len(st) in (3, 7) and isinstance(st[0], str) and len(st[0]) <= 80 and all(isinstance(x, (int, float)) for x in st[1:]):
@@ -360,7 +365,7 @@ class Relay:
         first = c.state is None
         c.state = state; c.fresh = True
         c.whole = frame(pack({'type': 'state', 'id': c.id, **state}))
-        c.plain = frame(pack({'type': 'state', 'id': c.id, **{k: v for k, v in state.items() if k not in ('f', 'fx')}})) if 'f' in state else c.whole
+        c.plain = frame(pack({'type': 'state', 'id': c.id, **{k: v for k, v in state.items() if k not in ('f', 'fx', 'vs')}})) if 'f' in state else c.whole
         if first: self._who_is_near()
 
     def on_hello(self, c, m):

@@ -76,7 +76,7 @@ Sending everybody's to everybody grows with the *square* of their number. What w
 - Cost: about 400 kbit/s down for each listener when 8 speak at once, where one mix needs 64.
 - People on one way can't hear those on the other, so all must change together.
 
-**Where it stands:** for voices LiveKit is still **on trial**, turned on by `&voices=livekit`; it was tested with tones, not yet with a roomful of real voices or loudspeakers. Screen sharing in the park's meeting room uses it already.
+**Where it stands:** voices go by LiveKit wherever the server has it (since 31 Dec; `&voices=mixer` for the old way); it was tested with tones, not yet with a roomful of real voices or loudspeakers. Screen sharing in the park's meeting room uses it already.
 
 Known limit: with LiveKit's own server [a room must fit on one machine](https://docs.livekit.io/transport/self-hosting/distributed/). Its makers report [10 speakers to 3,000 listeners](https://docs.livekit.io/transport/self-hosting/benchmark/) on 16 cores, so for us the line matters long before that.
 

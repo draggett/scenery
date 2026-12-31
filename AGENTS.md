@@ -24,7 +24,7 @@ Why the big parts are as they are: `docs/castle-plan.md`, `docs/chess-activity-p
 python3 py/serve.py            # Python 3.9 or later, nothing to install; serves the folder ABOVE this one, port 8770
 ```
 
-- `http://localhost:8770/scenery/scene-player.html?scene=castle&activities=1`; the folder must be named `scenery`. Other worlds: `park`, `starter`, `room`.
+- `http://localhost:8770/scenery/scene-player.html?scene=castle`; the folder must be named `scenery`. Other worlds: `park`, `starter`, `room`.
 - `&avatar=monk` comes in as someone; `&lobby=0` straight in, for looking only; `&activities=draft:<id>` tries an activity that no world lists yet.
 - **A second window is a second visitor.** Whatever is shared must be tried with two, and with one who comes later.
 - It needs WebGPU: a recent Chrome or Edge, or Safari 26. A hidden tab doesn't draw. No browser at hand? `tools/preview-activity.mjs` takes pictures with an installed Chrome.

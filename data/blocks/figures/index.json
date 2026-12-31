@@ -1,0 +1,316 @@
+{
+ "about": "made by tools/figure-blocks.mjs: js/figure-blocks.js",
+ "figures": {
+  "female_adult_01": {
+   "wear": "[\"female_adult_01\",null]",
+   "from": {}
+  },
+  "female_adult_05": {
+   "wear": "[\"female_adult_05\",null]",
+   "from": {}
+  },
+  "female_adult_09": {
+   "wear": "[\"female_adult_09\",null]",
+   "from": {}
+  },
+  "business_female_01": {
+   "wear": "[\"business_female_01\",null]",
+   "from": {}
+  },
+  "medical_female_01": {
+   "wear": "[\"medical_female_01\",null]",
+   "from": {}
+  },
+  "female_adult_04": {
+   "wear": "[\"female_adult_04\",null]",
+   "from": {
+    "data/bodies/female_adult_04.mesh.bin": "3df3c7999ce4b70d",
+    "data/bodies/female_adult_04_0.jpg": "48b9b75b884dd08d",
+    "data/bodies/female_adult_04_1.jpg": "7ec368cb3e74f008",
+    "data/bodies/female_adult_04_2.png": "ae868ab27832668b"
+   }
+  },
+  "dancer_red": {
+   "wear": "[\"dancer_red\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55"
+   }
+  },
+  "dancer_blue": {
+   "wear": "[\"dancer_blue\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55"
+   }
+  },
+  "dancer_gold": {
+   "wear": "[\"dancer_gold\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55"
+   }
+  },
+  "lord": {
+   "wear": "[\"lord\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/lord-body.png": "652fc9952f04381a",
+    "data/outfits/lord-garments.json": "41018adb77434ec9",
+    "data/outfits/lord-garments.png": "1ba687ae8f161180",
+    "data/outfits/lord-head.png": "b76aa8b316099395",
+    "data/outfits/lord-skin.png": "d027e51656820750",
+    "data/outfits/lord-skirt.png": "8ec9b26ffa67d787"
+   }
+  },
+  "lady": {
+   "wear": "[\"lady\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/lady-body.png": "2cb441014755dc31",
+    "data/outfits/lady-garments.json": "c61e257dca53a1eb",
+    "data/outfits/lady-garments.png": "4454434d6764e789",
+    "data/outfits/lady-head.png": "651b06382c1cc37c",
+    "data/outfits/lady-skin.png": "ac4cc27108976f5b",
+    "data/outfits/lady-skirt.png": "d814952fe6425718"
+   }
+  },
+  "monk": {
+   "wear": "[\"monk\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/monk-body.png": "c9cfa8890ef87f7e",
+    "data/outfits/monk-garments.json": "45aad78b84060d14",
+    "data/outfits/monk-garments.png": "8be5f2ffb61084d4",
+    "data/outfits/monk-head.png": "3a14a70590de1767",
+    "data/outfits/monk-skin.png": "697f64672b4ad58b",
+    "data/outfits/monk-skirt.png": "bc68037d95ba01b1"
+   }
+  },
+  "nun": {
+   "wear": "[\"nun\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/nun-body.png": "62aba36050dfeace",
+    "data/outfits/nun-garments.json": "32b9a79df89e747f",
+    "data/outfits/nun-garments.png": "5dd8c11eea66391a",
+    "data/outfits/nun-head.png": "26b684744e39081e",
+    "data/outfits/nun-skin.png": "264f05e24c5f6b38",
+    "data/outfits/nun-skirt.png": "6bdc56c40d7ca7d6"
+   }
+  },
+  "groom": {
+   "wear": "[\"groom\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/groom-body.png": "f8fac169c918d081",
+    "data/outfits/groom-garments.json": "0a39a1fc9df7e37d",
+    "data/outfits/groom-garments.png": "83eeddb9db3295d5",
+    "data/outfits/groom-head.png": "42cd944d545ae5e6",
+    "data/outfits/groom-skin.png": "1e6e0981e7fc805b",
+    "data/outfits/groom-skirt.png": "006c18a05218067d"
+   }
+  },
+  "rider": {
+   "wear": "[\"rider\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/rider-body.png": "910a1444ad36cd8e",
+    "data/outfits/rider-garments.json": "1c35b60e0488ee99",
+    "data/outfits/rider-garments.png": "e4e08353da6db680",
+    "data/outfits/rider-head.png": "aa07c96b21978107",
+    "data/outfits/rider-skin.png": "9b347a737058ccdd",
+    "data/outfits/rider-skirt.png": "ba74ebe5eb44887d"
+   }
+  },
+  "guard": {
+   "wear": "[\"guard\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/guard-body.png": "939a07430789ab7c",
+    "data/outfits/guard-garments.json": "b7b078316a5cf065",
+    "data/outfits/guard-garments.png": "68f74a230e34e76e",
+    "data/outfits/guard-head.png": "a34cf3b7e2ea0b21",
+    "data/outfits/guard-skin.png": "50765528508103cb",
+    "data/outfits/guard-skirt.png": "692a4f1985bb53db"
+   }
+  },
+  "lutenist": {
+   "wear": "[\"lutenist\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/lutenist-body.png": "f6cf59f3b4f88ea7",
+    "data/outfits/lutenist-garments.json": "6321ec62637e6d67",
+    "data/outfits/lutenist-garments.png": "f51c4f5ae10eb55e",
+    "data/outfits/lutenist-head.png": "41b7b5ca605f5559",
+    "data/outfits/lutenist-skin.png": "ecdaf82fc6d9c6b1",
+    "data/outfits/lutenist-skirt.png": "b5a5108b0698f4d9"
+   }
+  },
+  "drummer": {
+   "wear": "[\"drummer\",null]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/drummer-body.png": "e5d5db9584dad33c",
+    "data/outfits/drummer-garments.json": "db982be79ce89e35",
+    "data/outfits/drummer-garments.png": "c06bd58597b8189f",
+    "data/outfits/drummer-head.png": "74d08f12aa527f5f",
+    "data/outfits/drummer-skin.png": "aba0b853b5c12650",
+    "data/outfits/drummer-skirt.png": "7dbb759593ac9f50"
+   }
+  },
+  "flutist": {
+   "wear": "[\"flutist\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/flutist-body.png": "397f46e932c9447a",
+    "data/outfits/flutist-garments.json": "2852a7fbac26fb1e",
+    "data/outfits/flutist-garments.png": "79ec398e72cdc08c",
+    "data/outfits/flutist-head.png": "c7f0bff9923a0fdb",
+    "data/outfits/flutist-skin.png": "a68dfaaed10d6e72",
+    "data/outfits/flutist-skirt.png": "f3a32f55e7160fe8"
+   }
+  },
+  "harpist": {
+   "wear": "[\"harpist\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/flutist-garments.json": "2852a7fbac26fb1e",
+    "data/outfits/harpist-body.png": "8f3039fba64ce0a7",
+    "data/outfits/harpist-garments.png": "2ae8081b19d25795",
+    "data/outfits/harpist-head.png": "c5b409138b783798",
+    "data/outfits/harpist-skin.png": "a68dfaaed10d6e72",
+    "data/outfits/harpist-skirt.png": "bb67aad7e63a72ae"
+   }
+  },
+  "miniskirt": {
+   "wear": "[\"miniskirt\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/miniskirt-body.png": "b62a81eea8b43e83",
+    "data/outfits/miniskirt-garments.json": "1a2cca24ea062c30",
+    "data/outfits/miniskirt-garments.png": "b5828592809f59dd",
+    "data/outfits/miniskirt-head.png": "ec6c64a4a4551668",
+    "data/outfits/miniskirt-skin.png": "2af98446141ad3ea"
+   }
+  },
+  "alewife": {
+   "wear": "[\"alewife\",null]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/alewife-body.png": "00cc367a6fb4437a",
+    "data/outfits/alewife-garments.json": "387b99cf3e1cd0b1",
+    "data/outfits/alewife-garments.png": "cbb6730727b7c0de",
+    "data/outfits/alewife-head.png": "6c30bdc3d4e0d54f",
+    "data/outfits/alewife-skin.png": "5467da9419dadeaa",
+    "data/outfits/alewife-skirt.png": "254ef646f97af494"
+   }
+  },
+  "business_male_01": {
+   "wear": "[\"business_male_01\",null]",
+   "from": {}
+  },
+  "male_adult_04": {
+   "wear": "[\"male_adult_04\",null]",
+   "from": {}
+  },
+  "male_adult_08": {
+   "wear": "[\"male_adult_08\",null]",
+   "from": {}
+  },
+  "business_male_04": {
+   "wear": "[\"business_male_04\",null]",
+   "from": {}
+  },
+  "medical_male_01": {
+   "wear": "[\"medical_male_01\",null]",
+   "from": {}
+  },
+  "male_adult_12": {
+   "wear": "[\"male_adult_12\",null]",
+   "from": {
+    "data/bodies/male_adult_12.mesh.bin": "fd6051ce561eca54",
+    "data/bodies/male_adult_12_0.jpg": "713e985ef3901d60",
+    "data/bodies/male_adult_12_1.jpg": "8db179304e4f7f6f"
+   }
+  },
+  "male_adult_03": {
+   "wear": "[\"male_adult_03\",null]",
+   "from": {
+    "data/bodies/male_adult_03.mesh.bin": "d5cdde0cbd8df468",
+    "data/bodies/male_adult_03_0.jpg": "96139c250db8f089",
+    "data/bodies/male_adult_03_1.jpg": "28cfb7f4a05cc3e8",
+    "data/bodies/male_adult_03_2.png": "ba991bbead2b9074"
+   }
+  },
+  "business_male_07": {
+   "wear": "[\"business_male_07\",null]",
+   "from": {
+    "data/bodies/business_male_07.mesh.bin": "460579c6f0677f71",
+    "data/bodies/business_male_07_0.jpg": "0d9fe87059ecb8a3",
+    "data/bodies/business_male_07_1.jpg": "b448bde04070cf57"
+   }
+  },
+  "farmer": {
+   "wear": "[\"male_adult_08\",{\"outfit\":\"groom\",\"cloths\":{\"cloth\":{\"fabric\":\"linen\",\"colour\":\"#b08a4c\"},\"second\":{\"fabric\":\"wool\",\"colour\":\"#5a4632\"}}}]",
+   "from": {
+    "data/bodies/sports_male_01.mesh.bin": "779eb293c30df46e",
+    "data/bodies/sports_male_01_0.jpg": "6942fc6392414100",
+    "data/bodies/sports_male_01_1.jpg": "7e810d36acd0993c",
+    "data/outfits/groom-body.png": "f8fac169c918d081",
+    "data/outfits/groom-garments.json": "0a39a1fc9df7e37d",
+    "data/outfits/groom-garments.png": "83eeddb9db3295d5",
+    "data/outfits/groom-head.png": "42cd944d545ae5e6",
+    "data/outfits/groom-skin.png": "1e6e0981e7fc805b",
+    "data/outfits/groom-skirt.png": "006c18a05218067d",
+    "data/templates/groom-body.png": "f63e429195666b0a",
+    "data/templates/groom-skirt.png": "c8048279e97ba385"
+   }
+  },
+  "maid": {
+   "wear": "[\"female_adult_01\",{\"outfit\":\"alewife\",\"cloths\":{\"cloth\":{\"fabric\":\"wool\",\"colour\":\"#3f5f86\"}}}]",
+   "from": {
+    "data/bodies/sports_female_01.mesh.bin": "88309695ef7242a2",
+    "data/bodies/sports_female_01_0.jpg": "042e4f2cc754b87d",
+    "data/bodies/sports_female_01_1.jpg": "1a0c130ae9365a55",
+    "data/outfits/alewife-body.png": "00cc367a6fb4437a",
+    "data/outfits/alewife-garments.json": "387b99cf3e1cd0b1",
+    "data/outfits/alewife-garments.png": "cbb6730727b7c0de",
+    "data/outfits/alewife-head.png": "6c30bdc3d4e0d54f",
+    "data/outfits/alewife-skin.png": "5467da9419dadeaa",
+    "data/outfits/alewife-skirt.png": "254ef646f97af494",
+    "data/templates/alewife-body.png": "9a24d64484529022",
+    "data/templates/alewife-skirt.png": "7c5609fd7517e7d9"
+   }
+  }
+ }
+}

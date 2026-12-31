@@ -120,4 +120,5 @@ try {
 
 const S = { world: { activities: ['candles', 'chess'] } }, ask = (a, o) => wanted(S, new URLSearchParams({ activities: a }), o).join();
 ok(ask('1') === 'candles,chess' && ask('draft:lantern') === '' && ask('draft:lantern', { drafts: true }) === 'lantern' && ask('draft:lantern,chess', { drafts: true }) === 'lantern,chess' && ask('draft:../x', { drafts: true }) === '', 'a draft only where drafts are allowed, by its name alone');
+ok(wanted(S, new URLSearchParams()).join() === 'candles,chess' && ask('0') === '' && ask('chess') === 'chess' && !wanted({ world: {} }, new URLSearchParams()).length, 'all that a world accepts, with nothing asked; none with 0; none where none are accepted');
 console.log(`check-activity: ${pass} of ${pass + fail} passed`); process.exit(fail ? 1 : 0);

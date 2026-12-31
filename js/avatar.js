@@ -4,6 +4,7 @@
 // (js/mesh-gpu.js); this module decodes, samples the clip, computes skin matrices on the CPU and
 // keeps the avatar's placement (feet on the floor at `pos`, facing `yaw`, 0 = +z).
 
+import { fetchBlocks } from './blocks.js';
 import { Lap } from './lap.js';
 import { bitmapOf, made, share, spent, SHADED } from './pixels.js';
 import { decodeAnimFile, createPose, resetPose, bindClip, sampleClip, mixPose, computeSkinMatrices, createSkinScratch, encodeOctNormal } from './splat-format.js';
@@ -11,8 +12,9 @@ import { Rig } from './pose-tools.js';
 import * as TA from './table-arms.js';
 import { composeTRS, invert } from './mat4.js';
 import { faceValue, Blinker, BS, BS_FIRST } from './face-drive.js';
-const LATER = new Set(BS.slice(BS_FIRST));
-import { exprWeights } from './face-creases.js';
+import { LiveEyes } from './eyes.js';
+const LATER = new Set(BS.slice(BS_FIRST)), EYES_SENT = ['eyeBlinkLeft', 'eyeBlinkRight', 'eyeLookUpLeft', 'eyeLookDownLeft', 'eyeLookInLeft', 'eyeLookOutLeft'].map((n) => BS.indexOf(n));
+import { exprLift, followFace } from './face-creases.js';
 import { filesVersion, getKept, putKept } from './bake-cache.js';
 
 /** A rotation [x, y, z, w] scaled by k (0: none, 1: all of it). */
@@ -246,6 +248,12 @@ const FEATURES = [[0.497, 0.409, 0.064, 0.034, 0.2, 0.03, 215], [0.431, 0.284, 0
 // texel's chromaticity toward its neighbourhood's), its brightness kept (Dave, 4 Dec: man: denim jacket's
 // face showed a hard colour step on each cheek under a lighter skin tone)
 const EVEN_SKIN = new Set(['male_adult_12']);
+/** A figure's finished pictures as blocks: index.json { ref, slots: { material: file } }; its hair cards as they are. */
+async function inBlocks(mesh, dir) {
+  const r = await fetch(`${dir}index.json`); if (!r.ok) throw new Error(`${dir}index.json: HTTP ${r.status}`); const { ref, slots } = await r.json();
+  const images = await Promise.all(mesh.materials.map(async (m, i) => { if (slots[i]) return fetchBlocks(dir + slots[i]); if (!m.texture) return null; const t = await fetch((mesh.dir || BODY_DIR) + m.texture); return t.ok ? createImageBitmap(await t.blob(), { colorSpaceConversion: 'none' }) : null; }));
+  return { images, ref, pixelData: [], cardData: [] };
+}
 async function skinTextures(mesh, body = '') {
   const raw = await Promise.all(mesh.materials.map(async (m) => {
     if (!m.texture) return null;
@@ -817,11 +825,12 @@ export function cutAtWaist(mesh, mi, hang = 0) {
 export const RISE = 0.9, STEP = 0.2;
 export class Avatar {
   /** body: a BODIES name. */
-  static async load(body, { bald = false, without = [] } = {}) {
+  /** blocks: a folder of its pictures ready for the chip (js/blocks.js, a trial): only to be drawn, with no pixels to paint on. */
+  static async load(body, { bald = false, without = [], blocks = null } = {}) {
     const outfit = OUTFITS[body];
     if (outfit) {   // a dancer: the base figure, its texture painted, a skirt (the renderer's)
       // (a chosen hairstyle: bald to begin with, the dancers here, and ours with garments through js/dress.js, their own head put back bald)
-      const av = await Avatar.load(outfit.base, { bald: bald && !outfit.garments });
+      const av = await Avatar.load(outfit.base, { bald: bald && !outfit.garments, blocks });
       av.body = body; av.outfit = outfit; av.cacheKey = av.bald ? `${body}#bald` : body;
       const headFirst = () => av.mesh.materials.find((m) => /head/i.test(m.name) && !(m.flags & 2))?.first ?? 0, first0 = headFirst();
       const bi = av.mesh.materials.findIndex((m) => /body/i.test(m.name));
@@ -858,7 +867,8 @@ export class Avatar {
       // captured my face it is being applied to the avatar ... it doesn't seem to be"), its triangles further on by this much
       av.base = outfit.base; av.headShift = headFirst() - first0;
       // the skirt's own picture (py/blender/skirt_texture.py: the lord's purse and dagger, Dave 11 Dec)
-      if (outfit.skirt?.texture) {
+      if (blocks && outfit.skirt?.texture) av.skirtImage = await fetchBlocks(`${blocks}skirt.blocks`);
+      else if (outfit.skirt?.texture) {
         const r = await fetch(outfit.skirt.texture);
         if (!r.ok) throw new Error(`${outfit.skirt.texture}: HTTP ${r.status}`);
         av.skirtImage = made(await createImageBitmap(await r.blob()), { url: outfit.skirt.texture });
@@ -872,8 +882,8 @@ export class Avatar {
     mesh.dir = bodyDir(body);
     // a figure's own glasses (woman: red blazer's) left out: ours are offered instead (js/glasses.js)
     mesh.materials = mesh.materials.filter((m) => !/glasses/i.test(m.name));
-    if (!SKIN.has(body)) SKIN.set(body, skinTextures(mesh, body));
-    const { images, ref, pixelData, cardData } = await SKIN.get(body);
+    if (!blocks && !SKIN.has(body)) SKIN.set(body, skinTextures(mesh, body));
+    const { images, ref, pixelData, cardData } = blocks ? await inBlocks(mesh, blocks) : await SKIN.get(body);
     // the bald clone (a chosen hair style; tools/bald-heads.mjs): the hair region's triangles dropped and a
     // new scalp over the hairless GNM head fitted to the face, the face kept
     const patch = bald ? (await baldHeads())?.[body] : null;
@@ -1178,9 +1188,11 @@ export class Avatar {
     // (Dave, 6 Dec: that look before the camera's head); the face itself stays live
     this.camHeadK = (this.camHeadK ?? 1) + ((this.lookWins ? 0 : this.listening ? 0.4 : 1) - (this.camHeadK ?? 1)) * Math.min(1, dt * 4);
     this.faceW = null;                                    // (how far each of its face shapes is made: js/face-shapes.js)
-    if (this.faceState) { const fs = this.faceState, own = this.ownFace; if (own) own.w = exprWeights(own, fs.bs);
+    if (this.faceState) { const fs = this.faceState, own = this.ownFace; if (own) followFace(own, fs.bs);
       const less = own ? Math.max(0, 1 - own.w.reduce((s, x) => s + x, 0)) : 1;
-      this.rig.expression(fs.q && this.camHeadK < 0.999 ? scaleTurn(fs.q, this.camHeadK) : fs.q, own?.short ? (n) => faceValue(fs, n) * (LATER.has(n) ? less : 1) : (n) => faceValue(fs, n), own); }
+      const live = own?.short ? (n) => faceValue(fs, n) * (LATER.has(n) ? less : 1) : this.#withEyes(fs, dt) ?? ((n) => faceValue(fs, n));
+      this.rig.expression(fs.q && this.camHeadK < 0.999 ? scaleTurn(fs.q, this.camHeadK) : fs.q, own ? (n) => exprLift(own, n, live(n)) : live, own); }
+    else if (Avatar.liveEyes) { if (this.ownFace) this.ownFace.w = null; this.eyesW = 1; const e = this.#ownEyes(dt); if (e) this.rig.expression(null, (n) => e.value(n)); }
     else { if (this.ownFace) this.ownFace.w = null;   // no live face (no camera, a walker, a group member): blinks of its own (Dave, 4 Dec)
       const b = (this.blinker ||= new Blinker()).value(performance.now() / 1000);
       const E = this.eyesAt ? this.#eyesTo(this.eyesAt) : null;
@@ -1320,6 +1332,28 @@ export class Avatar {
     if (w < 1) { mixPose(this.poseG, this.pose, w); copyPose(this.pose, this.poseG); }
     if (!on && g.w < 0.02) { g.w = 0; this.rig.lookDir = null; }
     return true;
+  }
+  /**
+   * Eyes of my own (js/eyes.js; Dave, 30 Dec), with no camera to say what they do: on what I look at, before the head is there, or
+   * resting here and there. Null where nobody could tell (eyesFar, js/crowd.js).
+   */
+  #ownEyes(dt, open = this.mouth || (this.kTarget > 0.5 ? 1 : 0)) {
+    if (this.eyesFar) return null;
+    const E = (this.eyes ??= new LiveEyes()), P = this.eyesAt?.P ?? (this.lookAt ? this.#toLocal(this.lookAt) : this.gaze?.w > 0.5 ? this.#toLocal(this.gaze.at) : null); let at = null, base = [0, 0];
+    if (P) {
+      const r = this.rig, W = r.fk(), f = r.faceDir(W), l = r.leftDir(W), e = r.facePoint(W), d = P.map((v, k) => v - e[k]), n = Math.hypot(...d) || 1, dot = (a) => (a[0] * d[0] + a[1] * d[1] + a[2] * d[2]) / n;
+      const up = [f[1] * l[2] - f[2] * l[1], f[2] * l[0] - f[0] * l[2], f[0] * l[1] - f[1] * l[0]], y = Math.atan2(dot(l), dot(f));
+      if (Math.abs(y) < 1.4) { at = Math.abs(d[1]) < 0.3 ? 'face' : 'thing'; base = [y, Math.asin(Math.max(-1, Math.min(1, dot(up))))]; }   // (further round: once the head has turned some of the way)
+    }
+    return E.step(dt, { open, at, base, calm: this.waveAt != null || !!this.lookWins });
+  }
+  /** The value of each part of a live face, with eyes of my own where the face that came has none (the voice alone moves the mouth): null, as it came. */
+  #withEyes(fs, dt) {
+    if (!Avatar.liveEyes) return null;
+    const now = performance.now(); if (EYES_SENT.some((i) => fs.bs[i] > 0.004)) this.eyesSentAt = now;
+    const w = this.eyesW = Math.max(0, Math.min(1, (this.eyesW ?? 1) + (now - (this.eyesSentAt ?? -1e9) > 1500 ? 1 : -1) * dt * 4)); if (!w) return null;
+    const e = this.#ownEyes(dt, Math.max(faceValue(fs, 'jawOpen'), faceValue(fs, 'mouthFunnel') * 0.5)); if (!e) return null;
+    return (n) => { const v = faceValue(fs, n); return n.startsWith('eye') ? Math.max(v, w * e.value(n)) : v; };
   }
   /** The eyes alone turned to a point: the face's own values for it (as a camera would give them). */
   #eyesTo({ P, w }) {

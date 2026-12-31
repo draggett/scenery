@@ -27,4 +27,6 @@ for cx, cy, rx, ry in PLACES:
     w = np.clip((1.15 - r) / 0.3, 0, 1) * (den[..., 0] > 0.05) * ~ring
     C[s] = c * (1 - w[..., None]) + fill * w[..., None]
     print('temple or ear at', (cx, cy), 'dark texels before', int(((l < 150) & (w > 0.5)).sum()), 'after', int(((C[s] @ [0.2126, 0.7152, 0.0722] < 150) & (w > 0.5)).sum()))
+# the inside of his mouth and his eyes, islands of their own low on the left, had been shaved with the rest: the body's own again (Dave's voice opens his mouth, 31 Dec)
+own = np.array(Image.open('data/bodies/sports_male_01_0.jpg').convert('RGB').resize((W, H))); inside = ((xx < 0.11 * W) & (yy > 0.617 * H)) | ((xx < 0.203 * W) & (yy > 0.7 * H)) | ((xx < 0.36 * W) & (yy > 0.83 * H)); C[inside] = own[inside]
 im[..., :3] = np.clip(C, 0, 255).round(); Image.fromarray(im).save(p)

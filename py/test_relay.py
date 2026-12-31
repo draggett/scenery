@@ -74,20 +74,26 @@ try:
     check('a hat is passed on, and only a plain name', j['hello'].get('hat') == 'straw-hat' and 'hat' not in next(p for p in far.welcome['peers'] if p['hello']['name'] == 'Cat')['hello'])
     check('clothes are passed on, checked', j['hello'].get('wear') == {'outfit': 'rider', 'cloths': {'cloth': {'fabric': 'wool', 'colour': '#aa3311'}}} and 'wear' not in next(p for p in far.welcome['peers'] if p['hello']['name'] == 'Cat')['hello'])
     sys.path.insert(0, HERE); from relay import parse_hello
+    view = {'jpg': 'data:image/jpeg;base64,AA', 'crop': [0, 0], 'W': 10, 'H': 10, 'lm': [1] * (478 * 3)}; pic = 'data:image/jpeg;base64,AA'
+    expr = {'jpg': pic, 'lm': [1] * 936, 'bs': [[5] * 43] * 4, 'mv': [1] * 7}; later = {'jpg': pic, 'bs': [[5] * 43, []], 'more': [[5] * 10, []]}
+    passed = lambda e: parse_hello({'name': 'A', 'photo3': [view] * 3, 'photoExpr': {**expr, **e}}).get('photoExpr')
+    check('one\'s own expressions pass, disgust and pressed lips with them', passed({}) == expr and passed({'extra': later}) == {**expr, 'extra': later})
+    check('nonsense for those two is left out, the rest kept', passed({'extra': {**later, 'bs': [[5] * 9, []]}}) == expr and passed({'extra': {**later, 'jpg': 'x'}}) == expr and passed({'extra': 3}) == expr)
     check('a modern outfit is named by its figure, and nothing like a path', parse_hello({'name': 'A', 'wear': {'outfit': 'male_adult_12'}}).get('wear') == {'outfit': 'male_adult_12'} and 'wear' not in parse_hello({'name': 'A', 'wear': {'outfit': 'a/../b'}}))
     check('a welcome has the hellos the same', next(p for p in cat.welcome['peers'] if p['hello']['name'] == 'Bob')['hello'].get('more') == key)
     # Bob 5 m from Ann, Cat 40 m, the other 200 m; Ann moves for 3 s, her face live
     for p, x in ((bob, 5), (cat, 40), (far, 200)): p.send({'type': 'state', 'p': [x, 0, 0], 'yaw': 0, 'v': 0})
     ann.send({'type': 'state', 'p': [0, 0, 0], 'yaw': 0, 'v': 1, 'f': [1] * 56}); time.sleep(0.7)
     for p in (bob, cat, far): p.read(0.1); p.got.clear()
-    for i in range(45): ann.send({'type': 'state', 'p': [i / 100, 0, 0], 'yaw': 0, 'v': 1, 'f': [1] * 47, 'fx': [2] * 10}); time.sleep(1 / 15)
+    for i in range(45): ann.send({'type': 'state', 'p': [i / 100, 0, 0], 'yaw': 0, 'v': 1, 'f': [1] * 47, 'fx': [2] * 10, 'vs': [3] * 14}); time.sleep(1 / 15)
     said = {}
     for n, p in (('near', bob), ('mid', cat), ('far', far)): p.read(0.2); said[n] = [m for m in p.got if m['type'] == 'state' and m['id'] == ann.welcome['id']]
     n = {k: len(v) for k, v in said.items()}
     check(f'near each time, further off less often {n}', 40 <= n['near'] <= 46 and 9 <= n['mid'] <= 19 and 2 <= n['far'] <= 5)
     check('the live face only to those close by', all('f' in m for m in said['near']) and not any('f' in m for m in said['mid'] + said['far']))
     check('and its later values with it', all(m.get('fx') == [2] * 10 for m in said['near']) and not any('fx' in m for m in said['mid'] + said['far']))
-    bob.got.clear(); ann.send({'type': 'state', 'p': [2, 0, 0], 'yaw': 0, 'v': 1, 'f': [1] * 47, 'fx': ['x'] * 10}); bob.read(0.3); check('those only as numbers', any('f' in m for m in bob.got if m['type'] == 'state') and not any('fx' in m for m in bob.got if m['type'] == 'state'))
+    check('and the mouth\'s shapes for speech', all(m.get('vs') == [3] * 14 for m in said['near']) and not any('vs' in m for m in said['mid'] + said['far']))
+    bob.got.clear(); ann.send({'type': 'state', 'p': [2, 0, 0], 'yaw': 0, 'v': 1, 'f': [1] * 47, 'fx': ['x'] * 10, 'vs': [1] * 13}); bob.read(0.3); check('those only as numbers', any('f' in m for m in bob.got if m['type'] == 'state') and not any('fx' in m or 'vs' in m for m in bob.got if m['type'] == 'state'))
     ann.got.clear(); ann.send({'type': 'state', 'p': [1, 0, 0], 'yaw': 0, 'v': 0}); ann.read(0.3)
     check('nobody is told of themselves', not any(m['type'] == 'state' and m['id'] == ann.welcome['id'] for m in ann.got))
     # what is not understood does no harm

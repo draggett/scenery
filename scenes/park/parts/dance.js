@@ -14,7 +14,8 @@
 // a route every page finds alike. Each frame shows the timeline at the shared time, so a page that comes
 // late sees them where everyone else does. Only what nobody else could check is each page's own: the
 // fades between clips, the skirts' swing.
-import { Avatar, BODIES, DANCES } from '../../../js/avatar.js';
+import { BODIES, DANCES } from '../../../js/avatar.js';
+import { drawnBody } from '../../../js/figure-blocks.js';
 
 const clipOf = (av) => ({ clip: av.clip, map: av.map, foot: av.foot, clip2: av.clip2, map2: av.map2, foot2: av.foot2, armMean: undefined, armDamp: undefined });
 /** A dance on its own (no second clip to blend), the arms as recorded. */
@@ -315,7 +316,7 @@ export class DanceFloor {
     if (mb) return mb;
     mb = { body: sl.body, av: null, gpu: null, sets: {}, loading: new Set(), mode: '', now: null };
     this.people.set(k, mb);
-    Avatar.load(sl.body).then(async (av) => {
+    drawnBody(sl.body, this.ctx.renderer.device).then(async (av) => {
       await av.setClipPair('style_neutral', 'walk_neutral');
       mb.walkSet = clipOf(av); av.k = av.kTarget = 0;
       mb.av = av;

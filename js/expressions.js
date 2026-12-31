@@ -2,6 +2,7 @@
 // appear): expressions.html (Dave, 22 Dec: "Will you show me the photos you make, so I can judge the lighting and the effect of
 // switching cameras?"). A page of its own, linked from nowhere yet. The photos are kept in this browser (IndexedDB) and leave it only by "Save".
 import { FaceTracker, pointsInPictures } from './face-tracker.js';
+import { disgust } from './face-drive.js';
 import { inside, OVAL } from './face-texture.js';
 import { headFit, keepPack, keptPack, laidOut, packExpressions, skinAt } from './face-creases.js';
 
@@ -21,7 +22,13 @@ const FACES = [
   { id: 'browsup', name: 'Brows up', say: 'Raise your eyebrows as high as you can', of: (b) => ((b.browInnerUp || 0) + two(b, 'browOuterUp')) / 2, tell: (m) => `Your brows rise about ${up(m.brow)} mm.`, clear: (m) => m.brow >= 2 },
   { id: 'frown', name: 'Frown', say: 'Frown: pull your eyebrows down and together', of: (b) => 1.5 * two(b, 'browDown'), tell: (m) => `Your brows drop about ${up(-m.brow)} mm and come at least ${up(m.together)} mm closer together.`, clear: (m) => m.brow <= -1.2 || m.together >= 1.2 },
   { id: 'screwed', name: 'Eyes screwed up', say: 'Screw up your eyes, as in bright sun', of: (b) => two(b, 'eyeSquint') + two(b, 'cheekSquint'), tell: (m) => `Your eyes close by about ${up(m.lids)} mm, your cheeks rise at least ${up(m.cheek)} mm.`, clear: (m) => m.lids >= 1.2 },
+  // (added 31 Dec, to be taken if one likes: the first five do by themselves; js/face-creases.js)
+  { id: 'sneer', name: 'Disgust', say: 'Wrinkle your nose and lift your upper lip, as at a bad smell', of: (b) => disgust((n) => b[n] || 0), also: (lm, rest) => 2.5 * Math.max(0, 1 - philtrum(lm) / philtrum(rest)), tell: (m) => `Your upper lip rises about ${up(m.lip)} mm.`, clear: (m, p) => p.seen >= 0.06 },
+  { id: 'press', name: 'Lips pressed', say: 'Press your lips tightly together, without a smile', of: (b) => two(b, 'mouthPress') - 2 * two(b, 'mouthSmile'), tell: () => '', clear: (m, p) => p.seen >= 0.06 },
 ];
+/** From the nose down to the lip, against the nose's own length (so that nodding tells less): shorter as the lip lifts. The finder's points see that where its values miss it. */
+const philtrum = (l) => Math.hypot(l[2][0] - l[0][0], l[2][1] - l[0][1]) / Math.max(1e-6, Math.hypot(l[168][0] - l[2][0], l[168][1] - l[2][1]));
+const FIVE = FACES.slice(0, 5), LATER = FACES.slice(5);
 
 // ---- the photos kept
 const db = new Promise((res, rej) => { const q = indexedDB.open('scenery-expressions', 1); q.onupgradeneeded = () => q.result.createObjectStore('photos', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
@@ -75,9 +82,9 @@ async function start(id) {
   const s = cam.stream.getVideoTracks()[0].getSettings(), devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
   $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || `Camera ${i + 1}`, d.deviceId))); $('dev').value = s.deviceId || ''; $('which').hidden = false;
   if (!cam.tracker) { status('Loading the face finder…'); cam.tracker = await FaceTracker.create(); }
-  $('cam').textContent = 'Stop the camera'; status(''); for (const b of ['test', 'all']) $(b).disabled = false; draw(); look();
+  $('cam').textContent = 'Stop the camera'; status(''); for (const b of ['test', 'all', 'two']) $(b).disabled = false; draw(); look();
 }
-function stop() { run = 0; cam.stream?.getTracks().forEach((t) => t.stop()); cam.stream = null; $('video').srcObject = null; cam.last = null; $('cam').textContent = 'Start the camera'; for (const b of ['test', 'all']) $(b).disabled = true; $('checks').innerHTML = '<p class="dim">The camera is off.</p>'; $('meter').style.width = 0; draw(); }
+function stop() { run = 0; cam.stream?.getTracks().forEach((t) => t.stop()); cam.stream = null; $('video').srcObject = null; cam.last = null; $('cam').textContent = 'Start the camera'; for (const b of ['test', 'all', 'two']) $(b).disabled = true; $('checks').innerHTML = '<p class="dim">The camera is off.</p>'; $('meter').style.width = 0; draw(); }
 /** The video's present frame, copied, and the face in that same copy (the points of a later frame would sit off it). */
 function see() {
   const v = $('video'), W = v.videoWidth, H = v.videoHeight; if (!cam.stream || !W) return null;
@@ -114,14 +121,15 @@ async function photoOf(best, kind) {
 function grab(s) { const crop = cropOf(s), canvas = new OffscreenCanvas(crop[2], crop[3]); canvas.getContext('2d', { willReadFrequently: true }).drawImage(cam.frame, ...crop, 0, 0, crop[2], crop[3]); return { ...s, crop, canvas }; }
 /** One expression: time to make it, then the best of two seconds: made furthest, held still, looking at the camera. -> a photo, or null (stopped). */
 async function take(face, me, relaxed) {
-  $('say').textContent = face.say; beep(440); const t0 = performance.now(), READY = 2200, HOLD = 2200; let best = null, was = null, held = 0, last = t0;
+  $('say').textContent = face.say; beep(440); const t0 = performance.now(), READY = 2200, HOLD = 2200; let first = null, best = null, was = null, held = 0, last = t0;
   while (run === me && cam.stream) {
     const s = see(), now = performance.now(), dt = Math.min(150, now - last); last = now;
+    if (s) first ??= s.lm;                                       // (as the beep goes: the face not made yet, the head as it is now)
     if (s && now - t0 > READY) {
       const f = facing(s.lm), eyes = Math.hypot(s.lm[263][0] - s.lm[33][0], s.lm[263][1] - s.lm[33][1]), move = was ? [1, 33, 263, 152].reduce((q, i) => q + Math.hypot(s.lm[i][0] - was[i][0], s.lm[i][1] - was[i][1]), 0) / 4 / eyes : 0.05;
       if (Math.abs(f.yaw) > NEAR) $('say').textContent = 'Look straight at the camera'; else {
         $('say').textContent = face.say + ' — hold it'; held += dt;
-        const blink = face.id === 'screwed' ? 0 : two(s.b, 'eyeBlink'), made = face.id === 'relaxed' ? 1 - Math.max(two(s.b, 'mouthSmile'), s.b.jawOpen || 0, s.b.browInnerUp || 0) : face.of(s.b) - (relaxed ? face.of(relaxed) : 0), score = made - 0.7 * blink - 6 * move - Math.abs(f.yaw) - (s.b.jawOpen || 0) * 0.5;
+        const blink = face.id === 'screwed' || face.id === 'sneer' ? 0 : two(s.b, 'eyeBlink'), made = face.id === 'relaxed' ? 1 - Math.max(two(s.b, 'mouthSmile'), s.b.jawOpen || 0, s.b.browInnerUp || 0) : face.of(s.b) - (relaxed ? face.of(relaxed.scores) : 0) + (first ? face.also?.(s.lm, first) ?? 0 : 0), score = made - 0.7 * blink - 6 * move - Math.abs(f.yaw) - (s.b.jawOpen || 0) * 0.5;
         if (!best || score > best.score) best = { ...grab(s), score, made };
       }
     }
@@ -133,14 +141,14 @@ async function take(face, me, relaxed) {
   beep(1100); $('say').textContent = 'Done'; const p = await photoOf(best, face.id); p.made = best.made; return p;
 }
 async function series(list) {
-  if (run || !cam.stream) return; let took = 0; const me = (run = Date.now()); for (const b of ['test', 'all', 'dev', 'save', 'wipe']) $(b).disabled = true; $('stop').hidden = false; draw();
+  if (run || !cam.stream) return; let took = 0; const me = (run = Date.now()); for (const b of ['test', 'all', 'two', 'dev', 'save', 'wipe']) $(b).disabled = true; $('stop').hidden = false; draw();
   try {
     for (const f of list) {
-      const p = await take(f, me, photos.get('relaxed')?.scores); if (!p) break;
+      const p = await take(f, me, photos.get('relaxed')); if (!p) break;
       photos.set(p.id, p); took++; await keep(p); if (f.id === 'relaxed') for (const q of photos.values()) q.effect = null; draw(); await wait(500);
     }
   } catch (e) { status(`That photo failed: ${e.message}`); }
-  run = 0; $('say').textContent = ''; $('stop').hidden = true; for (const b of ['test', 'all', 'dev']) $(b).disabled = !cam.stream; draw();
+  run = 0; $('say').textContent = ''; $('stop').hidden = true; for (const b of ['test', 'all', 'two', 'dev']) $(b).disabled = !cam.stream; draw();
   if (took && five()) wearNow();                         // (Dave, 22 Dec: taken, but did not know whether they were applied)
 }
 
@@ -150,7 +158,7 @@ function effectOf(p, base) {
   const { to } = headFit(p.lm, base.lm), B = base.lm, k = 90 / Math.hypot(B[263][0] - B[33][0], B[263][1] - B[33][1]);   // (mm a pixel: the eyes' outer corners taken as 9 cm apart)
   const roll = Math.atan2(B[263][1] - B[33][1], B[263][0] - B[33][0]), up = [Math.sin(roll), -Math.cos(roll)], across = [Math.cos(roll), Math.sin(roll)];
   const mean = (ids, f) => ids.reduce((s, i) => s + f(i), 0) / ids.length, rise = (i) => ((to[i][0] - B[i][0]) * up[0] + (to[i][1] - B[i][1]) * up[1]) * k, gap = (X, a, b) => Math.abs((X[a][0] - X[b][0]) * across[0] + (X[a][1] - X[b][1]) * across[1]) * k, open = (X, a, b) => Math.hypot(X[a][0] - X[b][0], X[a][1] - X[b][1]) * k, one = (v) => { const r = Math.round(v * 10) / 10; return r || 0; };
-  const mm = { corner: one(mean([61, 291], (i) => Math.hypot(to[i][0] - B[i][0], to[i][1] - B[i][1]) * k)), cheek: one(mean([50, 280, 205, 425], rise)), brow: one(mean([105, 334, 107, 336], rise)), together: one(gap(B, 107, 336) - gap(to, 107, 336)), lids: one(((open(B, 159, 145) - open(to, 159, 145)) + (open(B, 386, 374) - open(to, 386, 374))) / 2) };
+  const mm = { lip: one(mean([37, 0, 267], rise)), corner: one(mean([61, 291], (i) => Math.hypot(to[i][0] - B[i][0], to[i][1] - B[i][1]) * k)), cheek: one(mean([50, 280, 205, 425], rise)), brow: one(mean([105, 334, 107, 336], rise)), together: one(gap(B, 107, 336) - gap(to, 107, 336)), lids: one(((open(B, 159, 145) - open(to, 159, 145)) + (open(B, 386, 374) - open(to, 386, 374))) / 2) };
   // where it is darker than the relaxed photo, both without their broad light, a line has appeared
   const { W, H, colour, diff, place } = laidOut(p, base), skin = skinAt(place), out = new ImageData(new Uint8ClampedArray(colour.data), W, H); let area = 0, n = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -188,14 +196,14 @@ async function draw() {
     const p = photos.get(f.id), e = html('div', `<h3>${f.name}</h3>`); e.className = 'card';
     if (!p) e.append(html('div', '<div class="none">not taken yet</div>'));
     else {
-      const other = f !== FACES[0] && base && base.camera !== p.camera; if (f !== FACES[0] && base && !other) p.effect ??= effectOf(p, base);
+      const other = f !== FACES[0] && base && base.camera !== p.camera; if (f !== FACES[0] && base && !other) p.effect ??= effectOf(p, base); if (p.effect && LATER.includes(f)) p.seen = f.of(p.scores) - f.of(base.scores);
       let c = portrait(p); if (p.effect && layer !== 'photo') {
         const g = c.getContext('2d'); if (layer === 'lines') { g.drawImage(p.effect.lines, 0, 0, c.width, c.height); }
         else { c = portrait(base); const q = c.getContext('2d'); q.strokeStyle = '#ffe34d'; q.lineWidth = 1.5 * dpr; q.beginPath(); for (let i = 0; i < 468; i += 2) { const a = c.place(base.lm[i]), b = c.place(p.effect.to[i]); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.5 * dpr) continue; q.moveTo(...a); q.lineTo(...b); } q.stroke(); }
       }
       c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Your face: ${f.name}`); e.append(c);
-      const weak = p.effect && !f.clear(p.effect.mm), side = p.checks.side >= 1.3 ? `<p class="warn">! Your ${p.checks.lighter} cheek is ${p.checks.side.toFixed(1)} times as bright.</p>` : '';
-      e.append(html('div', (p.effect ? `<p>${f.tell(p.effect.mm)}</p>` : '') + (weak ? '<p class="warn">! It hardly differs from the relaxed face. Exaggerate, and take it again.</p>' : '') + (other ? '<p class="warn">! Another camera than the relaxed face: take all five with one.</p>' : '') + (f !== FACES[0] && !base ? '<p class="warn">! Take the relaxed face too.</p>' : '') + side + `<p class="dim">${esc(p.camera)}</p>`));
+      const weak = p.effect && !f.clear(p.effect.mm, p), side = p.checks.side >= 1.3 ? `<p class="warn">! Your ${p.checks.lighter} cheek is ${p.checks.side.toFixed(1)} times as bright.</p>` : '';
+      e.append(html('div', (p.effect ? `<p>${f.tell(p.effect.mm)}</p>` : '') + (weak ? `<p class="warn">! ${LATER.includes(f) ? 'The camera hardly tells it from your relaxed face, so it is left out. Take it again if you like: the others work without it.' : 'It hardly differs from the relaxed face. Exaggerate, and take it again.'}</p>` : '') + (other ? '<p class="warn">! Another camera than the relaxed face: take them all with one.</p>' : '') + (f !== FACES[0] && !base ? '<p class="warn">! Take the relaxed face too.</p>' : '') + side + `<p class="dim">${esc(p.camera)}</p>`));
     }
     e.append(button(p ? 'Take again' : 'Take', () => series([f]), !cam.stream || run)); return e;
   }));
@@ -204,7 +212,7 @@ async function draw() {
 $('layer').onchange = draw; $('cam').onclick = () => (cam.stream ? stop() : begin()); $('dev').onchange = (e) => begin(e.target.value);
 const begin = (id) => start(id || localStorage.getItem('scenery.camId') || '').catch((e) => { if (cam.stream) stop(); status(e.name === 'NotAllowedError' ? 'The browser may not use the camera: allow it in the address bar, and start again.' : `The camera did not start: ${e.message}`); });
 $('test').onclick = async () => { if (busy || run) return; busy = true; $('test').disabled = true; try { const s = see(); if (!s) status('No face in the picture.'); else { status(''); const p = await photoOf(grab(s), 'test'); beep(1100); photos.set(p.id, p); await keep(p); await draw(); } } catch (e) { status(`That photo failed: ${e.message}`); } busy = false; $('test').disabled = !cam.stream; };
-$('all').onclick = () => series(FACES); $('stop').onclick = () => { run = 0; };
+$('all').onclick = () => series(FIVE); $('two').onclick = () => series(LATER); $('stop').onclick = () => { run = 0; };
 $('savehelp').textContent = LOCAL ? 'Saves them on this machine, in the project’s captures folder. They are kept out of git and off the server.' : 'Downloads them as one file. Nothing goes to the server.';
 $('save').onclick = async () => {
   $('save').disabled = true; $('saved').textContent = 'Saving…';
@@ -218,22 +226,24 @@ $('save').onclick = async () => {
 };
 // ---- on my avatar: kept in this browser for the game and the face tool (js/face-creases.js)
 // Put on as soon as all five are taken, or saved ones are opened; "Stop using them" is kept until then.
-const OFF = 'scenery.expressionsOff', five = () => FACES.every((f) => photos.has(f.id));
+const OFF = 'scenery.expressionsOff', five = () => FIVE.every((f) => photos.has(f.id));
 let working = false, without = '';
 function shown() {
   const on = !!keptPack(); $('off').hidden = !on; $('wear').hidden = on && five();
-  if (!working) $('worn').textContent = on ? `In use on your avatar, at this address.${without} To see them, press “Show my expressions” in the game, before you enter.` : photos.size && !five() ? 'Not in use yet: take all five.' : 'Not in use.';
+  if (!working) $('worn').textContent = on ? `In use on your avatar, at this address.${without} To see them, press “Show my expressions” in the wardrobe, under Face.` : photos.size && !five() ? 'Not in use yet: take the first five.' : 'Not in use.';
 }
 async function wearNow() {
   if (working) return; working = true; $('wear').disabled = $('off').disabled = true; $('worn').textContent = 'Putting them on your avatar…'; let bad = '';
   try {
     for (const p of photos.values()) await opened(p);
     const pack = await packExpressions(Object.fromEntries(FACES.map((f) => [f.id, photos.get(f.id)])), [...photos.values()].filter((p) => p.kind === 'test')); if (!pack) throw new Error('no expression differs enough from the relaxed face');
-    keepPack(pack); localStorage.removeItem(OFF); const none = pack.bs.flatMap((b, e) => (b.length ? [] : [FACES[e + 1].name.toLowerCase()])); without = none.length ? ` Without: ${none.join(', ')}.` : '';
+    keepPack(pack); localStorage.removeItem(OFF); const none = [...pack.bs, ...(pack.extra?.bs ?? [[], []])].flatMap((b, e) => (b.length || !photos.has(FACES[e + 1].id) ? [] : [FACES[e + 1].name.toLowerCase()])); without = none.length ? ` Without: ${none.join(', ')}.` : '';
   } catch (e) { bad = `That did not work: ${e.message}.${keptPack() ? ' The ones before are still in use.' : ''}`; }
   working = false; $('off').disabled = false; await draw(); shown(); if (bad) $('worn').textContent = bad;
 }
-$('wear').onclick = wearNow;
+$('wear').onclick = wearNow; 
+// (come from the wardrobe: in a tab of its own, or in the same one where a browser keeps to one)
+$('done').hidden = new URLSearchParams(location.search).get('from') !== 'wardrobe'; $('done').onclick = () => { stop(); if (window.opener || history.length < 2) window.close(); else history.back(); };
 $('off').onclick = () => { keepPack(null); localStorage.setItem(OFF, '1'); without = ''; shown(); };
 $('open').onclick = () => $('files').click();
 /** Photos saved before: the capture.json with its pictures, or the one file downloaded elsewhere. */

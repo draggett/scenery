@@ -8,11 +8,11 @@
 // them arrive as they happen (onWorld). serverNow(): the server's clock here (ms), from pings: the offset
 // from the ping with the shortest round trip, so within a few tens of ms.
 
-import { Voices } from './live-voices.js';
+import { blockedHint, pathsTried, Voices } from './live-voices.js';
 
 export class Presence {
-  constructor({ onJoin, onLeave, onLooks, onState, onStatus, onAudio, onChat, onWorld, onScreen }) {
-    this.cb = { onJoin, onLeave, onLooks, onState, onStatus, onAudio, onChat, onWorld, onScreen };
+  constructor({ onJoin, onLeave, onLooks, onState, onStatus, onAudio, onChat, onWorld, onScreen, onVoicesHint }) {
+    this.cb = { onJoin, onLeave, onLooks, onState, onStatus, onAudio, onChat, onWorld, onScreen, onVoicesHint };
     this.ws = null; this.id = null; this.lastSent = 0;
     this.role = null; this.offset = null; this.bestRtt = Infinity; this.pinger = null;
   }
@@ -126,7 +126,7 @@ export class Presence {
     if (this.voices && !this.voices.closed) { this.voices.setMic(stream).catch((e) => this.cb.onAudio?.(`audio: ${e.message}`)); return; }
     if (this.connected && this.id !== null) this.#openAudio();
   }
-  /** Voices by the media server when the page asks for them (byLiveKit) and the server has it; else, or if it fails, the mixer. */
+  /** Voices by the media server (byLiveKit) when the server has one; else, or if it fails, the mixer. */
   #openAudio() {
     this.#closeAudio();
     if (this.byLiveKit) { this.ws.send(JSON.stringify({ type: 'voices' })); this.cb.onAudio?.('voices (LiveKit): connecting'); }
@@ -135,19 +135,25 @@ export class Presence {
   async #openVoices(token) {
     if (!this.byLiveKit) return;
     this.#closeAudio();
-    const say = (t) => this.cb.onAudio?.(`voices (LiveKit): ${t}`);
+    this.onlyMix = false; const say = (t) => this.cb.onAudio?.(`voices (LiveKit): ${t}`);
     const mixer = (why) => { this.#openMix(`LiveKit: ${why}; by the mixer instead, where those on LiveKit are not heard: `); };
     // (tried again before the mixer, for a minute once it has worked: the others are still there, and would not be heard on it)
     const again = (v, why) => {
-      if (!token && !this.voicesWorked || (this.voicesTries = (this.voicesTries || 0) + 1) > (this.voicesWorked ? 12 : 3)) { this.voices = null; return mixer(why); }
+      if ((this.voicesTries = (this.voicesTries || 0) + 1) > (this.voicesWorked ? 12 : 3)) { this.voices = null; return mixer(why); }
       say('lost, trying again');
       setTimeout(() => { if (this.voices === v && this.connected && this.id !== null) this.#openAudio(); }, this.voicesWorked ? 5000 : 1500);
     };
     const v = this.voices = new Voices({ onState: say, onLost: () => { if (this.voices === v) again(v, 'lost'); } });
+    // (a server without LiveKit, as on one's own machine: everyone is on the mixer there, so nothing is amiss)
+    if (!token && !this.voicesWorked) { v.close(); this.voices = null; this.onlyMix = true; return this.#openMix(); }
     if (!token) { v.close(); return again(v, 'not on this server'); }
     try { await v.open(token, this.micStream); if (this.voices === v) { this.voicesWorked = true; this.voicesTries = 0; await v.setMic(this.micStream); } }
-    catch (e) { console.warn('voices', e); if (this.voices === v) again(v, e.message); }
+    catch (e) { console.warn('voices', e); this.voicesTold = [...(this.voicesTold || []).slice(-2), `LiveKit: ${e.message} [${v.traced}]`]; if (v.trace?.at === 'the media server answered') this.#blocked(v.traced); if (this.voices === v) again(v, e.message); }
   }
+  /** Nothing answered: what the visitor could do about it, if there is a likely cause (js/live-voices.js blockedHint). */
+  #blocked(told) { const h = blockedHint(told, navigator.userAgent); if (h) this.cb.onVoicesHint?.(h); }
+  /** How the voices went, in words, for a report (js/live-voices.js pathsTried): no addresses. */
+  get voicesReport() { return [...(this.voicesTold || []), this.voices?.opened ? `LiveKit: connected [${this.voices.traced}]` : '', this.mixTold || ''].filter(Boolean).join('\n'); }
   /** Is there anything to hear the others by (so that loudness is worth working out)? */
   get hears() { return !!(this.pc || this.voices); }
 
@@ -161,7 +167,8 @@ export class Presence {
       this.audioEl.srcObject = e.streams[0] || new MediaStream([e.track]);
       this.audioEl.play().catch(() => this.cb.onAudio?.('audio: click the page to hear the others'));
     };
-    pc.onconnectionstatechange = () => this.cb.onAudio?.(`${note}audio ${pc.connectionState}${track ? '' : ' (listening only)'}`);
+    const told = async () => { try { const s = pc.connectionState; this.mixTold = `mixer: ${s} [${pathsTried(await pc.getStats())}]`; if (s === 'failed') this.#blocked(this.mixTold); } catch { /* closed */ } };
+    pc.onconnectionstatechange = () => { told(); this.cb.onAudio?.(`${note}audio ${pc.connectionState}${track ? '' : ' (listening only)'}`); };
     // the mix comes back in stereo (each voice from where they are: step A2): ask for it
     const offer = await pc.createOffer(), pt = offer.sdp.match(/a=rtpmap:(\d+) opus\/48000/i)?.[1];
     if (pt) offer.sdp = offer.sdp.replace(new RegExp(`(a=fmtp:${pt} [^\r\n]*)`), (l) => (/stereo=1/.test(l) ? l : `${l};stereo=1`));
@@ -189,10 +196,10 @@ export class Presence {
   /** state: { p: [x, y, z] feet, yaw, v: speed m/s }; sent at most 15 times a second. */
   send(state, now) {
     if (!this.connected || this.id === null || now - this.lastSent < 66) return;
-    // f: the live face (js/face-drive.js packFace; fx: packMore), when the camera is on; k: speaking; w: waving
+    // f: the live face (js/face-drive.js packFace; fx: packMore, vs: packSaid), when the camera is on; k: speaking; w: waving
     // [to whom (peer id), which wave, 1 if waving back]
     // (standing or sitting still, twice a second is enough: the others see no difference, and the server has much less to pass on)
-    const text = JSON.stringify({ type: 'state', p: state.p.map((x) => +x.toFixed(3)), yaw: +state.yaw.toFixed(3), v: +state.v.toFixed(2), ...(state.f ? { f: state.f } : {}), ...(state.f && state.fx ? { fx: state.fx } : {}), ...(state.s ? { s: state.s } : {}), ...(state.k ? { k: 1 } : {}), ...(state.w ? { w: state.w } : {}), ...(state.g ? { g: state.g } : {}) });
+    const text = JSON.stringify({ type: 'state', p: state.p.map((x) => +x.toFixed(3)), yaw: +state.yaw.toFixed(3), v: +state.v.toFixed(2), ...(state.f ? { f: state.f } : {}), ...(state.f && state.fx ? { fx: state.fx } : {}), ...(state.f && state.vs ? { vs: state.vs } : {}), ...(state.s ? { s: state.s } : {}), ...(state.k ? { k: 1 } : {}), ...(state.w ? { w: state.w } : {}), ...(state.g ? { g: state.g } : {}) });
     if (text === this.lastText && now - this.lastSent < 500) return;
     this.lastSent = now; this.lastText = text; this.ws.send(text);
   }

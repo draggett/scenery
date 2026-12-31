@@ -301,14 +301,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = self.translate_path(self.path)
-        try: tag = version_of(path) if os.path.isfile(path) else None
+        br = 'br' in [e.split(';')[0].strip() for e in self.headers.get('Accept-Encoding', '').split(',') if not e.replace(' ', '').endswith(';q=0')]
+        kept = path if os.path.isfile(path) or not br else path + '.br'   # (some are kept only packed: js/figure-blocks.js)
+        try: tag = version_of(kept) if os.path.isfile(kept) else None
         except OSError: tag = None
         # (Caddy adds -gzip to the tag of what it packs. Asked straight, not through Caddy, browsers send the date alone: this server speaks HTTP/1.0)
         asked = self.headers.get('If-None-Match')
-        if tag and (tag in asked if asked else self.headers.get('If-Modified-Since') == self.date_time_string(int(os.stat(path).st_mtime))):
+        if tag and (tag in asked if asked else self.headers.get('If-Modified-Since') == self.date_time_string(int(os.stat(kept).st_mtime))):
             self.tag = tag; self.send_response(304); self.end_headers(); return None
         if 'If-Modified-Since' in self.headers: del self.headers['If-Modified-Since']   # (the same date or not, no earlier or later)
         self.tag = tag
+        # (one packed beforehand, the .br beside it: tools/pack-brotli.mjs; the browser unpacks it as it comes. Dave, 31 Dec: "Yes, add it")
+        if tag and br:
+            try: f = open(path + '.br', 'rb')
+            except OSError: f = None
+            if f:
+                self.send_response(200); self.send_header('Content-Type', self.guess_type(path)); self.send_header('Content-Encoding', 'br'); self.send_header('Vary', 'Accept-Encoding')
+                self.send_header('Content-Length', str(os.fstat(f.fileno()).st_size)); self.send_header('Last-Modified', self.date_time_string(int(os.stat(kept).st_mtime))); self.end_headers()
+                return f
         return super().send_head()
 
     def do_GET(self):
@@ -329,7 +339,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_error(404)
         if PUBLIC:
             if path in ('/', '/index.html'):
-                self.send_response(302); self.send_header('Location', '/scenery/scene-player.html?scene=park'); self.end_headers(); return
+                self.send_response(302); self.send_header('Location', '/scenery/scene-player.html'); self.end_headers(); return
             if not self.allowed(path):
                 return self.send_error(404)
         return super().do_GET()

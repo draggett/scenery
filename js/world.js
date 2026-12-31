@@ -53,7 +53,7 @@ export async function buildWorld(site, registry, opts = {}) {
   // for draws of its own (ctx.surfaces[name].image, uv scaled by its tile) and as a layer of the
   // renderer's shared set (model.surfaces, 1024 square; the terrain's paving and meadow): only those whose `layer`
   // is asked for while the world is built (the castle's ground takes a few of 25: 5.6 MB each on the graphics chip)
-  const surfaces = {}, asked = [], base = new URL(opts.base || './', location.href), packed = opts.packed ? await packedPictures(base) : () => null;   // (js/packed.js)
+  const surfaces = {}, asked = [], base = new URL(opts.base || './', location.href), packed = opts.packed && site.packed ? await packedPictures(base) : () => null;   // (js/packed.js)
   for (const [name, d] of Object.entries(site.surfaces || {})) {
     try {
       const p = await packed(name), layerOf = (x) => { const i = asked.indexOf(x); return i < 0 ? asked.push(x) - 1 : i; };

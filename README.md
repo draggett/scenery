@@ -23,9 +23,9 @@ cd scenery
 python3 py/serve.py
 ```
 
-The download is about 300 MB, and takes 650 MB on the disk. Keep it in a folder of its own, named `scenery`: the server serves the folder above it, to this machine only. Then open:
+The download is about 450 MB, and takes 1 GB on the disk. Keep it in a folder of its own, named `scenery`: the server serves the folder above it, to this machine only. Then open:
 
-- the castle: <http://localhost:8770/scenery/scene-player.html?scene=castle&activities=1>
+- the castle: <http://localhost:8770/scenery/scene-player.html?scene=castle>
 - the park: <http://localhost:8770/scenery/scene-player.html?scene=park>
 - a small sample world to copy: <http://localhost:8770/scenery/scene-player.html?scene=starter>
 - the wardrobe: <http://localhost:8770/scenery/wardrobe.html>

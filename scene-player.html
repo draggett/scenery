@@ -63,6 +63,7 @@
     #looks button[aria-pressed=true] { border-color: #38bdf8; color: #fff; }
     #looks img, #looks .none { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; margin-bottom: 4px; background: #5b6470; }
     #looks .none { display: flex; align-items: center; justify-content: center; font-size: 26px; color: #cbd5e1; }
+    #lobby .btn-row button:disabled { opacity: 0.45; cursor: default; }
     body.simple-lobby #lobby-full, body:not(.simple-lobby) #lobby-simple { display: none; }
     body:not(.fitting) #fit-moving, body:not(.fitting) label[for=fit-moving], body.fitting #live-mic, body.fitting #lobby > .live { display: none; }
     .fit { border-top: 1px solid rgba(255,255,255,0.1); }
@@ -169,6 +170,7 @@
     #av-bar button svg { width: 21px; height: 21px; }
     #voices-info { position: absolute; left: 0; bottom: calc(100% + 8px); white-space: nowrap; pointer-events: none; padding: 3px 10px; border-radius: 11px; font: 500 12px -apple-system, sans-serif; color: #e2e8f0; background: rgba(15, 20, 30, 0.88); }
     #voices-info::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #fbbf24; }
+    #voices-info.hint { white-space: normal; width: min(270px, calc(100vw - 32px)); padding: 9px 12px; line-height: 1.4; box-sizing: border-box; background: rgba(15, 20, 30, 0.94); }   /* (what a phone kept off the network can do: js/live-voices.js blockedHint) */
     #voices-info.ok::before { background: #22c55e; }
     #voices-info.bad::before { background: #f87171; }
     #fps-info { align-self: center; padding: 3px 9px; border-radius: 11px; font: 500 12px -apple-system, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; color: #e2e8f0; background: rgba(15, 20, 30, 0.88); }
@@ -352,6 +354,7 @@
     <div class="hint" id="meet-info">not connected</div>
     <div data-account></div>
     <div class="hint" id="meet-audio"></div>
+    <div class="hint" id="meet-hint" role="status"></div>
     <div class="credit" style="margin-top:8px">Figures: Microsoft Rocketbox Avatar Library (MIT); motion: Rocketbox, 100STYLE (CC BY 4.0) and CMU mocap; live face: MediaPipe. <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
   </div>
   <div class="panel credit" id="credit"></div>
@@ -390,9 +393,14 @@
   <div class="credit" style="margin-top:4px">Figures: Microsoft Rocketbox Avatar Library (MIT). <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
   </section>
   <section class="fit" data-sec="face" data-title="Face">
-  <div class="btn-row"><button id="shape-capture" disabled title="With the camera on: look straight at it for a second">Capture my face shape</button><button id="shape-reset" title="Back to this body's own face">Reset</button></div>
+  <label>Your own face</label>
+  <div class="btn-row"><button id="shape-capture" title="Turns the camera on if it is off. Look straight at it, then to each side, as it says">Capture my face</button><button id="shape-reset" title="Back to this body's own face">Reset</button></div>
   <div class="btn-row"><button id="shape-open" title="A face capture saved as a file, from another address or computer (the Face tool's Save capture makes one). It stays in this browser.">Open a saved capture</button><input id="shape-files" type="file" multiple accept=".json,image/png,image/jpeg" style="display:none" /></div>
   <div class="hint" id="shape-said" style="display:none"></div>
+  <label>Your own expressions</label>
+  <div class="hint" id="expr-state"></div>
+  <div class="hint" id="expr-seen" style="display:none"></div>
+  <div class="btn-row"><button id="expr-take" title="On a page of its own: photos of you smiling, frowning and so on, which give your avatar your own lines">Capture my expressions…</button><button id="expr-show" disabled title="Your avatar makes each of them in turn, without the camera; others do not see it">Show my expressions</button></div>
   <div class="btn-row"><button id="face-tool" title="In a new tab: your three photos, the figure's head and its texture side by side, and a brush to mark skin and hair">Face tool</button></div>
   <div class="btn-row" id="dev-capture-row" style="display:none"><button id="dev-capture" disabled title="Development, this machine only: saves the last capture's three views (pictures and landmarks) to scenery/captures/ for Claude to work from">Save capture for development</button></div>
   <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:6px;font-size:11.5px;color:#94a3b8">
@@ -403,9 +411,6 @@
   </div>
   <div class="opt-row" style="margin-top:6px;font-size:11.5px;color:#94a3b8"><label title="Your face's picture (from the face-on step of the capture) on your avatar's face"><input type="checkbox" id="photo-use" autocomplete="off" checked /> Use my face picture</label></div>
   <div class="opt-row" style="font-size:11.5px;color:#94a3b8"><label title="Off: others see your avatar's shape and skin tone but not your picture. On: the picture (about 30 KB), and your own expressions if you made them, is sent to the others in the meeting."><input type="checkbox" id="photo-share" autocomplete="off" /> Share my face picture with others</label></div>
-  <div class="hint" id="expr-state" style="display:none"><span></span> <a href="expressions.html" target="_blank" style="color:#7dd3fc"></a></div>
-  <div class="hint" id="expr-seen" style="display:none"></div>
-  <div class="btn-row"><button id="expr-show" style="display:none" title="Your avatar makes each of them in turn, without the camera; others do not see it">Show my expressions</button></div>
   </section>
   <section class="fit" data-sec="eyes" data-title="Eyes">
   <div id="eye-colour" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px" title="Your avatar's eyes: their own colour, or one of these (the iris keeps its own pattern)"></div>
@@ -485,6 +490,7 @@ import { VIEWS, Outside, reach, sideView, aboveView, cutAbove } from './js/views
 import { CameraController } from './js/camera.js';
 import { identity, transformPoint, invert, multiply, lookAt, perspective, composeTRS } from './js/mat4.js';
 import { Planner } from './js/pathfind.js';
+import { blockFigure, drawnBody } from './js/figure-blocks.js';
 import { WARDROBE, FABRICS, canDress, figure, drawnOnly, begin, isWoman, outfitsFor, withHair, wornBy, SETS, setOf, setsFrom } from './js/wardrobe.js';
 import { LOOKS, MODERN, LOOK_SETS } from './js/looks.js';
 import { Avatar, BODIES, CLIPS, DANCES, ACTIONS, ACTION_NAMES, skinTint } from './js/avatar.js';
@@ -493,7 +499,8 @@ import { routesFromSite, Walker, Avoider } from './js/walkers.js';
 import { Presence } from './js/presence.js';
 import { Chat } from './js/chat.js';
 import { FaceFollower } from './js/face-follower.js';
-import { FaceDriver, packFace, packMore, unpackFace, easeFace, relaxFace, BS } from './js/face-drive.js';
+import { placeFor, places } from './js/arrive.js';
+import { FaceDriver, packFace, packMore, packSaid, unpackFace, easeFace, relaxFace, BS } from './js/face-drive.js';
 import { SpeechMouth, MOUTH_NAMES } from './js/speech-mouth.js';
 import { normalise as normaliseFace, normaliseSide as normaliseFaceSide, facing as faceFacing, warpHead, KEY as FACE_KEY } from './js/head-shape.js';
 import { bakeFace, grabFace } from './js/face-texture.js';
@@ -849,7 +856,7 @@ async function seatGroup(id, n = 6) {
   try {
     await Promise.all(seats.map(async (st, i) => {
       const body = BODIES[(offset + i * 3) % BODIES.length][0];
-      const av = await Avatar.load(body);
+      const av = await drawnBody(body, renderer.device);
       const clips = await clipSets(av);
       members[i] = { av, body, seat: st.name, st, clips };
     }));
@@ -1380,7 +1387,7 @@ function onWorld(m) {
 // ---- walkers
 let walkers = [], walkInfo = null, following = null;
 // activities (notes/castle-activities.md; Dave, 14 Dec): what visitors can do here, alone or together; loaded only
-// in a world that accepts them (scene.json world.activities) and with ?activities=1 (or a list of them)
+// in a world that accepts them (scene.json world.activities) and unless ?activities=0 (or a list of some)
 const activities = new ActivityHost({
   get renderer() { return renderer; },
   model: () => model, site: () => planJson ?? siteJson, scene: () => scene,
@@ -1432,7 +1439,7 @@ async function startWalkers(n) {
   const offset = Math.floor(Math.random() * BODIES.length);
   const made = await Promise.all(Array.from({ length: n }, async (_, i) => {
     const body = BODIES[(offset + i * 7) % BODIES.length][0];
-    const av = await Avatar.load(body);
+    const av = await drawnBody(body, renderer.device);
     const clip = walkInfo.clips[i % walkInfo.clips.length];
     await av.setClip(clip.id);
     av.t0 -= Math.random() * clip.duration;
@@ -1503,7 +1510,7 @@ function actFigure(id, spec, { walkOut: leaves = false } = {}) {
   const g = { spec: { ...spec }, clock: Math.random() * 10 };
   actFigures.set(id, g);
   const lookOf = LOOKS[spec.body], body = lookOf ? lookOf.body : BODIES.some((b) => b[0] === spec.body) ? spec.body : BODIES[0][0];   // (a ready-made avatar's name, js/looks.js, or a body's)
-  (lookOf || SMALL_CHIP ? figure(body, wornBy(body, lookOf?.wear), { half: true, drawn: SMALL_CHIP }) : Avatar.load(body)).then(async (av) => {
+  blockFigure(spec.body, renderer.device).then((q) => q ?? (lookOf || SMALL_CHIP ? figure(body, wornBy(body, lookOf?.wear), { half: true, drawn: SMALL_CHIP }) : Avatar.load(body))).then(async (av) => {
     if (spec.talks) { g.clips = await clipSets(av); if (figureSeat(g.spec)) Object.assign(av, g.clips.talk); av.k = av.kTarget = 0; } else await av.setClip('style_neutral');
     if (g.gone) return;
     g.av = av; g.gpu = renderer.addAvatar(av); drawnOnly(av);
@@ -1663,7 +1670,7 @@ const metrics = new MetricsPanel($('metrics'), {
     ...(renderer.drawStats?.avatars > 1 ? [['people', 'Without people', () => { renderer.avatarsHidden = true; return () => { renderer.avatarsHidden = false; }; }]] : []),
     ...(selfView && $('selfview').style.display === 'block' ? [['self', 'Without the self view', () => { without.self = true; return () => { without.self = false; }; }]] : []),
     ...(face.on ? [['camera', 'Without following your face', () => { without.face = true; return () => { without.face = false; }; }]] : [])],
-  send: async (text) => { const r = await fetch('/frame-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); if (!r.ok) throw new Error(`The server answered ${r.status}`); return (await r.json()).saved; },
+  send: async (text) => { const vr = presence.voicesReport; if (vr) text = `${text.slice(0, 2600)}\n\nVoices\n${vr.slice(0, 1300)}`; const r = await fetch('/frame-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); if (!r.ok) throw new Error(`The server answered ${r.status}`); return (await r.json()).saved; },
   copy: async (text) => { try { await navigator.clipboard.writeText(text); setStatus('Frame rate report copied'); } catch { const g = document.createRange(), sel = getSelection(); g.selectNodeContents($('metrics').querySelector('.fm-found')); sel.removeAllRanges(); sel.addRange(g); } }
 });
 $('fps-info').onclick = () => { metrics.toggle(); canvas.focus(); };
@@ -1698,7 +1705,7 @@ $('smog').value = +(store.get('smog') || 0);
 $('doors-close').checked = store.get('doorsClose') !== 'off'; $('doors-close').addEventListener('change', (e) => store.set('doorsClose', e.target.checked ? 'on' : 'off'));
 $('smog-val').textContent = smogLabel(+$('smog').value);
 $('smog').oninput = (e) => { const v = +e.target.value; $('smog-val').textContent = smogLabel(v); store.set('smog', String(v)); renderer?.setSmog(v); };
-let me = null, meGpu = null, inLobby = false, lobbyNext = null;
+let me = null, meGpu = null, inLobby = false, lobbyNext = null, arrive = null;   // (arrive(): to my own place by the entrance, once the server has numbered me)
 const face = { tracker: null, driver: new FaceDriver(), stream: null, on: false, last: 0, state: null, info: '' };
 // What a world says about itself (scene.json "world"; docs/castle-plan.md stage 2): its name for
 // "Enter the …", where the lobby's mirror stands, where one enters and which way one faces, the building
@@ -1984,7 +1991,7 @@ function drawLooks() {
   if (page === null || page >= L.length) page = Math.max(0, L.findIndex((p) => p.ids.includes(on)));
   $('looks').replaceChildren(drawPage(L[page])); pageHead(L);
   $('to-wardrobe').textContent = 'Change it in the wardrobe…';
-  $('wardrobe-hint').textContent = within ? `You leave the ${worldNoun()} while you change, and come back to where you were.` : '';
+  $('wardrobe-hint').textContent = `Clothes, hats, hair and skin tone. And with your camera, your own face and expressions, for an avatar that looks like you.${within ? ` You leave the ${worldNoun()} while you change, and come back to where you were.` : ''}`;
 }
 function pageHead(L) {
   $('looks-title').textContent = L[page].name; $('looks-dots').innerHTML = L.map((_, i) => (i === page ? '<i>●</i>' : '●')).join('');
@@ -2126,7 +2133,7 @@ async function startCamera() {
   face.stream = await navigator.mediaDevices.getUserMedia(want(true)).catch(() => navigator.mediaDevices.getUserMedia(want(false)));
   const v = $('lobby-video'); v.srcObject = face.stream; await v.play(); v.style.display = 'block';
   if (!face.tracker) { lobbyInfo('Loading the face tracker (MediaPipe, ~4 MB the first time)…'); face.tracker = await FaceFollower.create(faceLooked); }
-  face.on = true; face.driver.calibrate(); store.set('camera', 'on'); $('skin-match').disabled = false; $('shape-capture').disabled = false;
+  face.on = true; face.driver.calibrate(); store.set('camera', 'on'); $('skin-match').disabled = false;
   syncAv(); $('lobby-calib').disabled = false;
   const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
   const sel = $('lobby-cam-dev'); sel.innerHTML = '';
@@ -2137,7 +2144,7 @@ function stopCamera() {
   face.on = false; face.stream?.getTracks().forEach((t) => t.stop()); face.stream = null; face.state = null;
   $('lobby-video').style.display = 'none'; syncAv(); $('lobby-calib').disabled = true;
   if (me) me.faceState = null; exprSeen();
-  $('skin-match').disabled = true; $('shape-capture').disabled = true;
+  $('skin-match').disabled = true;
   store.set('camera', 'off'); lobbyInfo('Camera off: your avatar keeps a still face.');
 }
 $('lobby-cam').onclick = () => (face.on ? stopCamera() : startCamera().catch((e) => lobbyInfo(`Camera: ${e.message}`)));
@@ -2153,12 +2160,12 @@ $('lobby-enter').onclick = () => {
   if (fitting()) return leaveWardrobe();
   const name = $('lobby-name').value.trim() || `Guest ${Math.floor(Math.random() * 900 + 100)}`;
   $('lobby-name').value = name; store.set('name', name); store.set('body', $('lobby-body').value);
-  inLobby = false; $('lobby').style.display = 'none'; document.body.classList.remove('in-lobby');
+  inLobby = false; $('lobby').style.display = 'none'; document.body.classList.remove('in-lobby'); let fresh = false;
   { const n = +new URLSearchParams(location.search).get('tour'); if (n >= 1) setTimeout(() => startTour(n), 1500); }     // (?tour=1: start the world's tour on entering; ?tour=n: from its nth stop)
   sizeCamera();
   if (meGpu) meGpu.hideMain = true;     // in the park you see through your own eyes; you show in mirrors and the self-view
   if (presence.connected && presence.id !== null) { const L = myLooks(); presence.sendLooks(L.name, L.body, L.extra); }   // (back from Change my avatar: the new looks only)
-  else joinMeeting();                                                 // others see you (and your face, if the camera is on)
+  else { fresh = !(cameBack && keptPlace?.scene === sceneKey()); joinMeeting(); }   // others see you (and your face, if the camera is on)
   presence.setAudio(mic.on ? mic.stream : null);                      // and hear you (and you them): the server's mix
   lobbyNext?.();
   // where I come in, clear of anyone there (Dave, 6 Dec: not two people on the very same spot; freeSpot):
@@ -2166,7 +2173,7 @@ $('lobby-enter').onclick = () => {
   // the others, if I have not moved. Two coming in together each see the other: only the later one (the
   // higher id) steps aside, keeping clear of those there before; a random start round the ring keeps
   // several newcomers off the same new spot.
-  const turn = Math.random() * Math.PI * 2;
+  const turn = Math.random() * Math.PI * 2, gate = [...cam.pos];
   { const f = freeSpot(cam.pos, { turn }); if (f !== cam.pos) { cam.pos[0] = f[0]; cam.pos[2] = f[2]; } }
   let at = [...cam.pos];
   const settle = (landed = false) => {
@@ -2178,6 +2185,11 @@ $('lobby-enter').onclick = () => {
     at = [...cam.pos];
   };
   setTimeout(settle, 1500); setTimeout(settle, 3000);
+  // several coming in at once: each to a place of their own as soon as the server has said who I am, before my place is first sent, so they are never seen on one spot (Dave, 31 Dec; js/arrive.js)
+  arrive = !fresh || cam.flight || cam.mode !== 'walk' ? null : () => {
+    arrive = null; if (inLobby || mySeat || autoWalk || cam.flight || cam.held || cam.mode !== 'walk' || Math.hypot(cam.pos[0] - at[0], cam.pos[2] - at[2]) > 0.05) return;
+    const f = arrivalSpot(gate, presence.id); cam.pos[0] = f[0]; cam.pos[2] = f[2]; at = [...cam.pos];
+  };
 };
 /** A look at my face done (js/face-follower.js; r null: none in view), the picture taken at `at`. */
 function faceLooked(r, at) {
@@ -2199,7 +2211,9 @@ function updateFace(now, dt) {
  * once clearly above it for ~150 ms, held 700 ms after the last voiced frame.
  */
 let speech = null;                 // js/speech-mouth.js, once the microphone is on
+Avatar.liveEyes = FaceDriver.liveEyes = new URLSearchParams(location.search).get('eyes') !== 'old';   // eyes that jump about, look before the head turns and blink with speech, for whoever has no camera on theirs (js/eyes.js); ?eyes=old: blinks alone
 Avatar.richFaces = new URLSearchParams(location.search).get('faces') !== 'old';   // Rocketbox's own face shapes on everyone with a live face (js/face-shapes.js); ?faces=old: the bones alone, as before 31 Dec
+const oldSpeech = new URLSearchParams(location.search).get('speech') === 'old';   // ?speech=old: my mouth by the voice as before 31 Dec (js/face-shapes.js SAID), to compare
 const TONGUE = ['tongueUp', 'tongueOut', 'tongueBack'];
 /**
  * My face as shown and sent: the camera's (head, eyes, brows, mouth), with the voice's tongue; with
@@ -2212,7 +2226,7 @@ function myFace() {
   if (!talking) return base;
   const bs = Float32Array.from(base.bs);
   for (const k of face.on && face.state ? TONGUE : MOUTH_NAMES) { const i = BS.indexOf(k); if (i >= 0) bs[i] = sp[k] || 0; }
-  return { q: base.q, bs };
+  return { q: base.q, bs, ...(face.on && face.state || oldSpeech ? {} : { said: speech.said }) };   // (the voice's own mouth shapes, where the camera does not say what the mouth does)
 }
 const mic = { stream: null, ctx: null, an: null, buf: null, on: false, muted: false, level: 0, floor: 0.004, since: 0, last: -1e9, speaking: false };
 async function startMic(stream = null) {     // stream: for tests, a recording in place of the microphone
@@ -2247,11 +2261,21 @@ function syncAv() {
   $('park-cam').classList.toggle('on', face.on); $('park-cam').title = face.on ? 'Camera on: your face drives your avatar. Turn it off' : 'Camera off: turn it on';
   if (voicesLast) voicesInfo();
 }
-/** How the voices are, above the microphone button, while LiveKit is on trial (?voices=livekit; Dave, 22 Dec); all of it is in the panel under Meet. */
-let voicesLast = '';
+/** How the voices are, above the microphone button, where there is LiveKit (Dave, 22 Dec); all of it is in the panel under Meet. */
+let voicesLast = '', voicesHint = null;
+/** What to do about voices that get no answer: over the microphone button for 45 s, and in the panel under Meet until they come. */
+function showVoicesHint(text) {
+  $('meet-hint').textContent = text; if (voicesHint) return;      // (told once; the tries after it say no more)
+  voicesHint = { until: performance.now() + 45000 }; voicesInfo(); setTimeout(() => { $('voices-info').hidden = true; voicesInfo(); }, 45100);
+}
 function voicesInfo(t = voicesLast) {
   voicesLast = t;
+  const heard = /^voices \(LiveKit\): connected|audio connected/.test(t), hint = !!voicesHint && !heard && performance.now() < voicesHint.until;
+  if (heard && voicesHint) { voicesHint.until = 0; $('meet-hint').textContent = ''; $('voices-info').hidden = !presence.byLiveKit; voicesHint = null; }
+  $('voices-info').classList.toggle('hint', hint);
+  if (hint) { const el = $('voices-info'); el.hidden = false; el.classList.remove('ok'); el.classList.add('bad'); el.textContent = $('meet-hint').textContent; return; }
   if (!presence.byLiveKit || !t) return;
+  if (presence.onlyMix) { $('voices-info').hidden = true; return; }   // (no LiveKit on this server: how it goes is under Meet, as before)
   const el = $('voices-info'), on = /^voices \(LiveKit\): connected/.test(t), mixer = !t.startsWith('voices');
   const text = /^audio(:| unavailable)/.test(t) ? 'No voices here' : on ? `Voices connected${!mic.on ? ', your microphone is off' : mic.muted ? ', you are muted' : ''}` : mixer ? 'Voices by the old mixer: LiveKit not reached'
     : /click the page/.test(t) ? 'Click the page to hear the others' : /lost|again/.test(t) ? 'Voices lost: connecting again' : 'Voices connecting';
@@ -2525,12 +2549,12 @@ function hairlineOffsets(av, an, hl) {
 }
 /** Whether my own expressions (expressions.html, kept per address) are on my avatar, and if not, why not (Dave, 22 Dec: "Have I missed a step somewhere?"). */
 function exprState() {
-  const pack = keptPack(), el = $('expr-state'), [t, a] = el.children; el.style.display = pack || myPhoto ? 'block' : 'none';
-  t.textContent = !pack ? 'Your own expressions: none at this address yet, so only what the live camera makes of your face shows.'
-    : !myPhoto ? 'Your own expressions: they need your face too. Capture your face shape above.'
-      : !$('photo-use').checked ? 'Your own expressions: off, as your face picture is.'
-        : me && !me.ownFace ? 'Your own expressions: not on this figure.' : 'Your own expressions: in use, with the camera on.';
-  a.textContent = pack ? 'Change them' : 'Add them'; $('expr-show').style.display = me?.ownFace ? '' : 'none';
+  // (always there, and why not when they can't be shown: Dave, 31 Dec, looked for the button in the lobby and the wardrobe, where it had hidden itself without a word)
+  const pack = keptPack(), t = $('expr-state'), own = !!me?.ownFace;
+  t.textContent = !pack ? 'None yet. Five photos, about half a minute, and your avatar smiles and frowns with your own lines.' : !myPhoto ? 'Taken, but they need your own face too: capture it, above.'
+    : faceOff ? 'This avatar has a face of its own. Tick “Use my face picture”, below, to wear yours.' : !$('photo-use').checked ? 'Off, as your face picture is: tick “Use my face picture”, below.'
+      : me && !own ? 'Not on this figure.' : 'In use whenever your camera is on.';
+  $('expr-take').textContent = pack ? 'Change my expressions…' : 'Capture my expressions…'; $('expr-show').disabled = !own;
   face.driver.keepSquint = !!me?.ownFace;                  // (js/face-drive.js: screwed-up eyes)
 }
 /** What the live camera makes of my face, while it is on: whether it is the camera or the avatar that misses an expression (Dave, 22 Dec: "It could be that the feature detector can't see the changes in my face either"). */
@@ -2538,11 +2562,13 @@ let exprSeenAt = 0;
 function exprSeen() {
   const el = $('expr-seen'), own = inLobby && face.on && !face.driver.calibrating && face.state ? me?.ownFace : null, show = own ? 'block' : 'none'; if (el.style.display !== show) el.style.display = show;
   if (!own || performance.now() - exprSeenAt < 150) return; exprSeenAt = performance.now();
-  const w = exprWeights(own, face.state.bs); el.textContent = 'The camera sees: ' + EXPR_SAID.flatMap((n, e) => (own.made[e] ? [`${n.toLowerCase()} ${Math.round(10 * w[e]) * 10}%`] : [])).join(', ');
+  const [L, R] = ['Left', 'Right'].map((S) => exprWeights(own, face.state.bs, [S])), pc = (x) => `${Math.round(10 * x) * 10}%`;
+  el.textContent = 'The camera sees: ' + EXPR_SAID.flatMap((n, e) => (own.made[e] ? [`${n.toLowerCase()} ${Math.abs(L[e] - R[e]) > 0.25 ? `${pc(L[e])} on your left, ${pc(R[e])} on your right` : pc((L[e] + R[e]) / 2)}`] : [])).join(', ');
 }
 /** "Show my expressions": each one made in turn, by the values it was photographed with, as the live face would (Dave, 22 Dec: "don't understand whether they are being applied or not"). */
 let exprShow = null;
-const EXPR_SAID = ['Smile', 'Brows up', 'Frown', 'Eyes screwed up'];
+const EXPR_SAID = ['Smile', 'Brows up', 'Frown', 'Eyes screwed up', 'Disgust', 'Lips pressed'];
+$('expr-take').onclick = () => window.open('expressions.html?from=wardrobe', '_blank');   // (made there, they are put on here at once: the storage event below)
 $('expr-show').onclick = () => { exprShow = exprShow ? null : { t: performance.now() }; if (!exprShow) $('expr-show').textContent = 'Show my expressions'; };
 function shownFace(now) {
   if (!exprShow) return null;
@@ -2569,7 +2595,15 @@ async function reshapeMeNow(positions = undefined) {     // positions: for tests
 }
 function saveShape() { myFaceOn(); store.set('shape', JSON.stringify(myShape)); reshapeMe(); }
 let shapeSampling = null;
-$('shape-capture').onclick = () => { try { beepCtx ??= new AudioContext(); beepCtx.resume(); } catch { /* no audio */ } shapeSampling = { step: 0, frames: [[], [], []], yaws: [[], [], []], raw: [null, null, null], best: [null, null, null] }; };
+$('shape-capture').onclick = async () => {
+  const b = $('shape-capture'); try { beepCtx ??= new AudioContext(); beepCtx.resume(); } catch { /* no audio */ }   // (before any wait: Safari lets a sound begin only in the tap itself)
+  if (!face.on) {
+    b.disabled = true; b.textContent = 'Starting the camera…';
+    try { await startCamera(); } catch (e) { lobbyInfo(`Camera: ${e.message}`); $('shape-said').textContent = `The camera did not start: ${e.message}`; $('shape-said').style.display = 'block'; }
+    b.disabled = false; b.textContent = 'Capture my face'; if (!face.on) return; $('shape-said').style.display = 'none';
+  }
+  shapeSampling = { step: 0, frames: [[], [], []], yaws: [[], [], []], raw: [null, null, null], best: [null, null, null] };
+};
 $('face-tool').onclick = () => window.open('face-tool.html', '_blank');
 $('shape-reset').onclick = () => { myShape.mine = null; myShape.side = null; myShape.x = null; myPhoto = null; store.set('facePhoto', ''); store.set('facePhoto3', ''); saveShape(); };
 // reshaped when the slider is let go, one at a time, the latest value winning (Dave, 4 Dec: on every
@@ -2586,7 +2620,7 @@ window.addEventListener('storage', (e) => { if (e.key !== 'scenery.shape') retur
 $('shape-strength').oninput = (e) => { myShape.strength = +e.target.value; };
 $('shape-strength').onchange = (e) => { myFaceOn(); myShape.strength = +e.target.value; store.set('shape', JSON.stringify(myShape)); if (myShape.mine || myShape.x) reshapeLatest(); };
 /**
- * During "Capture my face shape": face-on (within ~6 degrees), then turned to your left and to your
+ * During "Capture my face": face-on (within ~6 degrees), then turned to your left and to your
  * right (about 20 to 50 degrees: the side profiles, for depth), 20 frames each, averaged.
  */
 const SHAPE_NEAR = [240, 0.62];   // the face's height: at least this many pixels; at most this fraction of the frame's
@@ -2700,7 +2734,7 @@ async function finishCapture(best, grab, raw) {
     const vs = best.map((b) => ({ lm: b.lm, W: b.W, H: b.H })), rec = face3d(vs, { focal: focalFor(vs) });
     myShape.x = rec.X.flat().map((v) => Math.round(v * 1e4)); myShape.solve = SOLVE;
   } catch (e) { console.warn('face in 3D', e); myShape.x = null; }
-  if (!shapeSampling) $('shape-capture').textContent = 'Capture my face shape';
+  if (!shapeSampling) $('shape-capture').textContent = 'Capture my face';
   return (grab ? keepPhoto(grab) : Promise.resolve()).then(() => (best.every((b) => b?.canvas) ? keepPhotos3(best) : null)).then(saveShape);
 }
 /**
@@ -3732,9 +3766,10 @@ async function dressNext() {
   } finally { dressBusy = false; }
 }
 const presence = new Presence({
-  onWorld: (m) => { if (m.type === 'welcome') wallScreens?.again(); onWorld(m); },
+  onWorld: (m) => { if (m.type === 'welcome') { wallScreens?.again(); queueMicrotask(() => arrive?.()); } onWorld(m); },   // (once the welcome's others are known, and before the next frame sends where I am)
   onScreen: (m) => wallScreens?.heard(m),
   onStatus: (t) => { $('meet-info').textContent = `${t}${peers.size ? `; ${peers.size} other${peers.size > 1 ? 's' : ''} here` : ''}`; },
+  onVoicesHint: (t) => showVoicesHint(t),
   onAudio: (t) => { $('meet-audio').textContent = t; voicesInfo(t); },
   onJoin: (id, hello) => {
     if (peers.has(id) || !hello) return;
@@ -3764,9 +3799,9 @@ const presence = new Presence({
     presence.cb.onStatus(presence.connected ? presence.joinedAs : 'not connected');
   },
   onChat: (m) => chat?.receive(m),
-  onState: (id, st) => { const p = peers.get(id); if (p && st.p) p.target = { p: st.p, yaw: st.yaw, v: st.v ?? 0, f: unpackFace(st.f, st.fx), s: Array.isArray(st.s) ? st.s : null, k: st.k === 1, w: Array.isArray(st.w) && st.w.length === 3 ? st.w : null, g: Array.isArray(st.g) && st.g.length >= 6 ? st.g : null, at: performance.now() / 1000 }; }
+  onState: (id, st) => { const p = peers.get(id); if (p && st.p) p.target = { p: st.p, yaw: st.yaw, v: st.v ?? 0, f: unpackFace(st.f, st.fx, st.vs), s: Array.isArray(st.s) ? st.s : null, k: st.k === 1, w: Array.isArray(st.w) && st.w.length === 3 ? st.w : null, g: Array.isArray(st.g) && st.g.length >= 6 ? st.g : null, at: performance.now() / 1000 }; }
 });
-presence.byLiveKit = params.get('voices') === 'livekit';      // (the trial of 22 Dec: ?voices=livekit, for everyone who is to hear each other)
+presence.byLiveKit = params.get('voices') !== 'mixer';      // (by LiveKit where the server has it, else the mixer; ?voices=mixer: the mixer, to compare. Those on one do not hear those on the other)
 // text chat with everyone here, one person, or a named group (js/chat.js)
 var chat = new Chat({
   presence,
@@ -4347,7 +4382,7 @@ function updatePresence(now, dt) {
     // seated: [seat, height, front edge], and while getting up or sitting down [kind, seconds in, side, chair back]
     const seated = mySeat && me ? { p: [...me.pos], yaw: me.yaw, s: [mySeat.name, mySeat.back[1], mySeat.knee[2], ...(mySeq ? [mySeq.kind, +(nowS() - mySeq.t0).toFixed(2), mySeq.side, mySeq.back] : [])] } : null;
     const face1 = myFace();
-    presence.send({ p: seated ? seated.p : p, yaw: seated ? seated.yaw : cam.walkYaw, v: seated ? 0 : v, f: packFace(face1), fx: packMore(face1), s: seated?.s, k: mic.speaking && !mic.muted, w: myWave && myWave.hand != null && now / 1000 < myWave.until ? [myWave.to, myWave.seq, myWave.reply ? 1 : 0] : null, g: myReach && now / 1000 < myReach.until ? myReach.g : null }, now);
+    presence.send({ p: seated ? seated.p : p, yaw: seated ? seated.yaw : cam.walkYaw, v: seated ? 0 : v, f: packFace(face1), fx: packMore(face1), vs: packSaid(face1), s: seated?.s, k: mic.speaking && !mic.muted, w: myWave && myWave.hand != null && now / 1000 < myWave.until ? [myWave.to, myWave.seq, myWave.reply ? 1 : 0] : null, g: myReach && now / 1000 < myReach.until ? myReach.g : null }, now);
   }
   const v = cam.view(), vp = mulMat(v.proj, v.view), W = canvas.clientWidth, H = canvas.clientHeight;
   const nowT = now / 1000, speakers = speakersNow(nowT);
@@ -4495,8 +4530,25 @@ let autoWalk = null, planner = null;
  * and 0.75 m from anyone (the others, walkers, a group's people, dancers).
  */
 function freeSpot(pos, { onlyPeer = null, turn = 0 } = {}) {
+  const s = standing(pos, onlyPeer);
+  if (!s || s.room(pos[0], pos[2])) return pos;
+  for (let r = 0.5; r <= 2.5 + 1e-6; r += 0.5) {
+    for (let k = 0; k < 12; k++) {
+      const a = turn + (k * Math.PI) / 6, x = pos[0] + Math.sin(a) * r, z = pos[2] + Math.cos(a) * r;
+      if (s.room(x, z) && s.reach(x, z)) return [x, pos[1], z];
+    }
+  }
+  return pos;
+}
+/** Where I come in: my own place among those round the entrance (js/arrive.js), by the number the server gave me; the entrance itself if there is none. */
+function arrivalSpot(pos, id) {
+  const s = standing(pos); if (!s) return pos;
+  return placeFor(id, places(pos, (x, z) => s.floor(x, z) && s.reach(x, z)), (x, z) => !s.room(x, z)) ?? freeSpot(pos);
+}
+/** About standing near pos: floor(x, z), a place for one's feet; room(x, z), and nobody and nothing there now; reach(x, z), in plain reach of pos. Null with no map of the ground. */
+function standing(pos, onlyPeer = null) {
   const nav = model?.nav;
-  if (!nav) return pos;
+  if (!nav) return null;
   const feet = pos[1], R = 0.3;
   const people = [];
   // (where the others last said they were; onlyPeer(id): which of them to keep clear of)
@@ -4506,7 +4558,8 @@ function freeSpot(pos, { onlyPeer = null, turn = 0 } = {}) {
   for (const a of parts.agents()) people.push([a.p[0], feet, a.p[1]]);
   const things = movingObstacles().filter((o) => Math.abs(o.y - feet) < 1);
   const sameFloor = (x, z) => Math.abs(nav.support(x, z, feet + 0.1) - feet) < 0.12;
-  const room = (x, z) => sameFloor(x, z) && nav.isFree(x, feet, z, R)
+  const floor = (x, z) => sameFloor(x, z) && nav.isFree(x, feet, z, R);
+  const room = (x, z) => floor(x, z)
     && !people.some((q) => Math.abs(q[1] - feet) < 1.2 && Math.hypot(q[0] - x, q[2] - z) < 0.75)
     && !things.some((o) => nearPoly(x, z, o.pts, R + (o.r || 0)));
   const reach = (x, z) => {                       // (no wall between it and the place)
@@ -4514,14 +4567,7 @@ function freeSpot(pos, { onlyPeer = null, turn = 0 } = {}) {
     for (let k = 1; k < n; k++) { const u = k / n, px = pos[0] + (x - pos[0]) * u, pz = pos[2] + (z - pos[2]) * u; if (!sameFloor(px, pz) || !nav.isFree(px, feet, pz, 0.08)) return false; }
     return true;
   };
-  if (room(pos[0], pos[2])) return pos;
-  for (let r = 0.5; r <= 2.5 + 1e-6; r += 0.5) {
-    for (let k = 0; k < 12; k++) {
-      const a = turn + (k * Math.PI) / 6, x = pos[0] + Math.sin(a) * r, z = pos[2] + Math.cos(a) * r;
-      if (room(x, z) && reach(x, z)) return [x, feet, z];
-    }
-  }
-  return pos;
+  return { floor, room, reach };
 }
 
 // ---- click to walk (Dave): pick a spot on the ground or a floor, plan a route, walk it
@@ -5288,7 +5334,7 @@ async function main() {
   names.filter((n) => !samples.has(n)).forEach((n) => sel.add(new Option(n, n)));
   if (samples.size) { const g = document.createElement('optgroup'); g.label = 'Samples to copy'; for (const [n, title] of samples) g.append(new Option(`${title} (sample)`, n)); sel.append(g); }
   // (a world being made needs no listing on one's own machine: any folder in scenes/)
-  const ask = params.get('scene') || '', name = names.includes(ask) || ['wardrobe', 'preview'].includes(ask) || (LOCAL && WORLD_NAME.test(ask)) ? ask : names[0];
+  const ask = params.get('scene') || '', name = names.includes(ask) || ['wardrobe', 'preview'].includes(ask) || (LOCAL && WORLD_NAME.test(ask)) ? ask : names.includes(homeWorld) ? homeWorld : names[0];   // (no world named: home, scenes/index.json)
   if (!names.includes(name) && LOCAL && !['wardrobe', 'preview'].includes(name)) sel.add(new Option(`${name} (being made)`, name));
   sel.value = name;
   sel.onchange = async () => {
@@ -5417,7 +5463,7 @@ async function main() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__scene = { parts, pickSeat, seatsTaken, chooseLook, setMe, snapMe, LOOKS, activities, freeSpot, get crowd() { return crowd; }, get strandHair() { return strandHair; }, HAIR_STYLES, get headAnchors() { return headAnchors; }, get meGpu() { return meGpu; }, get model() { return model; }, renderer, cam, presence, peers, walkTo, pickFloor, pickDoor, enterDoor, goSit, standUp, roomsUnseen, outdoorOpts, seatBeside, clickAction, gaze, toggleDoor, earshot, seatGroup, fillCount, get mySeat() { return mySeat; }, outdoorsSeen, setCull: (on) => { cullOutdoors = on; outdoorMemo.clear(); }, get mySeq() { return mySeq; }, get inLobby() { return inLobby; }, get autoWalk() { return autoWalk; }, get tour() { return tour; }, startTour, stopTour, get planner() { return planner; }, get walkers() { return walkers; }, get avatar() { return avatar; }, get me() { return me; }, face, mic, startMic, myShape, reshapeMe, get headData() { return headData; }, setMyPhoto: (p) => { myPhoto = p; return reshapeMe(); }, get speech() { return speech; }, get groups() { return groups; }, setAvatar, profileCrowd, profileScene, setGpuCrowd: (on) => { gpuCrowd = on; }, get model() { return model; }, get scene() { return scene; }, seatRoute, groupExit, seatApproach, movingObstacles, myTone: () => skinFromPhotos(myPhoto?.views3), get skin() { return skin; }, get skirtTest() { return skirtTest; }, startSkirts };
+  window.__scene = { parts, pickSeat, seatsTaken, chooseLook, setMe, snapMe, LOOKS, activities, freeSpot, arrivalSpot, get crowd() { return crowd; }, get strandHair() { return strandHair; }, HAIR_STYLES, get headAnchors() { return headAnchors; }, get meGpu() { return meGpu; }, get model() { return model; }, renderer, cam, presence, peers, walkTo, pickFloor, pickDoor, enterDoor, goSit, standUp, roomsUnseen, outdoorOpts, seatBeside, clickAction, gaze, toggleDoor, earshot, seatGroup, fillCount, get mySeat() { return mySeat; }, outdoorsSeen, setCull: (on) => { cullOutdoors = on; outdoorMemo.clear(); }, get mySeq() { return mySeq; }, get inLobby() { return inLobby; }, get autoWalk() { return autoWalk; }, get tour() { return tour; }, startTour, stopTour, get planner() { return planner; }, get walkers() { return walkers; }, get avatar() { return avatar; }, get me() { return me; }, face, mic, startMic, myShape, reshapeMe, get headData() { return headData; }, setMyPhoto: (p) => { myPhoto = p; return reshapeMe(); }, get speech() { return speech; }, get groups() { return groups; }, setAvatar, profileCrowd, profileScene, setGpuCrowd: (on) => { gpuCrowd = on; }, get model() { return model; }, get scene() { return scene; }, seatRoute, groupExit, seatApproach, movingObstacles, myTone: () => skinFromPhotos(myPhoto?.views3), get skin() { return skin; }, get skirtTest() { return skirtTest; }, startSkirts };
 }
 main();
 </script>

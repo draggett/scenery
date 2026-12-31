@@ -43,6 +43,27 @@ const dB = (v) => 80 * v - 20;
 const LNF1 = [6.213, 0.252];
 const lnScale = (v) => v * 0.118 + 0.123;
 
+/**
+ * Which of Rocketbox's 14 mouth shapes for speech (js/face-shapes.js SAID) each state is; a phone listed under it has one of its own: an s is
+ * not made as a t, nor an oo as an oh. (Not in ../head's.)
+ */
+const SHAPE_OF = { open: 'aa', mid: 'E', spread: 'I', rounded: 'O', w: 'U', r: 'RR', bilabial: 'PP', labiodental: 'FF', dental: 'TH', alveolar: 'DD', velar: 'KK' };
+const PHONE_SHAPE = { S: 'SS', Z: 'SS', N: 'nn', L: 'nn', NX: 'nn', SH: 'CH', ZH: 'CH', CH: 'CH', JH: 'CH', UW: 'U', UH: 'U' };
+/** The states' smoothed weights, each shared among its shapes by which of its phones were heard in the last 50 ms or so: so the lips meet, part and rest just when the states do. */
+export class SpokenShapes {
+  constructor(phones, states, shapes) {
+    this.n = shapes.length; this.states = states; this.main = states.map((s) => shapes.indexOf(SHAPE_OF[s])); this.heard = states.map(() => new Float32Array(this.n)); this.w = new Float32Array(this.n);
+    this.votes = phones.flatMap((ph, p) => Object.entries(PHONE_STATES[ph] || {}).flatMap(([st, w]) => { const s = states.indexOf(st), v = shapes.indexOf(PHONE_SHAPE[ph] ?? SHAPE_OF[st]); return SHAPE_OF[st] && s >= 0 ? [[p, s, v, w]] : []; }));
+  }
+  reset() { for (const h of this.heard) h.fill(0); this.w.fill(0); }
+  update({ prob, w }, dt = 0.01) {
+    const old = Math.exp(-dt / 0.05), out = this.w.fill(0); for (const h of this.heard) for (let i = 0; i < this.n; i++) h[i] *= old;
+    for (const [p, s, v, k] of this.votes) this.heard[s][v] += (1 - old) * prob[p] * k;
+    this.main.forEach((m, s) => { if (m < 0 || !(w[s] > 0)) return; const h = this.heard[s]; let sum = 0.02; for (const x of h) sum += x; for (let i = 0; i < this.n; i++) out[i] += (w[s] * (h[i] + (i === m ? 0.02 : 0))) / sum; });
+    return out;
+  }
+}
+
 export class MouthBackend {
   constructor(phoneNames, stateNames, opts = {}) {
     this.phones = phoneNames; this.states = stateNames;

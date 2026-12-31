@@ -22,6 +22,20 @@ const files = new Map();
 /** The shapes of a head, or null: fetched once. */
 export const loadShapes = (id) => { if (!SHAPED.has(id)) return Promise.resolve(null); if (!files.has(id)) files.set(id, fetch(`${DIR}${id}.shapes.bin`).then(async (r) => { if (!r.ok) throw new Error(`${r.status} face shapes of ${id}`); return decodeShapes(await r.arrayBuffer()); }).catch((e) => { console.warn(e.message); return null; })); return files.get(id); };
 
+/**
+ * The mouth's shapes for the sounds of speech (Rocketbox's AA_VI_01 ... 14, their jaw taken out: py/blender/face_shapes.py), in the order sent. The
+ * jaw and the tongue are the bones', moved by the values the voice gives them (js/speech-mouth.js).
+ */
+export const SAID = ['PP', 'FF', 'TH', 'DD', 'KK', 'CH', 'SS', 'nn', 'RR', 'aa', 'E', 'I', 'O', 'U'];
+// what the voice makes of the lips by the camera's names, for the bones and for older pages: these shapes do it instead, but for what WITH leaves
+const LIPS = /^mouth(Pucker|Funnel|Roll|Press|Stretch|UpperUp|Smile)/;
+// (Rocketbox's oo hardly rounds the lips: some of the pucker, whose corners the bones draw in)
+const WITH = { mouthPucker: [[13, 0.9], [12, 0.3], [8, 0.25]], mouthFunnel: [[13, 0.2], [12, 0.1]] };
+// its consonants are drawn with the jaw all but shut, where the voice's values open it a little to show the bones' tongue: so much less (of jawOpen). An f's lip had not met the teeth
+const LESS_JAW = [0, 0.12, 0.1, 0, 0.18, 0.14, 0.12, 0.1, 0.16, 0, 0.12, 0, 0, 0.1];
+/** The values v(name) with a voice's shapes made beside them: the lips' are left to those. */
+export const spoken = (v, said) => (n) => { if (n === 'jawOpen') return Math.max(0, said.reduce((x, s, i) => x - s * LESS_JAW[i], v(n))); if (!LIPS.test(n)) return v(n); let x = 0; const l = WITH[n.replace(/(Left|Right)$/, '')]; if (l) for (const [s, k] of l) x += k * said[s]; return Math.min(1, x); };
+
 /** How far one side smiles: with its dimples (see below). */
 export const smiling = (v, S) => Math.max(0, Math.min(1, v(`mouthSmile${S}`) + v(`mouthDimple${S}`)));
 /**
@@ -32,8 +46,9 @@ export const smiling = (v, S) => Math.max(0, Math.min(1, v(`mouthSmile${S}`) + v
  * The finder also takes a smile for pressed lips with dimples (Dave's photos: pressed 0.5, dimples 0.2, smile 0.1; his frown pressed 0.45 without
  * dimples), so dimples count toward the smile, and take from the pressing.
  */
-export function shapeWeights(v) {
-  const w = {}, set = (n, x) => { if (x > 0.004) w[n] = x; }, clip = (x, m = 1) => Math.max(0, Math.min(m, x));
+export function shapeWeights(v, said = null) {
+  const w = {}, set = (n, x) => { if (x > 0.004) w[n] = x; }; if (said) { SAID.forEach((n, i) => set('say' + n, Math.min(1, said[i]))); v = spoken(v, said); }
+  const clip = (x, m = 1) => Math.max(0, Math.min(m, x));
   const roll = [clip(v('mouthRollLower'), 0.6), clip(v('mouthRollUpper'), 0.6)], shrug = [clip(v('mouthShrugLower')), clip(v('mouthShrugUpper'))], pucker = clip(v('mouthPucker')), funnel = clip(v('mouthFunnel')), pressed = (S) => clip(v(`mouthPress${S}`)) * (1 - 0.8 * clip(4 * v(`mouthDimple${S}`))), press = Math.max(pressed('Left'), pressed('Right'));
   const lips = Math.max(...roll) + Math.max(...shrug) + pucker + funnel + press, k = lips > 1.1 ? 1.1 / lips : 1;
   set('mouthRollLower', roll[0] * k); set('mouthRollUpper', roll[1] * k); set('mouthShrugLower', shrug[0] * k); set('mouthShrugUpper', shrug[1] * k); set('mouthPucker', pucker * k); set('mouthFunnel', funnel * k);

@@ -12,6 +12,7 @@
    76
   ]
  ],
+ "packed": true,
  "surfaces": {
   "cobbles": {
    "image": "source/cobbles-2.jpeg",

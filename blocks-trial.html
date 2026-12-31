@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pictures as blocks: a trial</title>
+<!--
+  Dave, 31 Dec: "Yes, try it with the face as its own texture". A figure and a wall with their pictures as today, as blocks an Apple chip or a phone reads as
+  they are (ASTC), and as the same blocks made into a PC's (BC7) by the graphics chip: js/blocks.js. Your own face, if this browser has a capture of it, is a
+  small picture over the shared head's (js/face-crop.js). Nothing leaves the browser. notes/performance.md says what came of it.
+-->
+<style>
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #1d1f24; color: #ddd; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 12px; background: #2a2d34; }
+  select, button { font: inherit; padding: 4px 8px; }
+  #row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; padding: 8px; }
+  .panel canvas { width: 100%; display: block; background: #444; touch-action: none; }
+  .cap { min-height: 3.2em; margin: 4px 0; } .cap b { color: #fff; } .cap span { color: #aaa; font-size: 13px; display: block; }
+  #status { color: #9c9; }
+</style>
+</head>
+<body>
+<header>
+  <label>Look at <select id="view">
+    <option value="whole">all of her</option><option value="face">her face</option><option value="neck">neck and collar</option><option value="hand">a hand and cuff</option><option value="skirt">her skirt</option><option value="back">her back</option>
+    <option value="wall">the stone wall</option><option value="hay">hay</option></select></label>
+  <label><input type="checkbox" id="diff"> what differs, 8 times stronger</label>
+  <label id="mineL" hidden><input type="checkbox" id="mine"> my captured face</label>
+  <span id="status">Loading…</span>
+</header>
+<div id="row"></div>
+<canvas id="gpu" style="position:absolute;left:-10000px;top:0"></canvas>
+<script type="module">
+import { MeshRenderer } from './js/mesh-gpu.js';
+import { Avatar } from './js/avatar.js';
+import { sourceOf } from './js/pixels.js';
+import { Blocks, fetchBlocks, packPicture, ASTC, BC } from './js/blocks.js';
+import { cropOwn } from './js/face-crop.js';
+import { identity, lookAt, perspective, multiply } from './js/mat4.js';
+
+const $ = (id) => document.getElementById(id), say = (t) => { $('status').textContent = t; }, NAME = 'alewife', DIR = `data/blocks/${NAME}/`, SIZE = 640;
+const renderer = await MeshRenderer.create($('gpu')).catch((e) => { say(e.message); throw e; }), F = renderer.device.features;
+renderer.noShadows = true; renderer.clearColor = { r: 0.27, g: 0.28, b: 0.31, a: 1 }; renderer.resize(SIZE, SIZE);
+renderer.setLights({ sun: { direction: [-0.35, -0.5, -0.8], colour: [1, 1, 1], intensity: 1.1 }, sky: [0.62, 0.62, 0.64], ground: [0.42, 0.4, 0.38] }, 1);
+const MB = (n) => (n / 1048576).toFixed(1) + ' MB', whole = (w, h) => { let s = 0; for (;;) { s += 4 * w * h; if (w === 1 && h === 1) return s; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); } };
+const onChip = (p) => (p instanceof Blocks ? p.levels.reduce((s, l) => s + 16 * Math.ceil(l.w / 4) * Math.ceil(l.h / 4), 0) : p ? whole(p.width, p.height) : 0);
+
+const ONLY = new URLSearchParams(location.search).get('only');
+// ---- the kinds shown: today's, and the blocks as this chip can take them
+const KINDS = [{ id: 'now', name: 'As today' }, ...(F.has(ASTC) ? [{ id: 'astc', name: 'Blocks as they are (ASTC)' }] : []), ...(F.has(BC) ? [{ id: 'bc', name: 'Blocks made into BC7 by the chip' }] : [])].filter((k) => !ONLY || k.id === ONLY);   // (?only=now, astc or bc: one alone, for measuring)
+for (const k of KINDS) { const d = document.createElement('div'); d.className = 'panel'; d.innerHTML = `<div class="cap"><b>${k.name}</b><span></span></div><canvas width="${SIZE}" height="${SIZE}"></canvas>`; $('row').append(d); k.canvas = d.querySelector('canvas'); k.x = k.canvas.getContext('2d', { willReadFrequently: true }); k.say = d.querySelector('span'); }
+const settle = () => renderer.device.queue.onSubmittedWorkDone();
+
+// ---- the walls: one square of each kind, the kinds far apart
+const WALLS = { wall: 'roughstone', hay: 'hay' }, S = 2, quad = (x, y) => ({ position: new Float32Array([x - S / 2, y, 0, x + S / 2, y, 0, x + S / 2, y + S, 0, x - S / 2, y + S, 0]), normal: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), uv: new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
+async function walls() {
+  const surf = (await (await fetch('scenes/castle/site.json')).json()).surfaces, prims = []; let row = 0;
+  for (const [v, name] of Object.entries(WALLS)) {
+    const jpeg = await createImageBitmap(await (await fetch('scenes/castle/' + surf[name].image)).blob(), { colorSpaceConversion: 'none' }), as = async (id) => (id === 'now' ? jpeg : Object.assign(await fetchBlocks(`data/blocks/castle/${name}.blocks`), { as: id }));
+    for (const [i, k] of KINDS.entries()) { (k.walls ??= {})[v] = { at: [1000 + 10 * i, 10 * row] }; prims.push({ id: `${v}:${k.id}`, kind: k.id, ...quad(1000 + 10 * i, 10 * row), procId: 0, matrix: identity(), vertexCount: 4, materialData: { image: await as(k.id), sampler: { wrapS: 'repeat', wrapT: 'repeat' }, baseColor: [1, 1, 1, 1], emissive: [0, 0, 0], doubleSided: true } }); }
+    row++;
+  }
+  return prims;
+}
+
+// ---- the figure
+async function figure(k) {
+  const t0 = performance.now(), av = await Avatar.load(NAME, k.id === 'now' ? {} : { blocks: DIR }), ms = performance.now() - t0;
+  av.cacheKey = `${av.cacheKey}#${k.id}`; av.pos = [0, 0, 0]; av.yaw = 0; av.update(0);
+  k.av = av; k.ms = ms; add(k); await settle(); k.all = performance.now() - t0; k.fine = Promise.all([...k.h.shared.textures, k.h.cloth?.tex].map((t) => t?.whole)).then(settle).then(() => { k.sharp = performance.now() - t0; });
+}
+function add(k) { renderer.blocksAs = k.id === 'bc' ? 'bc' : 'astc'; if (k.h) renderer.removeAvatar(k.h); k.h = renderer.addAvatar(k.av); k.h.tint = k.tint ?? null; k.h.hideMain = true; }
+const VIEWS = { whole: [[0, 0.95, 4.6], [0, 0.88, 0], 26], face: [[0.12, 1.6, 0.95], [0, 1.57, 0], 22], neck: [[0.15, 1.5, 0.8], [0, 1.38, 0], 24], skirt: [[0.3, 0.7, 2], [0, 0.55, 0], 32], back: [[0.3, 1.3, -2.2], [0, 1.1, 0], 34] };
+let turn = 0, tilt = 0, near = 1;
+function camera(k) {
+  const v = $('view').value; let eye, at, fov;
+  if (k.walls?.[v]) { const [x, y] = k.walls[v].at; at = [x, y + 1, 0]; eye = [x + 1.6 * Math.sin(turn) * near, y + 1 + 1.6 * tilt * near, 1.6 * Math.cos(turn) * near]; fov = 40; }
+  else {
+    [eye, at, fov] = VIEWS[v] ?? VIEWS.whole;
+    if (v === 'hand') { const i = k.av.mesh.skeleton.bones.findIndex((b) => /R Hand$/.test(b.name)), [x, y, z] = k.av.boneWorld?.(i) ?? hand(k.av, i); at = [x, y, z]; eye = [x + 0.1, y + 0.1, z + 0.7]; fov = 26; }
+    const d = [0, 1, 2].map((c) => (eye[c] - at[c]) * near), c = Math.cos(turn), s = Math.sin(turn); eye = [at[0] + d[0] * c + d[2] * s, at[1] + d[1] + Math.hypot(...d) * tilt, at[2] - d[0] * s + d[2] * c];
+  }
+  const view = lookAt(eye, at, [0, 1, 0]), proj = perspective(fov * Math.PI / 180, 1, 0.05, 100); return { eye, view, proj, vp: multiply(proj, view) };
+}
+/** Where a bone is as she stands: the middle of the skin it moves most. */
+function hand(av, i) {
+  const m = av.mesh, s = av.skin, c = [0, 0, 0]; let n = 0;
+  for (let v = 0; v < m.V; v++) for (let q = 0; q < 4; q++) if (((m.boneIdx[v] >>> 8 * q) & 255) === i && ((m.weights[v] >>> 8 * q) & 255) > 200) { const p = m.position.subarray(3 * v, 3 * v + 3), o = 16 * i; for (let r = 0; r < 3; r++) c[r] += s[o + r] * p[0] + s[o + 4 + r] * p[1] + s[o + 8 + r] * p[2] + s[o + 12 + r]; n++; }
+  const p = c.map((x) => x / n), M = av.matrix; return [0, 1, 2].map((r) => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + M[12 + r]);
+}
+let ref = null;
+function draw() {
+  for (const k of KINDS) if (k.h) k.h.hideMain = true;
+  for (const k of KINDS) {
+    if (!k.h) continue;
+    k.h.hideMain = false; renderer.updateAvatar(k.h, 0, [0, 0]); renderer.render(camera(k)); k.h.hideMain = true; k.x.drawImage($('gpu'), 0, 0);
+    if (!$('diff').checked) continue;
+    const im = k.x.getImageData(0, 0, SIZE, SIZE); if (k.id === 'now') { ref = im; continue; }
+    const d = im.data; let sum = 0; for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) { const e = Math.abs(d[i + c] - ref.data[i + c]); sum += e; d[i + c] = Math.min(255, 8 * e); } k.off = sum / (d.length * 0.75); k.x.putImageData(im, 0, 0);
+  }
+}
+let due = 0; const soon = () => { cancelAnimationFrame(due); due = requestAnimationFrame(draw); };
+for (const id of ['view', 'diff']) $(id).onchange = () => { turn = tilt = 0; near = 1; soon(); };
+for (const k of KINDS) {
+  k.canvas.onpointerdown = (e) => { k.canvas.setPointerCapture(e.pointerId); k.from = [e.clientX, e.clientY, turn, tilt]; };
+  k.canvas.onpointermove = (e) => { if (!k.from) return; turn = k.from[2] - (e.clientX - k.from[0]) / 150; tilt = Math.max(-0.9, Math.min(0.9, k.from[3] + (e.clientY - k.from[1]) / 300)); soon(); };
+  k.canvas.onpointerup = k.canvas.onpointercancel = () => { k.from = null; };
+  k.canvas.onwheel = (e) => { e.preventDefault(); near = Math.max(0.35, Math.min(3, near * Math.exp(e.deltaY / 500))); soon(); };
+}
+
+// ---- my captured face, as the game paints it; over the shared head a small picture of its own
+let faces = null;
+async function myFace() {
+  if (faces) return faces;
+  say('Painting your face onto her…'); await new Promise((r) => setTimeout(r, 30));
+  const My = await import('./js/my-face.js'), { reconstruct } = await import('./js/face-3d.js'), { skinTint } = await import('./js/avatar.js');
+  const views = await My.photos3FromStore(JSON.parse(localStorage.getItem('scenery.facePhoto3'))), f = views[0].f || My.focalAt(views, 50); views.forEach((v) => { v.f = f; });
+  const [L, A] = await Promise.all(['data/head-landmarks.json', 'data/head-anchors.json'].map((u) => fetch(u).then((r) => r.json()).then((d) => d.bodies))), av = KINDS[0].av, an = { ...A[av.base], anchors: A[av.base].anchors.map((a) => a && [a[0] + av.headShift, ...a.slice(1)]) };
+  const tone = My.skinFromPhotos(views), tint = skinTint(av.skinRef, My.skinTone({ measured: tone, light: 0, warm: 0, sat: 0 }, av.skinRef)), rec = reconstruct(views.map((v) => ({ lm: v.lm, W: v.W, H: v.H })), { focal: f });
+  const res = await My.paintFace(av, L[av.base], an, rec, views, tint, { detail: 1.5 }); if (!res) throw new Error('the face could not be painted');
+  const slot = +Object.keys(res)[0], own = sourceOf(res[slot]) ?? res.info.image, crop = cropOwn(own, sourceOf(av.images[slot]));
+  return (faces = { slot, whole: res[slot], crop: crop && { crop: new Blocks(packPicture(crop.im)), rect: crop.rect }   /* (0.9 s here; skin in its 16 steps, so not turned) */, tint });
+}
+async function wear(on) {
+  const f = on ? await myFace() : null;
+  for (const k of KINDS) { k.av.ownImages = f ? { [f.slot]: k.id === 'now' ? f.whole : f.crop ?? f.whole } : null; k.tint = f?.tint; add(k); }
+  tell(); draw(); say('');
+}
+$('mineL').hidden = !localStorage.getItem('scenery.facePhoto3');
+$('mine').onchange = () => wear($('mine').checked).catch((e) => { console.error(e); say(e.message); $('mine').checked = false; });
+function tell() {
+  for (const k of KINDS) {
+    const a = k.av, pics = new Set([...a.images.filter((x, i) => x && !(a.mesh.materials[i].flags & 2)), a.skirtImage]), chip = [...pics].reduce((s, p) => s + onChip(p), 0), own = Object.values(a.ownImages || {}).reduce((s, x) => s + onChip(x.crop ?? x), 0);
+    k.chip = chip; k.own = own; k.say.textContent = `Her pictures: ${MB(chip)} on the chip${own ? `, and ${MB(own)} for this face` : ''}; shown after ${(k.all / 1000).toFixed(2)} s${k.id === 'now' ? '' : `, at full detail after ${(k.sharp / 1000).toFixed(2)}`}`;
+  }
+}
+
+/** Her finished pictures, and the walls', as files of blocks: { path: bytes }. (py: tools have no browser; this page makes them, run from its console.) */
+export async function make() {
+  const out = {}, av = await Avatar.load(NAME), slots = {}, done = new Map(), px = (b) => { const c = new OffscreenCanvas(b.width, b.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); return x.getImageData(0, 0, b.width, b.height); };
+  av.images.forEach((im, i) => { if (!im || av.mesh.materials[i].flags & 2 || done.has(im)) return; done.set(im, i); slots[i] = `${i}.blocks`; out[`${NAME}/${i}.blocks`] = packPicture(sourceOf(im), { turned: true }); });
+  out[`${NAME}/skirt.blocks`] = packPicture(px(av.skirtImage)); out[`${NAME}/index.json`] = new TextEncoder().encode(JSON.stringify({ ref: av.skinRef, slots }, null, 1) + '\n');
+  const surf = (await (await fetch('scenes/castle/site.json')).json()).surfaces;
+  for (const name of Object.values(WALLS)) out[`castle/${name}.blocks`] = packPicture(px(await createImageBitmap(await (await fetch('scenes/castle/' + surf[name].image)).blob(), { colorSpaceConversion: 'none' })));
+  return out;
+}
+Object.assign(window, { trial: { make, KINDS, renderer, draw, wear, set: (o) => { ({ turn = turn, tilt = tilt, near = near } = o); draw(); } } });
+if (!new URLSearchParams(location.search).has('make')) {
+  try {
+    const prims = await walls();
+    renderer.setScene({ primitives: [], materials: [] }, prims.map(({ kind, ...p }) => p));
+    for (const k of KINDS) { say(`${k.name}…`); await figure(k); }
+    await Promise.all(KINDS.map((k) => k.fine)); tell(); say("Her skirt settles…"); for (let i = 0; i < 180; i++) { for (const k of KINDS) renderer.updateAvatar(k.h, 1 / 60, [0, 0]); await new Promise((r) => setTimeout(r, 12)); }
+    draw(); say('Drag to turn, scroll to come nearer.'); window.trial.ready = true;
+  } catch (e) { console.error(e); say(e.message); }
+}
+</script>
+</body>
+</html>

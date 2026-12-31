@@ -21,6 +21,30 @@ export function choose(gains, speaking, taken, most = MOST) {
   return new Set(Object.keys(gains).filter((id) => Math.max(gains[id][0], gains[id][1]) > QUIET).sort((a, b) => score(b) - score(a)).slice(0, most));
 }
 
+/**
+ * How far a connection got, from its getStats(), in words and with no address of the visitor's (Dave, 31 Dec: an S24 "couldn't connect to livelit"
+ * where an iPad and a Chromebook could, and nothing said why): what this side offered, and each of the server's addresses with what was sent and answered.
+ */
+export function pathsTried(stats) {
+  const all = [...stats.values()], by = (id) => all.find((s) => s.id === id), mine = new Set(), to = new Map();
+  for (const s of all) if (s.type === 'local-candidate') mine.add(`${s.candidateType}/${s.protocol}`);
+  for (const s of all) if (s.type === 'candidate-pair') {
+    const r = by(s.remoteCandidateId), a = r?.address || r?.ip || '', where = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|f[cd])/i.test(a) ? 'home address' : a ? 'public address' : 'address not told';
+    const t = to.get(where) || { sent: 0, back: 0, state: new Set() }; t.sent += s.requestsSent || 0; t.back += s.responsesReceived || 0; t.state.add(s.state); to.set(where, t);
+  }
+  return `offered ${[...mine].join(', ') || 'nothing'}; ${[...to].map(([w, t]) => `${w}: ${t.sent} asked, ${t.back} answered (${[...t.state].join(', ')})`).join('; ') || 'no address tried'}`;
+}
+
+/**
+ * What to tell someone whose voices got no answer, or '' (Dave, 31 Dec: the S24's Chrome lacked Android's permission to reach devices on its own network; the
+ * page never made it ask). told: the paths tried, in the words of pathsTried; ua: the browser's own description.
+ */
+export function blockedHint(told, ua) {
+  if (!/Android/.test(ua) || !/offered [^;]*\/udp/.test(told) || /[1-9]\d* answered/.test(told)) return '';
+  const app = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA/.test(ua) ? 'Edge' : /Firefox/.test(ua) ? 'Firefox' : 'Chrome';
+  return `No voices? If you are on the same Wi-Fi as this world's server, ${app} may need permission to reach it: Android Settings, Apps, ${app}, Permissions, Nearby devices, Allow. Then reload this page.`;
+}
+
 export class Voices {
   /** onState(text): how it goes; onLost(): the connection ended and did not come back. */
   constructor({ onState, onLost } = {}) { this.cb = { onState, onLost }; this.playing = new Map(); this.taken = new Set(); this.gains = {}; }
@@ -41,17 +65,28 @@ export class Voices {
     this.wake = () => { if (this.ctx.state === 'suspended') this.ctx.resume(); };
     this.ctx.onstatechange = () => this.#say();
     for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, this.wake);
-    let late;
+    let late; const watch = this.#watch(room);
     try {
       await Promise.race([
         room.connect(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/voices`, token, { autoSubscribe: false, maxRetries: 1 }),
         new Promise((_, rej) => { late = setTimeout(() => rej(new Error('no answer in 12 s')), 12000); })]);
-    } catch (e) { this.close(); throw e; } finally { clearTimeout(late); }
+    } catch (e) { this.close(); throw e; } finally { clearTimeout(late); clearInterval(watch); }
     if (this.closed) return;
     this.opened = true;
     await this.setMic(stream);
     this.#say();
   }
+  /** Each half second while it connects: how far it has got, in this.trace (the library closes its connections before it says it failed). */
+  #watch(room) {
+    this.trace = { at: 'no answer from the media server' };
+    room.on(this.LK.RoomEvent.SignalConnected, () => { this.trace.at = 'the media server answered'; });
+    return setInterval(async () => {
+      const m = room.engine?.pcManager; if (!m) return;
+      for (const k of ['publisher', 'subscriber']) try { const s = await m[k]?.getStats(); if (s?.size) this.trace[k] = pathsTried(s); } catch { /* closed meanwhile */ }
+    }, 500);
+  }
+  /** The trace in words, for the report. */
+  get traced() { const t = this.trace; return t ? [t.at, ...['subscriber', 'publisher'].filter((k) => t[k]).map((k) => `${k} ${t[k]}`)].join('; ') : 'not begun'; }
   #say() {
     if (this.opened && !this.closed) this.cb.onState?.(this.ctx.state === 'suspended' ? 'click the page to hear the others' : `connected${this.mic ? '' : ' (listening only)'}`);
   }

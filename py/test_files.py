@@ -25,6 +25,12 @@ with tempfile.TemporaryDirectory() as d:
         write('one', 1.1e9); check('another date, the same in it: not sent', ask(A, If_None_Match=tag, If_Modified_Since=date)[0].status == 304)
         write('two', 0.9e9); r, b = ask(A, If_None_Match=tag, If_Modified_Since=date); check('changed: sent', r.status == 200 and b == b'two' and r.headers['ETag'] != tag)
         check('an older date: sent', ask(A, If_Modified_Since=date)[0].status == 200)
+        P = os.path.join(d, 'scenery', 'p.blocks'); open(P, 'wb').write(b'whole'); open(P + '.br', 'wb').write(b'pk'); Q = '/scenery/p.blocks'
+        r, b = ask(Q, Accept_Encoding='gzip, br'); tag = r.headers['ETag']; check('packed beforehand: sent so', b == b'pk' and r.headers['Content-Encoding'] == 'br' and r.headers['Vary'] == 'Accept-Encoding' and r.headers['Content-Length'] == '2')
+        for a in ('gzip', '', 'br;q=0', 'gzip, br; q=0'): r, b = ask(Q, Accept_Encoding=a); check(f'whole to one that takes "{a}"', b == b'whole' and 'Content-Encoding' not in r.headers and r.headers['ETag'] == tag)
+        check('packed: not sent again', ask(Q, Accept_Encoding='br', If_None_Match=tag)[0].status == 304)
+        open(os.path.join(d, 'scenery', 'only.bin.br'), 'wb').write(b'pk'); Q = '/scenery/only.bin'; r, b = ask(Q, Accept_Encoding='br'); check('kept only packed: sent', r.status == 200 and b == b'pk' and r.headers['Content-Encoding'] == 'br')
+        check('and not again', ask(Q, Accept_Encoding='br', If_None_Match=r.headers['ETag'])[0].status == 304); check('none to one that takes none', ask(Q)[0].status == 404)
         r, _ = ask('/whoami'); check('answers not kept', 'no-store' in r.headers['Cache-Control'] and 'ETag' not in r.headers)
         r, _ = ask('/scenery/none.js', If_None_Match=tag); check('no such file', r.status == 404 and 'no-store' in r.headers['Cache-Control'])
         r, _ = ask('/scenery/py/serve.py', If_None_Match=tag); check('the server itself never', r.status == 404 and 'ETag' not in r.headers)

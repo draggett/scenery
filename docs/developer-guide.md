@@ -37,7 +37,7 @@ Start the server (`python3 py/serve.py`), then open `http://localhost:8770/scene
 
 | page | for |
 | --- | --- |
-| `scene-player.html?scene=<world>` | the world itself. `&activities=draft:<id>` tries an activity no world has taken yet (own machine only). A tap on the FPS figure at the foot shows what holds the speed back |
+| `scene-player.html?scene=<world>` | the world itself (with none named, the one `scenes/index.json` calls `home`), with all the activities it accepts and voices by LiveKit if the server has it. `&activities=0`: none; `&voices=mixer`: the old mixer. `&activities=draft:<id>` tries an activity no world has taken yet (own machine only). A tap on the FPS figure at the foot shows what holds the speed back |
 | `pose-tool.html` | poses and movements, by dragging, by sliders, or from written steps; a shared library with review |
 | `wardrobe.html` | clothes, hair, hats and colours for one's avatar |
 | `wardrobe-trial.html` | the same clothes on any figure in any movement: where cloth is tested; saves the figure with its movements as glTF, for Blender (`js/gltf-export.js`) |

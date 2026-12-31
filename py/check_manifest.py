@@ -64,7 +64,7 @@ def check(folder, update=False):
             else: problems.append(f'{cid}: sha256 mismatch for {c["file"]}')
     for f in glob.glob(os.path.join(folder, '**', '*'), recursive=True):
         if os.path.isfile(f) and os.path.basename(f) not in SKIP and not os.path.basename(f).startswith('.') \
-                and os.path.normpath(f) not in listed:
+                and os.path.normpath(f) not in listed and not (f.endswith('.br') and os.path.normpath(f[:-3]) in listed):   # (.br: the same, packed: tools/pack-brotli.mjs)
             problems.append(f'{os.path.relpath(f, folder)} is not in the manifest')
     if update: json.dump(man, open(path, 'w'), indent=2); open(path, 'a').write('\n')
     return problems

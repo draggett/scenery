@@ -2,7 +2,8 @@
 """A world's surface pictures packed for the graphics chip (ASTC, 4 x 4: iPads, iPhones, Macs, most phones): a quarter of the memory of the
 unpacked, and nothing to unpack while loading (Dave, 30 Dec: "Yes to trying packed pictures"). On a Mac only: the packing is macOS's own
 (ImageIO). Writes scenes/<world>/packed/<name>.astc (every size from full to 1 x 1, one after the other: 16 bytes for each 4 x 4) and
-packed/index.json { name: { w, h, levels, of (the picture's sha256) } }; js/world.js reads them.
+packed/index.json { name: { w, h, levels, of (the picture's sha256) } }; js/world.js reads them, where site.json says
+"packed": true.
 
     python3 tools/pack-pictures.py castle          (needs numpy and Pillow, and Xcode's swiftc)
 """

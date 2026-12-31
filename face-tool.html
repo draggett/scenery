@@ -80,6 +80,7 @@
   </section>
   <section id="faces" aria-label="Old and new faces">
     <div class="bar"><label><input id="two" type="checkbox"> <b>Old and new faces, side by side</b></label><span class="twoonly" hidden>Try <span id="tries"></span></span></div>
+    <div class="bar twoonly" hidden>Speech: <span id="sounds"></span> <button id="speak" title="Both faces speak with your voice, by the microphone">Speak</button> <span id="spoke"></span></div>
   </section>
   <div id="headbox">
     <div class="cap">The head: drag to turn it, scroll or pinch to come closer</div>
@@ -109,7 +110,7 @@
       <option value="kind">what counts as skin</option>
     </select></label><label><input id="onhead" type="checkbox" checked> on the head too</label><label><input id="showmarks" type="checkbox" checked> marks</label><label><input id="mesh2" type="checkbox"> mesh over the photos</label></div>
     <div class="bar" id="key"></div>
-    <div class="bar" id="exprs" hidden><span>Your expressions</span><label>smile <input type="range" min="0" max="1" step="0.01" value="0"></label><label>brows up <input type="range" min="0" max="1" step="0.01" value="0"></label><label>frown <input type="range" min="0" max="1" step="0.01" value="0"></label><label>eyes screwed up <input type="range" min="0" max="1" step="0.01" value="0"></label><label><input id="creases" type="checkbox" checked> creases</label><label><input id="moves" type="checkbox" checked> your movement</label></div>
+    <div class="bar" id="exprs" hidden><span>Your expressions</span><label>smile <input type="range" min="0" max="1" step="0.01" value="0"></label><label>brows up <input type="range" min="0" max="1" step="0.01" value="0"></label><label>frown <input type="range" min="0" max="1" step="0.01" value="0"></label><label>eyes screwed up <input type="range" min="0" max="1" step="0.01" value="0"></label><label>disgust <input type="range" min="0" max="1" step="0.01" value="0"></label><label>lips pressed <input type="range" min="0" max="1" step="0.01" value="0"></label><label><input id="creases" type="checkbox" checked> creases</label><label><input id="moves" type="checkbox" checked> your movement</label></div>
   </div>
 </main>
 <script type="module" src="./js/face-tool.js"></script>
