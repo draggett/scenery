@@ -231,6 +231,10 @@ Suggested steps, each one testable with two browsers side by side:
    - roles from Caddy;
    - guest controls disabled.
 2. **Dancers from the manifest:** seeded, from t0. They show the whole pipeline end to end.
+   *1 Jan 2027* (Dave: "the walkers and sitters are different on each device"): walkers and sitters are the same people in the same places everywhere,
+   drawn from the time each was set (`js/random.js` `rngOf`). Walkers keep to the shared clock, and a page that comes later walks the last quarter of an
+   hour through first (`catchUp`): two browsers, one 11 s later, had them within 1 cm. Left: after a visitor has held a walker up, or past a quarter of an
+   hour, a later page has them some way off (one page to lead, sending places about twice a second); the sitters' talk and comings in step.
 3. **Sitters:** seeded seats and arrival, a conversation timeline, the server deciding seat conflicts.
 4. **Walkers:** closed-form positions with scheduled passing, and local side-steps for people.
 5. **Optional:** re-anchoring or admin keyframes, if anything still drifts.

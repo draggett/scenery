@@ -83,10 +83,11 @@ export function settingOf(label = '', talk = null) {
  * gets kTarget (talking clip), mouth (jaw) and lookAt set by the page from `speaker` and `target`.
  */
 export class Conversation {
-  constructor(members, setting) {
+  constructor(members, setting, rand = Math.random) {   // (rand: the same numbers on every device, for the same talk)
+    this.rand = rand;
     this.members = members; this.setting = setting;
     this.topics = (TOPICS[setting] || TOPICS.park).map((t) => t.slice());
-    this.topic = Math.floor(Math.random() * this.topics.length); this.line = 0;
+    this.topic = Math.floor(rand() * this.topics.length); this.line = 0;
     this.speaker = 0; this.next = 0; this.speaking = null; this.voiced = false; this.utter = null;
     this.mouthPhase = 0;
   }
@@ -100,7 +101,7 @@ export class Conversation {
   #nextSpeaker() {
     const n = this.members.length;
     if (n < 2) return 0;
-    let k = this.speaker; while (k === this.speaker) k = Math.floor(Math.random() * n);
+    let k = this.speaker; while (k === this.speaker) k = Math.floor(this.rand() * n);
     return k;
   }
 
@@ -158,6 +159,6 @@ export class Conversation {
 
   #end(t) {
     this.speaking = null;
-    this.next = t + 0.35 + Math.random() * 0.6;                   // a short pause before the answer
+    this.next = t + 0.35 + this.rand() * 0.6;                   // a short pause before the answer
   }
 }

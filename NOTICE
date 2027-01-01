@@ -25,6 +25,10 @@ Horses
   Skeleton and movements from Quaternius's Ultimate Animated Animal Pack, CC0 1.0.
 Instruments' notes
   Versilian Community Sample Library, Versilian Studios, CC0 1.0.
+Nine of the minstrels' tunes
+  The melodies were taken from Ali Corbin's readings of the Llibre Vermell de Montserrat, the Cantigas de Santa Maria and Martin Codax
+  (https://alijc.github.io/music/), with his permission to share them here under the Apache License 2.0 (January 2027).
+  Changed: the melody only, as a list of notes. scenes/castle/parts/minstrel-tunes.js names the source of each.
 Music on the park's dance floor
   "Charleston" (James P. Johnson and Cecil Mack, 1923), Paul Whiteman and his Orchestra, 7 May 1925, Victor 19671: public domain
   in the United States and, by our reading, in the United Kingdom. From the Internet Archive. Changed: quieter, mono.

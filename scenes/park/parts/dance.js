@@ -16,6 +16,7 @@
 // fades between clips, the skirts' swing.
 import { BODIES, COUPLE_DANCES, DANCES } from '../../../js/avatar.js';
 import { drawnBody } from '../../../js/figure-blocks.js';
+import { rngOf } from '../../../js/random.js';
 
 const clipOf = (av) => ({ clip: av.clip, map: av.map, foot: av.foot, clip2: av.clip2, map2: av.map2, foot2: av.foot2, armMean: undefined, armDamp: undefined });
 /** A dance on its own (no second clip to blend), the arms as recorded. */
@@ -29,17 +30,6 @@ const MAX_N = 6;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (u) => u * u * (3 - 2 * u);
 
-/** Random numbers (mulberry32) from a seed and a purpose: the same in every page. */
-export function rngOf(seed, purpose = '') {
-  let h = ((seed >>> 0) ^ 0x9e3779b9) >>> 0;
-  for (const ch of String(purpose)) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0;
-  let a = h || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 const shuffled = (a, rand) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 /**

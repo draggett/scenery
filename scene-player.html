@@ -496,7 +496,8 @@ import { WARDROBE, FABRICS, canDress, figure, drawnOnly, begin, isWoman, outfits
 import { LOOKS, MODERN, LOOK_SETS } from './js/looks.js';
 import { Avatar, BODIES, CLIPS, DANCES, ACTIONS, ACTION_NAMES, skinTint } from './js/avatar.js';
 import { SkirtTest, SKIRT_MODES, SKIRT_KINDS } from './js/skirt.js';
-import { routesFromSite, Walker, Avoider } from './js/walkers.js';
+import { routesFromSite, Walker, Avoider, catchUp } from './js/walkers.js';
+import { rngOf } from './js/random.js';
 import { Presence } from './js/presence.js';
 import { Chat } from './js/chat.js';
 import { FaceFollower } from './js/face-follower.js';
@@ -842,18 +843,21 @@ function clearGroup() {
   $('group-info').textContent = groups.length ? 'Leaving…' : ''; fillCount();
 }
 const seating = new Set();          // groups being seated (a second click must not seat them twice)
-async function seatGroup(id, n = 6) {
+/** n people at a place, asked for at t (the server's ms): who they are, their seats, their order and their talk follow from t, the same on every device. */
+async function seatGroup(id, n = 6, t = Date.now()) {
   if (seating.has(id)) return;
   for (const g of groups.filter((x) => x.id === id)) removeGroup(g);
   // n free seats spread evenly round the place (the others stay free)
-  const taken = seatsTaken(id), free = model.seats.filter((st) => st.group === id && !taken.has(st.name));
+  const taken = seatsTaken(id), every = model.seats.filter((st) => st.group === id), free = every.filter((st) => !taken.has(st.name));
   n = Math.min(n, free.length);
-  const seats = Array.from({ length: n }, (_, i) => free[Math.floor((i * free.length) / n)]);
+  // (spread over all the place's seats, and only then moved off one somebody has: one visitor seated must not shift them all)
+  const seats = Array.from({ length: n }, (_, i) => every[Math.floor((i * every.length) / n)]);
+  for (let i = 0; i < n; i++) if (taken.has(seats[i].name)) seats[i] = free.find((st) => !seats.includes(st));
   if (!seats.length) return;
   seating.add(id); $('group-seat').disabled = true;
   $('group-info').textContent = `Seating ${seats.length}…`;
   const members = [];
-  const offset = Math.floor(Math.random() * BODIES.length);
+  const rand = rngOf(t, `group ${id}`), offset = Math.floor(rand() * BODIES.length);
   try {
     await Promise.all(seats.map(async (st, i) => {
       const body = BODIES[(offset + i * 3) % BODIES.length][0];
@@ -864,7 +868,7 @@ async function seatGroup(id, n = 6) {
   } catch (err) { $('group-info').textContent = err.message; console.error(err); seating.delete(id); fillCount(); return; }
   finally { seating.delete(id); }
   const label = seats[0].label || id;
-  const g = { id, label, members, conv: new Conversation(members, settingOf(label, worldDesc().talk)), glance: 0, target: 1 };
+  const g = { id, label, members, conv: new Conversation(members, settingOf(label, worldDesc().talk), rngOf(t, `talk ${id}`)), rand, glance: 0, target: 1 };
   g.centre = seats.reduce((a, st) => { const p = seatPos(st).at; return [a[0] + p[0] / seats.length, a[1] + p[1] / seats.length, a[2] + p[2] / seats.length]; }, [0, 0, 0]);
   arriveGroup(g, nowS());
   groups.push(g);
@@ -1086,12 +1090,12 @@ function arriveGroup(g, t) {
     const len = mb.route ? mb.route.reduce((s, q, k) => s + (k ? Math.hypot(q.x - mb.route[k - 1].x, q.z - mb.route[k - 1].z) : 0), 0) : 0;
     return [mb, len];
   }).sort((a, b) => b[1] - a[1]);
-  order.forEach(([mb], k) => { mb.phase = 'wait'; mb.go = t + (mb.route ? k * 1.4 : k * 0.4) + Math.random() * 0.3; });
+  order.forEach(([mb], k) => { mb.phase = 'wait'; mb.go = t + (mb.route ? k * 1.4 : k * 0.4) + (g.rand ?? Math.random)() * 0.3; });
 }
 function leaveGroup(g, t) {
   g.leaving = true; g.conv.silence();
-  const order = g.members.map((mb, i) => [mb, i]).sort(() => Math.random() - 0.5);
-  order.forEach(([mb], k) => { mb.leave = t + k * 0.9 + Math.random() * 0.4; mb.av.lookAt = null; });
+  const rand = g.rand ?? Math.random, order = g.members.map((mb) => [mb, rand()]).sort((a, b) => a[1] - b[1]);
+  order.forEach(([mb], k) => { mb.leave = t + k * 0.9 + rand() * 0.4; mb.av.lookAt = null; });
 }
 /** Someone of a group whose chair a real person took: another of theirs, the nearest free; or, with none left, off again. */
 function reseat(g, mb) {
@@ -1227,7 +1231,7 @@ for (const id of PANEL_KEPT) keepSetting(id);
 // on the world as it comes: a change by me goes to the server and comes back to everyone, me included,
 // and only then is acted on, so all pages act alike. Not connected (no server, or before joining): here
 // only, as the server would. The dancers are in step in every view (scenes/park/parts/dance.js); the walkers and seated
-// groups are still each page's own (steps 3 and 4 of docs/shared-scene.md).
+// groups are the same people in the same places, by the time each was set, but then each page's own (steps 3 and 4 of docs/shared-scene.md).
 let whoami = null;                                      // who the server says I am: { role, signedIn, canSignIn } (refreshRole)
 let world = {};                                         // scene name → { v, doors: {id: open}, figures, acts }
 const sceneKey = () => $('scene-select').value || 'scene';
@@ -1269,7 +1273,7 @@ async function applyFiguresNow() {
   const f = worldOf().figures, a = figsApplied, same = (x, y) => (x?.t ?? null) === (y?.t ?? null);
   figsApplied = JSON.parse(JSON.stringify(f));
   if (!same(f.walkers, a.walkers)) {
-    if (f.walkers) { if ([...$('walker-count').options].some((o) => o.value === String(f.walkers.n))) $('walker-count').value = String(f.walkers.n); await startWalkers(f.walkers.n); }
+    if (f.walkers) { if ([...$('walker-count').options].some((o) => o.value === String(f.walkers.n))) $('walker-count').value = String(f.walkers.n); await startWalkers(f.walkers.n, f.walkers.t); }
     else stopWalkers();
   }
   for (const id of Object.keys(a.groups)) {
@@ -1278,7 +1282,7 @@ async function applyFiguresNow() {
     for (const g of groups.filter((x) => x.id === id)) { if (g.leaving) removeGroup(g); else leaveGroup(g, t); }
     $('group-info').textContent = groups.length ? 'Leaving…' : ''; fillCount();
   }
-  for (const [id, g] of Object.entries(f.groups)) if (!same(g, a.groups[id]) && model.seats.some((st) => st.group === id)) await seatGroup(id, g.n);
+  for (const [id, g] of Object.entries(f.groups)) if (!same(g, a.groups[id]) && model.seats.some((st) => st.group === id)) await seatGroup(id, g.n, g.t);
   await parts.figures(f);
   lockFigures();
 }
@@ -1432,35 +1436,51 @@ const activities = new ActivityHost({
 });
 window.__activities = activities;   // (for tests)
 window.__previewActivity = async (o) => (await import('./js/activity-preview.js')).previewActivity(window.__scene, o);   // (the preview room: tools/preview-activity.mjs)
-async function startWalkers(n) {
+/** The shared clock (the server's ms), or this device's with no server. */
+const sharedNow = () => (presence.connected ? presence.serverNow() : Date.now());
+let walkT = 0;                                          // the shared time the walkers have walked to
+/** How long they walk this frame, to keep to the shared clock: a little more or less than dt; after a sleep (a page out of sight), all that was missed at once. */
+function walkersDue(dt) {
+  const t = sharedNow(), behind = (t - walkT) / 1000 - dt;
+  if (Math.abs(behind) > 1.5) { if (behind > 0) catchUp(walkers, behind); walkT = t; return dt; }   // (the clock itself set back: on from here)
+  const k = Math.max(0, dt + Math.max(-0.2 * dt, Math.min(0.2 * dt, behind * 0.1))); walkT += k * 1000; return k;
+}
+/** n walkers, set out at t (the server's ms): who they are and where they begin follow from t, so they are the same on every device. */
+async function startWalkers(n, t = sharedNow()) {
   stopWalkers();
   if (!walkInfo) { try { walkInfo = await (await fetch('data/clips/walks.json')).json(); } catch { $('walker-info').textContent = 'No walking clips: run python3 -B py/retarget_walks.py'; return; } }
   const routes = routesFromSite(siteJson || {});
   if (!routes.length) { $('walker-info').textContent = 'This scene has no closed paths to walk.'; return; }
   $('walker-info').textContent = `Starting ${n}…`;
-  const offset = Math.floor(Math.random() * BODIES.length);
+  const offset = Math.floor(rngOf(t, 'walkers')() * BODIES.length);
   const made = await Promise.all(Array.from({ length: n }, async (_, i) => {
+    const rand = rngOf(t, `walker ${i}`);
     const body = BODIES[(offset + i * 7) % BODIES.length][0];
     const av = await drawnBody(body, renderer.device);
-    const clip = walkInfo.clips[i % walkInfo.clips.length];
+    // (a gown walks as everyone in one does: its stride is worked out once for each outfit, js/skirt.js stride)
+    const clip = (av.outfit?.skirt && walkInfo.clips.find((c) => c.id === 'walk_neutral')) || walkInfo.clips[i % walkInfo.clips.length];
     await av.setClip(clip.id);
-    av.t0 -= Math.random() * clip.duration;
     const route = routes[i % routes.length];
     const dir = i % 4 < 2 ? 1 : -1;
-    const w = new Walker(av, route, (i / n) * route.length * 1.7 + Math.random() * 3, clip.speed[av.armature], dir);
+    const w = new Walker(av, route, (i / n) * route.length * 1.7 + rand() * 3, clip.speed[av.armature], dir, rand() * 10);
     w.label = `${BODIES.find((b) => b[0] === body)[1]}, ${clip.label} on the ${route.id}`;
     w.clipId = clip.id;
     return w;
   }));
   for (const w of made) {
     w.gpu = renderer.addAvatar(w.av);
-    // a crowd filler: its walk baked once per body and clip, played back on the GPU
-    if (gpuCrowd) {
+    // a crowd filler: its walk baked once per body and clip, played back on the GPU; not one in a gown, for cloth needs its wearer's
+    // pose here (Dave, 1 Jan: "In the park, medieval female walkers are missing their skirts")
+    if (gpuCrowd && !w.av.outfit?.skirt) {
       const key = `${w.av.body}/${w.clipId}`;
-      const table = renderer.bakedClip(key) || renderer.bakedClip(key, w.av.bake());
-      if (table) renderer.setAvatarBaked(w.gpu, table);
+      w.table = renderer.bakedClip(key) || renderer.bakedClip(key, w.av.bake());
+      if (w.table) renderer.setAvatarBaked(w.gpu, w.table);
     }
+    w.ready = w.av.setClipPair('style_neutral', w.clipId).then(() => { w.av.armMean = null; w.av.k = w.av.kTarget = 1; });   // (standing, for when it waits for someone)
   }
+  await Promise.all(made.map((w) => w.ready));
+  made.forEach((w, i) => { w.number = i + 1; });             // (who gives way to whom: js/walkers.js goesFirst)
+  walkT = sharedNow(); catchUp(made, Math.max(0, walkT - t) / 1000);
   walkers = made;
   $('walker-info').textContent = walkers.map((w) => w.label).join('; ') + '.';
 }
@@ -1473,7 +1493,7 @@ function whoIsAbout(dt) {
     if (Math.hypot(vx, vz) < 6) { viewerVel[0] += (vx - viewerVel[0]) * k; viewerVel[1] += (vz - viewerVel[1]) * k; }
   }
   viewerLast = [...cam.pos];
-  const agents = walkers.map((w) => ({ key: w, p: [w.av.pos[0], w.av.pos[2]], v: [Math.sin(w.av.yaw) * w.speed * w.factor, Math.cos(w.av.yaw) * w.speed * w.factor] }));
+  const agents = walkers.map((w) => w.agent());
   if (cam.mode === 'walk' && !following) agents.push({ key: 'viewer', p: [cam.pos[0], cam.pos[2]], v: [...viewerVel] });
   for (const [id, peer] of peers) if (peer.av) { const v = peer.target?.v || 0; agents.push({ key: 'peer' + id, p: [peer.av.pos[0], peer.av.pos[2]], v: [Math.sin(peer.av.yaw) * v, Math.cos(peer.av.yaw) * v] }); }
   agents.push(...parts.agents());                    // (dancers and such: walkers give way to them too)
@@ -1536,13 +1556,22 @@ function updateActFigures(dt) {
 function updateWalkers(now, dt) {
   // who is about: the other walkers, the viewer (when walking), the peers
   const agents = agentsNow = whoIsAbout(dt);
+  if (walkers.length) dt = walkersDue(dt);
   const t0 = performance.now();
   for (const w of walkers) { w.avoid(agents.filter((a) => a.key !== w), dt); w.place(dt); }
   const t1 = performance.now();
   { const ts = performance.now() / 1000; for (const w of walkers) figureWaveStep(w, ts); }
-  for (const w of walkers) if (!w.gpu.baked) w.av.update(w.clock, dt);
+  // one who waits for somebody comes to a stand, feet together, and then walks on (Dave, 1 Jan: one "stopped in mid stride")
+  for (const w of walkers) {
+    w.av.kTarget = w.pace < (w.av.kTarget ? 0.2 : 0.35) ? 0 : 1;
+    if (w.table && !w.waveUntil) {
+      if (w.gpu.baked && !w.av.kTarget) { renderer.setAvatarBaked(w.gpu, null); w.gpu.pace = null; }
+      else if (!w.gpu.baked && w.av.kTarget && w.av.k > 0.99) { w.av.k = 1; renderer.setAvatarBaked(w.gpu, w.table); w.gpu.pace = null; }
+    }
+    if (!w.gpu.baked) { w.due = crowd.due(w.gpu, dt, { busy: !!w.waveUntil }) || (w.waveUntil ? dt : 0); if (w.due) w.av.update(w.clock, w.due); }
+  }
   const t2 = performance.now();
-  for (const w of walkers) { if (w.gpu.baked) { if (!crowd.near(w.gpu)) continue; w.gpu.pace ??= {}; renderer.setAvatarTime(w.gpu, w.clock); } renderer.updateAvatar(w.gpu, 0, [0, 0]); }
+  for (const w of walkers) { if (!w.gpu.baked) { crowd.show(w.gpu, w.due, lightsNow); continue; } if (!crowd.near(w.gpu)) continue; w.gpu.pace ??= {}; renderer.setAvatarTime(w.gpu, w.clock); renderer.updateAvatar(w.gpu, 0, [0, 0]); }
   if (prof) { prof.steer += t1 - t0; prof.pose += t2 - t1; prof.upload += performance.now() - t2; }
   if (following && cam.mode === 'walk') {             // walk 3 m behind, looking where they go
     const a = following.av, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
@@ -4311,7 +4340,7 @@ function figureWaveBack(fig) {
   if (!fig.av || !fig.gpu || inLobby) return;
   const t = performance.now() / 1000;
   fig.waveFrom = t; fig.waveHand = null; fig.waveUntil = t + 1.2 + WAVE_SECS;
-  if (fig.gpu.baked) { fig.rebake = fig.gpu.baked; renderer.setAvatarBaked(fig.gpu, null); }
+  if (fig.gpu.baked) { fig.rebake = fig.gpu.baked; renderer.setAvatarBaked(fig.gpu, null); fig.gpu.pace = null; }
 }
 /** Its gaze's heading (world yaw) and the heading from its head to me. */
 function gazeOff(av, at) {
@@ -5527,7 +5556,7 @@ async function main() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__scene = { portal, travel, parts, pickSeat, seatsTaken, chooseLook, setMe, snapMe, LOOKS, activities, freeSpot, arrivalSpot, get crowd() { return crowd; }, get strandHair() { return strandHair; }, HAIR_STYLES, get headAnchors() { return headAnchors; }, get meGpu() { return meGpu; }, get model() { return model; }, renderer, cam, presence, peers, walkTo, pickFloor, pickDoor, enterDoor, goSit, standUp, roomsUnseen, outdoorOpts, seatBeside, clickAction, gaze, toggleDoor, earshot, seatGroup, fillCount, get mySeat() { return mySeat; }, outdoorsSeen, setCull: (on) => { cullOutdoors = on; outdoorMemo.clear(); }, get mySeq() { return mySeq; }, get inLobby() { return inLobby; }, get autoWalk() { return autoWalk; }, get tour() { return tour; }, startTour, stopTour, get planner() { return planner; }, get walkers() { return walkers; }, get avatar() { return avatar; }, get me() { return me; }, face, mic, startMic, myShape, reshapeMe, get headData() { return headData; }, setMyPhoto: (p) => { myPhoto = p; return reshapeMe(); }, get speech() { return speech; }, get groups() { return groups; }, setAvatar, profileCrowd, profileScene, setGpuCrowd: (on) => { gpuCrowd = on; }, get model() { return model; }, get scene() { return scene; }, seatRoute, groupExit, seatApproach, movingObstacles, myTone: () => skinFromPhotos(myPhoto?.views3), get skin() { return skin; }, get skirtTest() { return skirtTest; }, startSkirts };
+  window.__scene = { portal, travel, parts, pickSeat, seatsTaken, chooseLook, setMe, snapMe, LOOKS, activities, freeSpot, arrivalSpot, get crowd() { return crowd; }, get strandHair() { return strandHair; }, HAIR_STYLES, get headAnchors() { return headAnchors; }, get meGpu() { return meGpu; }, get model() { return model; }, renderer, cam, presence, peers, walkTo, pickFloor, pickDoor, enterDoor, goSit, standUp, roomsUnseen, outdoorOpts, seatBeside, clickAction, gaze, toggleDoor, earshot, seatGroup, fillCount, get mySeat() { return mySeat; }, outdoorsSeen, setCull: (on) => { cullOutdoors = on; outdoorMemo.clear(); }, get mySeq() { return mySeq; }, get inLobby() { return inLobby; }, get autoWalk() { return autoWalk; }, get tour() { return tour; }, startTour, stopTour, get planner() { return planner; }, get walkers() { return walkers; }, get avatar() { return avatar; }, get me() { return me; }, face, mic, startMic, myShape, reshapeMe, get headData() { return headData; }, setMyPhoto: (p) => { myPhoto = p; return reshapeMe(); }, get speech() { return speech; }, get groups() { return groups; }, get figures() { return worldOf().figures; }, setAvatar, profileCrowd, profileScene, setGpuCrowd: (on) => { gpuCrowd = on; }, get model() { return model; }, get scene() { return scene; }, seatRoute, groupExit, seatApproach, movingObstacles, myTone: () => skinFromPhotos(myPhoto?.views3), get skin() { return skin; }, get skirtTest() { return skirtTest; }, startSkirts };
 }
 main();
 </script>

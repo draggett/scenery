@@ -1,7 +1,8 @@
 /**
  * The tunes the alehouse's minstrel plays (scenes/castle/parts/minstrel.js): medieval melodies, long out of copyright, written out note by
  * note from the scores named in `source` (Dave, 22 Dec: "Play the tunes ourselves"; 29 Dec: "find some more music compositions for the minstrels
- * and randomise the play order"): Wikipedia's.
+ * and randomise the play order"): Wikipedia's, and Ali Corbin's readings of the manuscripts, of which only the melody's notes are
+ * taken, by his permission (1 Jan 2027), under this project's licence (Apache 2.0).
  *
  * notes: pairs of pitch and length, the length in quarter-note beats ("D5 1 B4 .5"); "r" is a rest. As written in the
  * score; the instruments play them an octave up, as recorders do.
@@ -77,6 +78,109 @@ export const TUNES = [
     notes: `G4 2 G4 1  C5 2 C5 1  Bb4 1 A4 2  G4 3  D5 1 D5 1 G4 1  r 1 D5 1 D5 1  D5 1 C5 2  Bb4 1 A4 2  G4 3  D5 1 D5 1 D5 1  G4 3
             G5 2 G5 1  F5 2 F5 1  G5 2 G5 1  D5 3  G5 2 G5 1  F5 2 F5 1  G5 2 G5 1  D5 2 G5 1  A5 2 G5 1  F5 1 E5 2  D5 3  r 3
             G4 2 G4 1  C5 2 C5 1  Bb4 1 A4 2  G4 3  D5 1 D5 1 G4 1  r 1 D5 1 D5 1  D5 1 C5 2  Bb4 1 A4 2  G4 3`
+  },
+  {
+    name: 'Stella splendens', source: 'https://alijc.github.io/music/LlibreVermell.abc',
+    about: 'Catalan, from the Llibre Vermell de Montserrat (about 1399), songs for pilgrims to sing and dance to',
+    beat: 0.42, bar: 2, pickup: 0, drone: ['D3', 'A3'], drum: ['low', 'hand', 'high', 'hand'],
+    passes: [['alto'], ['psaltery', 'soprano']],
+    notes: `A4 1 A4 .5 G4 .5  A4 1 F4 1  D4 1 F4 1  G4 2  Bb4 .5 A4 .5 F4 .5 G4 .5  E4 1 D4 1  F4 1 G4 1  G4 .5 F4 .5 D4 1  C4 2
+            A4 1 A4 .5 G4 .5  A4 1 F4 1  D4 1 F4 1  G4 2  Bb4 .5 A4 .5 F4 .5 G4 .5  E4 1 D4 1  F4 1 G4 1  G4 .5 F4 .5 D4 .5 E4 .25 C4 .25  D4 2
+            D4 1 D4 1  A4 1 B4 1  D5 1 B4 1  C5 .5 A4 .5 G4 1  B4 1 C5 1  A4 1 G4 .5 F4 .5  F4 .5 E4 .5 D4 1
+            D4 1 D4 1  A4 1 B4 1  D5 1 B4 1  C5 .5 A4 .5 G4 1  B4 1 C5 1  A4 1 G4 .5 F4 .5  F4 .5 E4 .5 D4 1
+            A4 1 A4 .5 G4 .5  A4 1 F4 1  D4 1 F4 1  G4 2  Bb4 .5 A4 .5 F4 .5 G4 .5  E4 1 D4 1  F4 1 G4 1  G4 .5 F4 .5 D4 1  C4 2
+            A4 1 A4 .5 G4 .5  A4 1 F4 1  D4 1 F4 1  G4 2  Bb4 .5 A4 .5 F4 .5 G4 .5  E4 1 D4 1  F4 1 G4 1  G4 .5 F4 .5 D4 .5 E4 .25 C4 .25  D4 2`
+  },
+  {
+    name: 'Cuncti simus concanentes', source: 'https://alijc.github.io/music/LlibreVermell.abc',
+    about: 'Catalan, from the Llibre Vermell de Montserrat (about 1399), songs for pilgrims to sing and dance to',
+    beat: 0.3, bar: 3, pickup: 0, drone: ['G3', 'D4'], drum: ['low', 'hand', 'high'],
+    passes: [['psaltery'], ['soprano', 'psaltery']],
+    notes: `Bb4 2 Bb4 1  A4 2 A4 1  G4 1 F4 1 G4 1  A4 2 G4 1  D4 1 F4 2  G4 1 A4 1 F4 1  G4 3
+            G4 2 G4 1  Bb4 2 Bb4 1  C5 1 D5 2  D5 2 C5 1  C5 2 Bb4 1  A4 1 G4 2  F4 1 A4 2  G4 1 r 2
+            G4 2 G4 1  Bb4 2 Bb4 1  C5 1 D5 2  D5 2 C5 1  C5 2 Bb4 1  A4 1 G4 2  F4 1 A4 2  G4 1 r 2
+            Bb4 2 Bb4 1  A4 2 A4 1  G4 1 F4 1 G4 1  A4 2 G4 1  D4 1 F4 2  G4 1 A4 1 F4 1  G4 3`
+  },
+  {
+    name: 'Polorum regina', source: 'https://alijc.github.io/music/LlibreVermell.abc',
+    about: 'Catalan, from the Llibre Vermell de Montserrat (about 1399), songs for pilgrims to sing and dance to',
+    beat: 0.34, bar: 3, pickup: 0, drone: ['C3', 'G3'], drum: ['low', 'hand', 'high'],
+    passes: [['alto'], ['psaltery', 'alto']],
+    notes: `C4 2 C4 1  E4 2 F4 1  G4 2 G4 1  G4 2 A4 1  B4 1 C5 2  C5 .5 B4 .5 A4 .5 A4 .5 B4 .5 G4 .5  G4 3
+            F4 2 E4 1  F4 1 A4 1 G4 1  F4 2 E4 1  D4 2 C4 1  E4 3  G4 1 E4 1 D4 1  C4 3
+            F4 2 E4 1  F4 1 A4 1 A4 1  F4 2 E4 1  D4 2 C4 1  E4 3  G4 1 E4 1 D4 1  C4 3
+            F4 2 E4 1  F4 1 A4 1 A4 1  F4 2 E4 1  D4 2 C4 1  E4 3  G4 1 E4 1 D4 1  C4 3
+            C4 2 C4 1  E4 2 F4 1  G4 2 G4 1  G4 2 A4 1  B4 1 C5 2  C5 .5 B4 .5 A4 .5 A4 .5 B4 .5 G4 .5  G4 3
+            F4 2 E4 1  F4 1 A4 1 G4 1  F4 2 E4 1  D4 2 C4 1  E4 3  G4 1 E4 1 D4 1  C4 3`
+  },
+  {
+    name: 'Mariam matrem virginem', source: 'https://alijc.github.io/music/LlibreVermell.abc',
+    about: 'Catalan, from the Llibre Vermell de Montserrat (about 1399), songs for pilgrims to sing and dance to (its top part)',
+    beat: 0.42, bar: 4, pickup: 0, drone: ['D3', 'A3'], drum: null,
+    passes: [['psaltery', 'alto']],
+    notes: `r 1 D4 3  F4 2 G4 2  A4 2 C5 .5 B4 1 A4 .5  A4 .5 G4 .5 F4 .5 E4 .5 E4 .5 D4 1 C4 .5  D4 3 E4 1  G4 .5 F4 1 E4 1 F4 1 D4 .5  C4 3
+            D4 1  F4 2 G4 2  A4 2 C5 .5 B4 1 A4 .5  A4 .5 G4 .5 F4 .5 E4 .5 E4 .5 D4 1 C4 .5  D4 3 E4 1  F4 .5 E4 1 D4 .5 C#4 2  D4 3
+            A4 1  D5 2 A4 1 B4 1  C5 1 B4 2 A4 1  A4 2 G4 2  A4 3 A4 1  C5 2 D5 .5 C5 .5 B4 .5 C5 .5  A4 3
+            A4 1  D5 2 A4 1 B4 1  C5 1 B4 2 A4 1  A4 2 G4 2  A4 3 A4 1  C5 2 D5 .5 C5 .5 B4 .5 C5 .5  A4 2
+            G4 2  F4 2 G4 2  A4 2 C5 .5 B4 1 A4 .5  A4 .5 G4 .5 F4 .5 E4 .5 E4 .5 D4 1 C4 .5  D4 3 E4 1  G4 .5 F4 1 E4 1 F4 1 D4 .5  C4 3
+            D4 1  F4 2 G4 2  A4 2 C5 .5 B4 1 A4 .5  A4 .5 G4 .5 F4 .5 E4 .5 E4 .5 D4 1 C4 .5  D4 3 E4 1  F4 .5 E4 1 D4 .5 C#4 2  D4 4`
+  },
+  {
+    name: 'Rosa das rosas', source: 'https://alijc.github.io/music/Cantigas-de-Santa-Maria.abc',
+    about: 'Galician-Portuguese, from the Cantigas de Santa Maria of Alfonso X (13th century), no. 10',
+    beat: 0.62, bar: 3, pickup: 0, drone: ['D3', 'A3'], drum: null,
+    passes: [['alto'], ['psaltery']],
+    notes: `D4 1.5 C4 .5 D4 1  E4 .25 F4 .25 G4 1 F4 .25 E4 .25 D4 1  D4 1.5 C4 .5 D4 1  F4 1 F4 2
+            F4 1.5 G4 .5 A4 1  A4 1 G4 .5 F4 .25 E4 .25 D4 1  C4 1.5 D4 .5 E4 1  D4 1 D4 1.5 E4 .5
+            C5 1.5 C5 .5 D5 1  C5 1 B4 .5 A4 .5 G4 .5 A4 .5  F4 1.5 G4 .5 A4 .5 Bb4 .5  A4 1.5 r 1.5
+            C5 1.5 C5 .5 D5 1  C5 1 B4 .5 A4 .5 G4 .5 A4 .5  F4 1.5 G4 .5 A4 .5 Bb4 .5  A4 1.5 r 1.5
+            F4 1.5 F4 .5 F4 1  G4 1.5 G4 .5 A4 1  G4 .25 F4 1 E4 .25 D4 .5 D4 .5 E4 .5  C4 1.5 r 1.5
+            F4 1.5 G4 .5 A4 1  A4 1 G4 .5 F4 .25 E4 .25 D4 1  C4 1.5 D4 .5 E4 1  D4 1 D4 1.5 E4 .5`
+  },
+  {
+    name: 'A Virgen mui groriosa', source: 'https://alijc.github.io/music/Cantigas-de-Santa-Maria.abc',
+    about: 'Galician-Portuguese, from the Cantigas de Santa Maria of Alfonso X (13th century), no. 42',
+    beat: 0.31, bar: 3, pickup: 0, drone: ['G3', 'D4'], drum: ['low', 'hand', 'high'],
+    passes: [['soprano', 'psaltery']],
+    notes: `G4 1 D5 2  D5 1 D5 1 C5 1  A4 1 B4 2  C5 1 B4 1 A4 1  G4 1 B4 2  B4 .5 A4 .5 G4 2  F4 1 A4 1.5 B4 .5  A4 3
+            A4 1 D5 2  D5 1 D5 1 C5 1  A4 1 B4 2  C5 1 B4 1 A4 1  G4 1 B4 2  B4 .5 A4 .5 G4 2  F4 1 A4 2  G4 3
+            B4 1.5 A4 .5 G4 1  F4 1 A4 1.5 B4 .5  C5 1 B4 1 A4 1  B4 1.5 A4 .5 G4 1  B4 1.5 A4 .5 G4 1  F4 1 A4 2  B4 .5 A4 .5 G4 1 F4 1  G4 3
+            B4 1.5 A4 .5 G4 1  F4 1 A4 1.5 B4 .5  C5 1 B4 1 A4 1  B4 1.5 A4 .5 G4 1  B4 1.5 A4 .5 G4 1  F4 1 A4 2  B4 .5 A4 .5 G4 1 F4 1  G4 3
+            G4 1 D5 2  D5 1 D5 1 C5 1  A4 1 B4 2  C5 1 B4 1 A4 1  G4 1 B4 2  B4 .5 A4 .5 G4 2  F4 1 A4 1.5 B4 .5  A4 3
+            A4 1 D5 2  D5 1 D5 1 C5 1  A4 1 B4 2  C5 1 B4 1 A4 1  G4 1 B4 2  B4 .5 A4 .5 G4 2  F4 1 A4 2  G4 3`
+  },
+  {
+    name: 'Tanto son da Groriosa', source: 'https://alijc.github.io/music/Cantigas-de-Santa-Maria.abc',
+    about: 'Galician-Portuguese, from the Cantigas de Santa Maria of Alfonso X (13th century), no. 48',
+    beat: 0.32, bar: 3, pickup: 0, drone: ['F3', 'C4'], drum: ['low', '-', 'hand'],
+    passes: [['psaltery'], ['alto']],
+    notes: `F4 1 G4 1 A4 1  Bb4 1 C5 2  D5 1 C5 1 Bb4 1  C5 1 Bb4 .5 A4 .5 G4 1  A4 .5 G4 .5 F4 1 E4 1  D4 2 E4 1  G4 1 F4 .5 E4 .5 D4 1  E4 1 C4 2
+            C4 1 D4 1 E4 1  F4 1 G4 2  A4 .5 G4 .5 F4 1 E4 1  G4 1 G4 2  G4 1 A4 1 Bb4 1  C5 1 Bb4 1 A4 1  G4 1 F4 1 E4 1  F4 1 F4 2
+            C5 1 C5 1 Bb4 .5 A4 .5  G4 1 A4 1 Bb4 1  C5 1 C5 1 Bb4 .5 A4 .5  G4 1 G4 2  A4 .5 G4 .5 F4 1 E4 1  F4 1 G4 1 A4 1  F4 1 G4 1 E4 1  F4 1 F4 2
+            C5 1 C5 1 Bb4 .5 A4 .5  G4 1 A4 1 Bb4 1  C5 1 C5 1 Bb4 .5 A4 .5  G4 1 G4 2  A4 .5 G4 .5 F4 1 E4 1  F4 1 G4 1 A4 1  F4 1 G4 1 E4 1  F4 1 F4 2
+            F4 1 G4 1 A4 1  Bb4 1 C5 2  D5 1 C5 1 Bb4 1  C5 1 Bb4 .5 A4 .5 G4 1  A4 .5 G4 .5 F4 1 E4 1  D4 2 E4 1  G4 1 F4 .5 E4 .5 D4 1  E4 1 C4 2
+            C4 1 D4 1 E4 1  F4 1 G4 2  A4 .5 G4 .5 F4 1 E4 1  G4 1 G4 2  G4 1 A4 1 Bb4 1  C5 1 Bb4 1 A4 1  G4 1 F4 1 E4 1  F4 1 F4 2`
+  },
+  {
+    name: 'Ben com\' aos que van per mar', source: 'https://alijc.github.io/music/Cantigas-de-Santa-Maria.abc',
+    about: 'Galician-Portuguese, from the Cantigas de Santa Maria of Alfonso X (13th century), no. 49',
+    beat: 0.32, bar: 3, pickup: 0, drone: ['D3', 'A3'], drum: ['low', 'hand', 'high'],
+    passes: [['alto', 'psaltery']],
+    notes: `F4 1 G4 2  F4 .5 E4 .5 D4 2  E4 1 F4 1.5 E4 .5  D4 1 C4 2  D4 2 C4 1  D4 .5 E4 .5 F4 1 E4 1  D4 2 E4 .5 D4 .5  C4 3
+            F4 1 G4 2  F4 .5 E4 .5 D4 2  E4 1 F4 1.5 E4 .5  D4 1 C4 2  D4 2 C4 1  D4 .5 E4 .5 F4 1 E4 1  D4 1 E4 1 C4 1  D4 3
+            D4 1 F4 2  G4 1 A4 2  B4 1 C5 2  B4 1 A4 2  G4 1 F4 2  G4 1 A4 1.5 G4 .5  F4 1 E4 2  F4 1 E4 1 F4 1
+            D4 1 F4 2  G4 1 A4 2  B4 1 C5 2  B4 1 A4 2  G4 1 F4 2  E4 1 F4 .3333 E4 .3333 D4 .3333 C4 1  D4 2 E4 1  D4 3
+            F4 1 G4 1 A4 .5 G4 .5  F4 .5 E4 .5 D4 2  D4 1 F4 1.5 E4 .5  D4 1 C4 2  D4 2 C4 1  D4 1 E4 .5 F4 .5 E4 1  D4 2 E4 .5 D4 .5  C4 3
+            F4 1 G4 1 A4 .5 G4 .5  F4 .5 E4 .5 D4 2  E4 1 F4 1.5 E4 .5  D4 1 C4 2  D4 2 C4 1  D4 .5 E4 .5 F4 1 E4 1  D4 1 E4 1 C4 1  D4 3`
+  },
+  {
+    name: 'Mandad\' ei comigo', source: 'https://alijc.github.io/music/MartinCodax.abc',
+    about: 'Galician, by Martin Codax (13th century): a woman whose friend is coming home by sea',
+    beat: 0.42, bar: 3, pickup: 0, drone: ['G3', 'D4'], drum: null,
+    passes: [['alto'], ['psaltery'], ['alto', 'psaltery']],
+    notes: `B4 1 G4 2  A4 1 B4 2  B4 1 D5 2  C5 1 B4 1 A4 1  B4 1 A4 1.5 G4 .5  G4 3
+            A4 1 G4 2  A4 1 B4 2  B4 1 D5 2  C5 1 B4 1 A4 1  G4 3  G4 1 F4 2
+            G4 1 A4 2  B4 3  A4 1 G4 2  A4 1 G4 1 F4 1  G4 1 A4 .5 B4 .5 C5 1  B4 1 A4 1 B4 1  G4 3`
   }
 ];
 

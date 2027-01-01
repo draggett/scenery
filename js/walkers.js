@@ -28,6 +28,18 @@ function roundLoop(pts, step = 0.25, half = 8, passes = 4) {
   return a;
 }
 
+/**
+ * Which of two walkers goes first where their ways meet (Dave, 1 Jan: one "stopped in mid stride when it collided with a modern walker on
+ * the circular path": where the west loop joins the ring each had waited for the other, for good). Whoever stands in the other's way already
+ * goes on and clears it; else the one on the wider path, as at a side road; else the one of the lower number. a, b: a walker's agent(). Both
+ * work it out from the same places, so they never both wait, nor both go.
+ */
+export function goesFirst(a, b) {
+  const inWay = (p, soon) => soon.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.75), A = inWay(a.p, b.soon), B = inWay(b.p, a.soon);
+  if (A !== B) return A;
+  return a.route.width !== b.route.width ? a.route.width > b.route.width : a.walker < b.walker;
+}
+
 /** Closed routes from the site plan: circular paths and lines that end where they begin. */
 export function routesFromSite(site) {
   const routes = [];
@@ -63,23 +75,32 @@ function along(route, s) {
   return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], t: [tx, tz] };
 }
 
+const BODY = 0.65;   // m between the middles of two people passing side by side, at the least
+
 export class Walker {
   /** av: an Avatar with a walking clip; speed in m/s; dir +1 or −1 along the route. */
-  constructor(av, route, s, speed, dir) {
+  constructor(av, route, s, speed, dir, clock = Math.random() * 10) {
     this.av = av; this.route = route; this.s = s; this.speed = speed; this.dir = dir;
     this.offset = Math.min(0.5, route.width * 0.22);   // keep right
     this.yaw = null;
     this.side = 0;          // extra step to the right, to pass someone
     this.avoider = new Avoider();
+    this.number = Walker.made = (Walker.made ?? 0) + 1;
     this.factor = 1;        // speed factor, to wait behind someone
-    this.clock = Math.random() * 10;
+    this.clock = clock;
     this.place(0);
   }
+
+  /** What the others need to know to pass me. */
+  agent() { const { av } = this, v = this.speed * (this.pace ?? this.factor); return { key: this, p: [av.pos[0], av.pos[2]], v: [Math.sin(av.yaw) * v, Math.cos(av.yaw) * v], yaw: av.yaw, way: this.way, walker: this.number, route: this.route, soon: this.#soon() }; }
+
+  /** Where I shall be in each of the next six half seconds, at my own pace. */
+  #soon() { return [1, 2, 3, 4, 5, 6].map((n) => { const q = along(this.route, this.s + this.dir * this.speed * n / 2), l = this.offset + this.side; return [q.p[0] - q.t[1] * this.dir * l, q.p[1] + q.t[0] * this.dir * l]; }); }
 
   /** Give way: see Avoider. others: [{ key, p: [x, z], v: [vx, vz] }]. */
   avoid(others, dt) {
     const pa = along(this.route, this.s), pyaw = Math.atan2(pa.t[0] * this.dir, pa.t[1] * this.dir);
-    const me = { key: this, p: [this.av.pos[0], this.av.pos[2]], v: [Math.sin(this.av.yaw) * this.speed * this.factor, Math.cos(this.av.yaw) * this.speed * this.factor], yaw: pyaw };
+    const me = { key: this, p: [this.av.pos[0], this.av.pos[2]], v: [Math.sin(this.av.yaw) * this.speed * (this.pace ?? 1), Math.cos(this.av.yaw) * this.speed * (this.pace ?? 1)], yaw: pyaw, walker: this.number, heading: this.av.yaw, route: this.route, soon: this.#soon() };
     const lim = this.route.width / 2 + 0.5;
     // heading into a bend, drift to its inside (Dave: turning right, move to the right of the path)
     // (only where the way bends more than here, so on the steady curve of the ring everyone keeps right)
@@ -94,8 +115,7 @@ export class Walker {
       if (k > 1e-3) hi = Math.min(hi, 0.55 / k); else if (k < -1e-3) lo = Math.max(lo, 0.55 / k);
     }
     const r = this.avoider.update(me, others, dt, Math.max(lo, Math.min(hi, base)), lo, hi, (o) => this.#routeFrame(o));
-    this.side = r.offset - this.offset;
-    this.springV = r.vel;
+    this.springV = r.vel; this.near = others.filter((o) => Math.hypot(o.p[0] - me.p[0], o.p[1] - me.p[1]) < 2);
     this.factor += (r.factor - this.factor) * Math.min(1, dt * 3);
   }
 
@@ -122,47 +142,77 @@ export class Walker {
     return (-ta[1] * tb[0] + ta[0] * tb[1]) / 2;
   }
 
+  /**
+   * On by dt. A walker moves only the way it faces (Dave, 1 Jan: "when two figures have to step out of each other's way, they should walk, not
+   * slide sideways, and this may involve turning their bodies and feet accordingly"): where it wants to go, on along the path and over to one
+   * side of it, is a heading, to which the body turns; the steps take it where it is facing by then, at the pace of its feet. So to step
+   * aside with no way on it turns, walks there, and turns back.
+   */
   place(dt) {
-    // slow for a sharp bend, as people do: never turning faster than ~40°/s (the west loop meets the
-    // ring in a 120° corner)
-    const k0 = this.#bend(this.s), lat0 = this.offset + this.side, r0 = Math.abs(k0) > 1e-3 ? Math.max(0.4, 1 / Math.abs(k0) - Math.sign(k0) * lat0) : Infinity;
-    const bendCap = Math.min(1, (0.7 * r0) / this.speed);
-    this.bendF = (this.bendF ?? 1) + (bendCap - (this.bendF ?? 1)) * Math.min(1, dt * 3);
-    this.s += this.dir * this.speed * this.factor * this.bendF * dt;
-    const { p, t } = along(this.route, this.s);
-    const fx = t[0] * this.dir, fz = t[1] * this.dir;          // along the way
-    const rx = -fz, rz = fx;                                   // right of it (y up): f × up
-    // Face the way the body actually moves, forward plus any sideways drift (Dave, 1 Dec: people
-    // stepping aside slid sideways instead of turning their steps), and step at the speed actually
-    // covered, so the feet keep pace with the ground.
-    const fwd = this.speed * this.factor * this.bendF;
-    this.latV = Math.max(-0.8, Math.min(0.8, this.springV ?? 0));     // the spring's own velocity: smooth, no frame jitter
-    // the bend here (1/m, + turning right): off to the inside of a tight bend, stay well clear of its
-    // centre (near it, following the bend was a turn on the spot); the feet go the offset line's pace
-    const kappa = this.#bend(this.s);
-    let lat = this.offset + this.side;
-    if (kappa * lat > 0.85) lat = 0.85 / kappa;        // safety only; the avoider keeps within 0.55 / bend
-    const along1 = fwd * (1 - kappa * lat);
-    const mx = fx * along1 + rx * this.latV, mz = fz * along1 + rz * this.latV, ground = Math.hypot(mx, mz);
-    this.clock += dt * (this.speed > 0 ? ground / this.speed : this.factor);
-    // the body turns into a side-step by at most ~35 degrees, and by less when nearly stopped (facing
-    // from forward + sideways alone swung a slowing walker round to face sideways)
-    const turn = Math.max(-0.6, Math.min(0.6, Math.atan2(this.latV, Math.max(along1, 0.6 * this.speed))));
-    const want = Math.atan2(fx, fz) + turn;
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    // slow for a sharp bend, as people do: never turning faster than ~40°/s (the west loop meets the ring in a 120° corner)
+    const kappa = this.#bend(this.s), lat = this.offset + this.side, r0 = Math.abs(kappa) > 1e-3 ? Math.max(0.4, 1 / Math.abs(kappa) - Math.sign(kappa) * lat) : Infinity;
+    this.bendF = (this.bendF ?? 1) + (Math.min(1, (0.7 * r0) / this.speed) - (this.bendF ?? 1)) * Math.min(1, dt * 3);
+    const { t } = along(this.route, this.s), fx = t[0] * this.dir, fz = t[1] * this.dir, way = this.way = Math.atan2(fx, fz);      // along the way; right of it: (-fz, fx)
+    let fwd = this.speed * this.factor * this.bendF, over = this.avoider.offset === null ? 0 : (this.avoider.tgt ?? lat) - lat;   // (over: how far to the side it still has to go)
+    // somebody right before it: not a step further on till it is clear of them, but round them, on the side the two agreed (Dave, 1 Jan: "When two
+    // walkers stopped as they were face to face, they gradually drifted through each other … They should instead turn and step around one another,
+    // agreeing on either each moving to the right of the other or to the left")
+    const here = this.av.pos, near = dt > 0 ? this.near ?? [] : [];
+    let round = false;
+    for (const o of near) {
+      const x = o.p[0] - here[0], z = o.p[1] - here[2], u = x * fx + z * fz, l = -x * fz + z * fx; let e = this.avoider.enc.get(o.key);
+      if (u < 0 || u > 0.95 || Math.abs(l) > BODY) continue;
+      fwd = 0; round = true;
+      // (the easier side is the one they are nearer to already, judged along a line between both their ways, for on a bend each has its own idea of
+      // straight ahead, and the two turned to the same side; dead ahead, to the right. Settled once, and the other goes by it)
+      const meets = o.way === undefined ? e?.side : Math.cos(o.way - way) < 0, theirs = o.key?.avoider?.enc.get(this);
+      if (!e && meets) this.avoider.enc.set(o.key, e = { side: 1, lat0: l });   // (met on a bend, where along the path they are beside each other)
+      if (e && meets && !e.settled) {
+        const ax = fx - (o.way === undefined ? -fx : Math.sin(o.way)), az = fz - (o.way === undefined ? -fz : Math.cos(o.way)), c = (-x * az + z * ax) / (Math.hypot(ax, az) || 1);
+        e.settled = theirs?.settled || (c > 0.1 ? -1 : 1);
+      }
+      const turn = e?.settled || e?.side || 0;
+      if (turn) { over = l + turn * (BODY + 0.1); if (e) e.side = turn; }
+    }
+    let side = Math.max(-0.8, Math.min(0.8, this.springV ?? 0));
+    // with hardly any way on: a few proper steps over there, or none (no creeping)
+    if (fwd < 0.3 * this.speed) { this.aside = Math.abs(over) > (this.aside || round ? 0.06 : 0.25); side = this.aside ? Math.sign(over) * Math.min(0.6 * this.speed, 0.15 + 1.5 * Math.abs(over)) : 0; } else this.aside = false;
+    const wish = Math.hypot(fwd, side), want = wish > 0.05 ? way + Math.atan2(-side, fwd) : way;
     if (this.yaw === null) this.yaw = want;
-    let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-    this.yaw += d * Math.min(1, dt * 9);
-    this.av.pos = [p[0] + rx * lat, 0, p[1] + rz * lat];
+    const d = wrap(want - this.yaw), rate = this.aside || fwd < 0.3 * this.speed ? 2.2 : 1.6;
+    this.yaw += Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 9)));
+    let go = wish * Math.max(0, Math.cos(wrap(want - this.yaw)));
+    const off = wrap(this.yaw - way);
+    // (and bodies are solid, whatever the reckoning: no step that brings two nearer than they can stand)
+    const nx = here[0] + Math.sin(this.yaw) * go * dt, nz = here[2] + Math.cos(this.yaw) * go * dt;
+    if (near.some((o) => { const d = Math.hypot(o.p[0] - nx, o.p[1] - nz); return d < 0.55 && d < Math.hypot(o.p[0] - here[0], o.p[1] - here[2]); })) go = 0;
+    this.s += this.dir * (go * Math.cos(off) * dt) / Math.max(0.15, 1 - kappa * lat);
+    if (dt > 0) { this.side -= go * Math.sin(off) * dt; if (this.avoider.offset !== null) this.avoider.offset = this.offset + this.side; }
+    this.pace = this.speed > 0 ? go / this.speed : this.factor;   // (of its usual walk; near 0: it waits)
+    this.clock += dt * this.pace;
+    const q = along(this.route, this.s), l = this.offset + this.side;
+    this.av.pos = [q.p[0] - q.t[1] * this.dir * l, 0, q.p[1] + q.t[0] * this.dir * l];
     this.av.yaw = this.yaw;
   }
+}
+
+/**
+ * These walkers as they are some seconds after they set out (Dave, 1 Jan: "the walkers and sitters are different on each device"): a device
+ * that comes later, or loads slower, begins where the others' are by then. The last quarter of an hour is walked through, giving way to each
+ * other; before that each has simply gone on at its own pace.
+ */
+export function catchUp(walkers, secs, last = 900, dt = 1 / 15) {
+  const skip = Math.max(0, secs - last); for (const w of walkers) { w.s += w.dir * w.speed * skip; w.clock += skip; w.yaw = null; w.place(0); }
+  for (let t = 0; t < Math.min(secs, last); t += dt) { const about = walkers.map((w) => w.agent()); for (const w of walkers) { w.avoid(about.filter((a) => a.key !== w), dt); w.place(dt); } }
 }
 
 /**
  * Passing people (Dave, 1 Dec: humans see a possible collision well ahead and cooperate, one moving
  * one way and the other the other way; no stutter). Each step: for everyone about, predict the
  * closest approach from positions and velocities; if it would come within 1 m in the next 5 s,
- * commit to a side for that encounter (your right, the usual convention, so two walkers facing each
- * other both step right and pass cleanly; for someone standing, away from them) and keep it until
+ * commit to a side for that encounter (your right, the usual convention, unless the left is easier, so two
+ * walkers facing each other step the same way and pass cleanly; for someone standing, away from them) and keep it until
  * you are past. The sideways offset follows its target through a critically damped spring, so it
  * eases in and out without jerks; slow down only behind someone going your way.
  */
@@ -170,7 +220,7 @@ export class Avoider {
   constructor() { this.enc = new Map(); this.offset = null; this.vel = 0; }
 
   /**
-   * me: { key, p: [x, z], v: [vx, vz], yaw }; others: [{ key, p, v }]; base: the lateral offset
+   * me: { key, p: [x, z], v: [vx, vz], yaw }; others: [{ key, p, v }] (a walker's: yaw, walker, its number, and soon, where it will be, too); base: the lateral offset
    * wanted with nobody about (+ = right); lo, hi: limits. Returns { offset, factor }.
    */
   update(me, others, dt, base, lo = -1.5, hi = 1.5, frame = null) {
@@ -185,7 +235,7 @@ export class Avoider {
       const rpx = o.p[0] - me.p[0], rpz = o.p[1] - me.p[1], vx = o.v?.[0] ?? 0, vz = o.v?.[1] ?? 0;
       return { u: rpx * fx + rpz * fz, l: rpx * rx + rpz * rz, vu: vx * fx + vz * fz, vl: vx * rx + vz * rz };
     };
-    let target = base, factor = 1, urgency = 0;
+    let target = base, factor = 1, urgency = 0, wait = false;
     const seen = new Set();
     for (const o of others) {
       if (Math.hypot(o.p[0] - me.p[0], o.p[1] - me.p[1]) > 12 && !this.enc.has(o.key)) continue;
@@ -196,6 +246,8 @@ export class Avoider {
       const tc = uu > 1e-4 ? Math.max(0, Math.min(6, -(rpx * ux + rpz * uz) / uu)) : 0;
       const mx = rpx + ux * tc, mz = rpz + uz * tc, miss = Math.hypot(mx, mz);
       const ahead = rpx, dist = Math.hypot(rpx, rpz);
+      // (two walkers, each in the other's way: one of them goes on, round the other)
+      const first = !!me.soon && !!o.soon && goesFirst(me, o);
       let e = this.enc.get(o.key);
       // a new encounter: a near miss coming within 5 s, in front of me
       if (!e && miss < 1.1 && tc < 5 && ahead > 0.2) {
@@ -204,7 +256,9 @@ export class Avoider {
         const lat = rpz;                             // where they are, across my way
         let side;
         if (sameWay) side = 0;                       // follow (slow), do not dodge
-        else if (speedO > 0.2) side = 1;             // oncoming: both keep right
+        // oncoming: both keep right, unless they will be to my right already, so that the left is the easier way by (Dave, 1 Jan: "The keep
+        // right rule should be overridden if it is easier to pass on the left"). It looks the same to both; a walker who has chosen is followed
+        else if (speedO > 0.2) side = o.key?.avoider?.enc.get(me.key)?.side || (mz > 0.2 ? -1 : 1);
         else side = lat > 0.05 ? -1 : 1;             // standing: step away from them (right if dead ahead)
         e = { side, lat0: lat };
         this.enc.set(o.key, e);
@@ -212,13 +266,24 @@ export class Avoider {
       // last resort, encounter or not: someone right in front of me, slow down (paths that meet, people
       // stepping in late)
       // (judged straight ahead of me in the world, not along the path: where paths meet the two differ)
-      { const w = straight(o), d = Math.hypot(w.u, w.l); if (w.u > 0 && Math.abs(w.l) < 0.75 && d < 1.4) factor = Math.min(factor, Math.max(0, (d - 0.6) / 0.8)); }
+      { const w = straight(o), d = Math.hypot(w.u, w.l); if (w.u > 0 && Math.abs(w.l) < 0.75 && d < 1.4) factor = Math.min(factor, Math.max(!first ? 0 : Math.abs(w.l) < 0.5 ? 0.06 : 0.4, (d - 0.6) / 0.8));
+      }
+      // (two walkers whose ways join: where each will be is known, so the one who gives way slows while there is still room)
+      if (o.soon && me.soon && !first) {
+        const i = me.soon.findIndex((p, n) => Math.hypot(p[0] - o.soon[n][0], p[1] - o.soon[n][1]) < 0.9);
+        if (i >= 0 && (o.route !== me.route || Math.cos(me.heading - o.yaw) > -0.3)) {
+          factor = Math.min(factor, dist < 1.3 ? 0 : 0.1 + 0.12 * i);
+          if (o.route !== me.route) { wait = true; if (e) e.side = 0; }      // (held to its line: both stepping right, one of them leaving the ring, met)
+        }
+      }
       if (!e) continue;
       seen.add(o.key);
       // how pressing it is: 0 with 3 s or more to go, 1 when about to meet
       if (e.side !== 0 && ahead > -0.3) urgency = Math.max(urgency, Math.min(1, Math.max(0, (3 - tc) / 2.5)), Math.min(1, Math.max(0, (2.2 - dist) / 1.2)));
       // over when they are behind me and clear
       if (ahead < -1.2 || dist > 7) { this.enc.delete(o.key); continue; }
+      // (the one who goes on steps away from where the other waits, not to the right as for someone met on one path)
+      if (first && dist < 4 && (o.route !== me.route ? Math.abs(rpz) > 0.1 : e.side === 0)) e.side = rpz > 0 ? -1 : 1;
       if (e.side === 0) { factor = Math.min(factor, Math.max(0, Math.min(1, (ahead - 1.0) / 1.5))); continue; }
       const lat = rpz;
       // where I must be across my way for them to pass 0.95 m to my left (or right); someone coming the
@@ -228,7 +293,7 @@ export class Avoider {
       target = e.side > 0 ? Math.max(target, want) : Math.min(target, want);
     }
     for (const k of [...this.enc.keys()]) if (!seen.has(k) && !others.some((o) => o.key === k)) this.enc.delete(k);
-    target = Math.max(lo, Math.min(hi, target));
+    target = Math.max(lo, Math.min(hi, wait ? this.offset : target));
     // the target eased (0.5 s), then a critically damped spring toward it: the side-step starts and
     // ends gently, with no sudden change of heading (Dave: turning aside jumped)
     // (quicker the more pressing: someone noticed late still gets room)
