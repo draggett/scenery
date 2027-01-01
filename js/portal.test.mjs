@@ -14,10 +14,10 @@ for (const [m, slack] of [[rock, 0.05], [green, 0.12]]) for (let v = 0; v < m.p.
 const went = [], walks = [], page = { worlds: () => [], pos: () => page.at, yaw: () => page.facing, facing: 0, at: [0, 0, 0], walkTo: (p, then) => walks.push([p, then]), face() {}, go: (n) => went.push(n), stay: (p) => stays.push(p) }, stays = [];
 const P = new Portal(page); P.spec = { at: [10, 5], yaw: 90, out: -1 }; P.at = [10, 0, 5]; P.yaw = Math.PI / 2; P.out = -1; P.film = { near: 0, pic: 1, open: 1 }; P.hushed = true; P.key = '';
 for (const p of [[3, 0, 1], [12, 0, 5]]) { const q = P.local(p), w = P.world(q[0], q[2]); near(w[0], p[0]); near(w[2], p[2]); }
-near(P.local([12, 0, 5])[2], 2); near(P.arrival().pos[0], 11.5); near(Math.sin(P.arrival().yaw), 1); near(P.before().pos[0], 7); near(Math.sin(P.before().yaw), 1);
+near(P.local([12, 0, 5])[2], 2); near(P.arrival().pos[0], 8.5); near(Math.sin(P.arrival().yaw), -1); near(P.before().pos[0], 7); near(Math.sin(P.before().yaw), 1);
 const w = archWalls(P.at, P.yaw); assert.ok(w.every((k) => Math.hypot(k.a[0] - 10, k.a[1] - 5) > 1 || Math.hypot(k.b[0] - 10, k.b[1] - 5) > 1)); near(P.local([w[1].a[0], 0, w[1].a[1]])[0], OPENING.half + OPENING.deep);
-// those who come out stand apart, behind it and out of its doorway; those who come in by the lobby are kept off it
-const outs = P.outside(() => true); assert.ok(outs.length >= 8, `${outs.length} places`); for (const [i, p] of outs.entries()) { const q = P.local(p); assert.ok(q[2] > 1.3 && Math.abs(q[0]) < 2.6); for (const o of outs.slice(0, i)) assert.ok(Math.hypot(p[0] - o[0], p[2] - o[2]) > 0.9); }
+// those who come out stand apart, before its front (Dave, 1 Jan) and out of its doorway; those who come in by the lobby are kept off it
+const outs = P.outside(() => true); assert.ok(outs.length >= 8, `${outs.length} places`); for (const [i, p] of outs.entries()) { const q = P.local(p); assert.ok(q[2] < -1.8 && Math.abs(q[0]) < 2.6); for (const o of outs.slice(0, i)) assert.ok(Math.hypot(p[0] - o[0], p[2] - o[2]) > 0.9); }
 assert.ok(!P.clearOf(10, 5) && !P.clearOf(12, 7) && P.clearOf(10, 10) && P.clearOf(20, 5));
 // walking in by the front, through the opening: away if a world is chosen, else stopped and asked; from behind, nothing (Dave, 31 Dec)
 globalThis.document = { createElement: () => ({ append() {} }) }; P.out = 1; P.card = { querySelector: () => ({ append() {} }), classList: { add() {}, remove() {} } };
@@ -29,6 +29,8 @@ const be = (x, facing) => { page.at = [x, 0, 5]; page.facing = facing; P.update(
 be(9.8, OFF); be(10.3, OFF); assert.ok(P.asleep); be(10.3, TO); assert.ok(P.asleep, 'too near'); be(9.8, TO); assert.deepEqual(went, [], 'asleep, it leads nowhere');
 be(10.3, OFF); be(11, OFF); be(12.2, OFF); assert.ok(P.asleep, 'not turned to it'); be(12.2, TO); assert.ok(!P.asleep); be(11.3, TO); be(10.4, TO); be(9.9, TO); assert.deepEqual(went, ['park']);
 P.was = null; be(9.8, OFF); P.through(); be(10.3, OFF); assert.ok(!P.asleep, 'on the way round to go in');
+// come out of it: no card of its own and no way back until one turns round to it, 2 m off; then it leads back
+went.length = 0; P.was = null; P.hushed = false; P.asleep = P.arriving = true; be(11.9, OFF); be(12.3, OFF); assert.ok(P.asleep && P.arriving); be(14.6, TO); assert.ok(!P.asleep && P.arriving, 'turned to it from further off: Go back stays'); be(12.3, TO); assert.ok(!P.arriving); be(11.3, TO); be(10.4, TO); be(9.9, TO); assert.deepEqual(went, ['park']);
 // the card: only before the front and facing it, never on the way through from behind or round the side with one's back to it (Dave, 1 Jan)
 const shown = []; P.card.classList = { add: () => shown.push(page.at[0]), remove() {} }; const fresh = () => { P.was = P.to = null; P.key = ''; P.asleep = P.arriving = P.hushed = false; P.meant = 0; shown.length = 0; };
 fresh(); for (let x = 8; x < 13.5; x += 0.03) be(x, OFF); assert.deepEqual(shown, [], 'from behind, right through');
@@ -41,5 +43,5 @@ walks.length = 0; tap(1.5, 5).act(); near(walks[0][0][0], 11.3); walks[0][1](); 
 assert.ok(tap(1, 6.6)); assert.equal(tap(1.5, 5, 3), null); assert.equal(tap(5, 5), null); assert.equal(tap(1.5, 12), null); P.out = -1; assert.equal(tap(1.5, 5), null, 'from behind one sees through'); assert.ok(tap(1, 6.6));
 // every world the arch leads to has its place for one and its picture
 const at = (p) => new URL(`../scenes/${p}`, import.meta.url);
-for (const s of JSON.parse(readFileSync(at('index.json'))).scenes.filter((x) => x.portal)) { const d = JSON.parse(readFileSync(at(`${s.name}/scene.json`))).world.portal; assert.ok(d?.at.length === 2, s.name); assert.ok(existsSync(at(`${s.name}/portal.jpg`)), `${s.name}: its picture`); }
+for (const s of JSON.parse(readFileSync(at('index.json'))).scenes.filter((x) => x.portal)) { const d = JSON.parse(readFileSync(at(`${s.name}/scene.json`))).world.portal; assert.ok(d?.at.length === 2, s.name); if (d.look) { const a = d.yaw * Math.PI / 180; assert.ok(((d.look[0] - d.at[0]) * Math.sin(a) + (d.look[1] - d.at[1]) * Math.cos(a)) * (d.out ?? 1) > 0, `${s.name}: one comes out of the front looking away from the arch`); } assert.ok(existsSync(at(`${s.name}/portal.jpg`)), `${s.name}: its picture`); }
 console.log('portal: ok');

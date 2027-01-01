@@ -21,6 +21,7 @@ try {
   assert.match((await checkWorld('w1', tmp)).notes.join(), /never see each other/); assert.doesNotMatch((await checkWorld('starter')).notes.join(), /never see/); n += 2;
   await wrong('scene.json', () => '{ "name": ', /not proper JSON/);
   await wrong('scene.json', (d) => { d.world.portal.at = [-3.4, 9.5]; }, /arch .* 6\.5 m from where people come in/);
+  await wrong('scene.json', (d) => { d.world.portal.look = [9, -6]; }, /"look" is behind it/);
   await wrong('scene.json', (d) => { delete d.licence; }, /no "licence"/);
   await wrong('scene.json', (d) => { d.camera.walk.spawn = 'door'; }, /spawns are gate, hut/);
   await wrong('scene.json', (d) => { d.world.parts[0].part = 'watermill'; }, /no file scenes\/w\d+\/parts\/watermill\.js/);

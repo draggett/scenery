@@ -901,10 +901,13 @@ export class Skirt {
     if (seats) {
       const M = F.head, j = this.sim.hipJ = this.hipJ ??= this.fit.J(this.fit.b.pelvis), p = [0, 1, 2].map((a) => M[a] * j[0] + M[4 + a] * j[1] + M[8 + a] * j[2] + M[12 + a]);
       this.seatF = seatFrames(seats, M, j);
-      const was = this.hipWas; this.hipWas = p; this.drawPace = 2 * (this.seatF.some((q) => q.sat) ? 0.15 + 0.85 * (this.sim.calm ?? 1) : 1) * Math.min(dt, 0.1) + (was ? Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]) : 0);
+      const was = this.hipWas; this.hipWas = p; this.drawPace = 2 * (this.seatF.some((q) => q.sat) ? 0.15 + 0.85 * (this.cfg.fine ? 1 - (this.sim.calm ?? 0) : this.sim.calm ?? 1) : 1) * Math.min(dt, 0.1) + (was ? Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]) : 0);
       // (put somewhere else at once, or seen first when sitting already: hung afresh there, and let fall; come to a seat on foot: the cloth goes on as it was)
       const sat = this.seatF.some((q) => q.sat);
-      if (!was && this.sim.F && !sat) this.gridWas = Float64Array.from(this.grid);
+      // (but not one who was put before it in that same picture, as the others see someone sit down whose last steps they missed: the cloth stayed where it was, her legs out of it
+      // for as long as she sat; 1 Jan)
+      const A = !was && this.sim.F?.head, leapt = A ? Math.hypot(...[0, 1, 2].map((a) => A[a] * j[0] + A[4 + a] * j[1] + A[8 + a] * j[2] + A[12 + a] - p[a])) > 0.2 : false;
+      if (!was && this.sim.F && !sat && !leapt) this.gridWas = Float64Array.from(this.grid);
       else if (this.sim.reset && (!was || Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]) > 0.2)) {
         this.gridWas = null; const K = sat ? 200 : 0;
         // (sitting already: it sits down first, unseen: from standing before the seat, its legs under it, so that the cloth goes over
@@ -922,7 +925,7 @@ export class Skirt {
       // (the sheet: a seat holds it only while the hips are over it. Someone standing right before one, or getting up, has the feet in under its edge, and cloth
       // kept out before them left the monk's boots bare behind his hem)
       // (round while its wearer moves on it; at rest it goes square again in half a second, for cloth lies still on a flat seat, and slid and twitched on a round one)
-      { const v = was ? Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]) / Math.max(dt, 1e-3) : 0, k = this.edgeK ?? 1; this.edgeK = v > 0.12 || !sat ? Math.min(1, k + 6 * dt) : Math.max(0, k - 2 * dt); this.sim.edge = (this.sim.edgeMax ?? 0) * this.edgeK; this.sim.calm = sat ? 1 - this.edgeK : 0; this.sim.rising = !!sat && (this.sim.rising || (!!was && p[1] - was[1] > 0.1 * dt)) && v > 0.02; }
+      { const v = was ? Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2]) / Math.max(dt, 1e-3) : 0, k = this.edgeK ?? 1; this.edgeK = v > 0.12 || !sat ? Math.min(1, k + 6 * dt) : Math.max(0, k - 2 * dt); this.sim.edge = (this.sim.edgeMax ?? 0) * this.edgeK; if (this.cfg.fine) this.sim.calm = sat ? 1 - this.edgeK : 0; /* (the strands work out their own, and theirs is the other way about: 1 as its wearer moves) */ this.sim.rising = !!sat && (this.sim.rising || (!!was && p[1] - was[1] > 0.1 * dt)) && v > 0.02; }
       this.onAt = sat ? (this.onAt ?? 0) + dt : 0;
       if (!sat && this.satAt === 0) this.sim.easy = 0.5;   // (just up: no point of it goes faster than by a seat, for so long)
       if (sat) { this.satAt = 0; this.sim.homing = 0; } else if (this.satAt !== undefined) this.satAt += dt;

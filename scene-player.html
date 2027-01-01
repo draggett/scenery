@@ -5336,8 +5336,8 @@ async function loadScene(name) {
     made = await loadGltf(base + next.meshes[0].file, (m) => setStatus(`Loading ${name}: ${m}`));
   }
   shown = name; scene = next; siteJson = site; planJson = plan; model = made;
-  // gowns and habits as one sheet of cloth (js/cloth-sheet.js; ?cloth=verlet: hanging strands), and knees no wider apart than people's when they bend down (?knees=0)
-  renderer.gowns = params.get('cloth') || scene.world?.cloth; Avatar.kneesIn = params.has('knees') ? params.get('knees') !== '0' : !!scene.world?.knees;
+  // gowns and habits as one sheet of cloth (js/cloth-sheet.js; ?cloth=verlet: hanging strands), in every world since 1 Jan (Dave, of the park: "the skirt dynamics screwed up leaving traces of skirt along the bench", "The skirt flaps around in the iPad rendering"), and knees no wider apart than people's when they bend down (?knees=0)
+  renderer.gowns = params.get('cloth') || scene.world?.cloth || 'sheet'; Avatar.kneesIn = params.has('knees') ? params.get('knees') !== '0' : !!scene.world?.knees;
   // the world's own words in the lobby (scene.json world.noun; the park's by default)
   $('lobby-enter').textContent = fitting() ? `Done: back to the ${wordsOf(backQuery().get('scene'))}` : enterWords().replace(/^./, (c) => c.toUpperCase());
   $('goto-sub').textContent = `${worldNoun()} spots and rooms`; syncMusic();

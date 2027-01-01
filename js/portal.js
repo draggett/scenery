@@ -1,6 +1,7 @@
 // The way between worlds (Dave, 31 Dec: "a generic portal in the area where the lobby lands you, and ... buttons to select your destination before you step
 // through"): an old arch (js/portal-arch.js) in every world that names a place for one, scene.json world.portal: { at: [x, z], yaw (degrees), out: 1 | -1 (the
-// side of its front: from there it leads away; one comes out behind it, from where it is only an arch), look: [x, z] (what one sees first) }. Near it, or on a tap, it asks where to, with a picture of each world; the one chosen shows in its opening, under ripples, as if a few
+// side of its front, towards where people come in: from there it leads away, and there one comes out (Dave, 1 Jan: "you should come out from its front side not its rear");
+// from behind it is only an arch), look: [x, z] (what one sees first, before its front: the entrance) }. Near it, or on a tap, it asks where to, with a picture of each world; the one chosen shows in its opening, under ripples, as if a few
 // metres behind it; walking through goes there. Only the chosen world's still picture is had, never the world itself (notes/portals-plan.md).
 
 import { places } from './arrive.js';
@@ -80,11 +81,11 @@ export class Portal {
   /** A place in the world as the arch has it, and back. */
   local(p) { const x = p[0] - this.at[0], z = p[2] - this.at[2], c = Math.cos(this.yaw), s = Math.sin(this.yaw); return [c * x - s * z, p[1] - this.at[1], s * x + c * z]; }
   world(x, z) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); return [this.at[0] + c * x + s * z, this.at[1], this.at[2] - s * x + c * z]; }
-  /** Where one comes out, and which way one faces. */
-  arrival() { return this.spec && { pos: this.world(0, -1.5 * this.out), yaw: this.spec.look ? Math.atan2(this.spec.look[0] - this.at[0], this.spec.look[1] - this.at[2]) : this.yaw + (this.out > 0 ? Math.PI : 0) }; }
+  /** Where one comes out, before its front, and which way one faces. */
+  arrival() { return this.spec && { pos: this.world(0, 1.5 * this.out), yaw: this.spec.look ? Math.atan2(this.spec.look[0] - this.at[0], this.spec.look[1] - this.at[2]) : this.yaw + (this.out > 0 ? 0 : Math.PI) }; }
 
   /** The places for those who come out of it (ok(x, z): one can stand there): a little way off, the doorway left clear for the next (js/arrive.js). */
-  outside(ok) { return places(this.world(0, -2.7 * this.out), (x, z) => { const q = this.local([x, 0, z]), d = -q[2] * this.out; return d > 1.8 && d < 5 && Math.abs(q[0]) < 2.6 && ok(x, z); }); }
+  outside(ok) { return places(this.world(0, 2.7 * this.out), (x, z) => { const q = this.local([x, 0, z]), d = q[2] * this.out; return d > 1.8 && d < 5 && Math.abs(q[0]) < 2.6 && ok(x, z); }); }
   /** Far enough from it for people coming in by the lobby: neither in its stones and doorway nor asked at once where to go (Dave, 31 Dec: "they must avoid the location of the portal"). */
   clearOf(x, z) { if (!this.spec) return true; const q = this.local([x, 0, z]); return Math.hypot(q[0], q[2]) > NEAR + 0.3; }
   /** How squarely I face its front: 1 straight at it, 0 side on, below 0 with my back to it (or coming through from behind). */
@@ -107,8 +108,9 @@ export class Portal {
     // asleep once one has come out of it or back through it, until one is a little way before it and turns to it (Dave, 31 Dec: "only trigger when you turn around to face the front of the arch again and have walked a minimum distance from it, say 2m")
     if (this.asleep && able && front > 0 && far >= WAKE) {
       const p = this.page.pos(), a = this.page.yaw() - Math.atan2(this.at[0] - p[0], this.at[2] - p[2]);
-      if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.6) { this.asleep = this.arriving = this.hushed = false; F.open = 0; }
+      if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.6) { this.asleep = this.hushed = false; F.open = 0; }
     }
+    if (this.arriving && !this.asleep && near && this.facing() > 0.3) this.arriving = false;      // (its own card takes over from the word on where one is, once near enough to show)
     F.asleep = this.asleep;
     // the card only before its front and facing it (Dave, 1 Jan: "They shouldn't show unless the avatar is facing the front side"); once there, until one is side on
     this.#card(near && front > 0 && this.facing() > (this.key ? 0 : 0.3) && !this.hushed && !this.arriving && !this.asleep);
@@ -140,9 +142,9 @@ export class Portal {
 
   /** Come out of it into this world: a word on where one is, for a while. back: { name, title } or null. */
   arrived(title, back, clothes) {
-    if (back) this.choose(back);                                                           // (from its front it leads back where one came from: go back past it or through it, turn round, and walk in)
+    if (back) this.choose(back);                                                           // (it leads back where one came from: turn round, 2 m off or more, and walk in)
     this.arriving = this.asleep = true; this.key = null; const el = this.#el(); this.#fill(el, `You have come to ${title}`, [['Change my clothes', clothes], ...(back ? [[`Go back to ${back.title}`, () => { this.arriving = false; (this.to?.name === back.name ? Promise.resolve() : this.choose(back)).then(() => this.through()); }]] : [])], () => { this.arriving = false; this.hushed = true; });
-    el.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => { if (this.arriving) { this.arriving = false; this.hushed = true; } }, 14000);
+    el.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => { if (this.arriving) { this.arriving = false; this.hushed = this.asleep; } }, 14000);
   }
   close() { this.arriving = this.hushed = this.asleep = false; this.meant = 0; this.key = null; clearTimeout(this.timer); this.card?.classList.remove('on'); }
 

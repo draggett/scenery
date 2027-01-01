@@ -9,7 +9,7 @@
     "title": "Green",
     "sample": true,
     "wear": "modern",
-    "portal": { "at": [6.5, 6], "yaw": -36, "out": 1, "look": [9, -6] },
+    "portal": { "at": [6.5, 6], "yaw": -36, "out": 1, "look": [0, 15] },
     "lobby": { "at": [0, 0, 11] },
     "parts": [{ "part": "windmill", "at": [-9, -5], "height": 7, "turn": 14, "door": [0, 8] },
       { "part": "signpost", "at": [1.9, 9.6], "face": [0, 15], "title": "A sample world", "lines": ["Copy me to make your own:", "docs/world-guide.md"] }]
