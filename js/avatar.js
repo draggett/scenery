@@ -10,6 +10,7 @@ import { bitmapOf, made, share, spent, SHADED } from './pixels.js';
 import { decodeAnimFile, createPose, resetPose, bindClip, sampleClip, mixPose, computeSkinMatrices, createSkinScratch, encodeOctNormal } from './splat-format.js';
 import { Rig } from './pose-tools.js';
 import * as TA from './table-arms.js';
+import { cardArms } from './card-hands.js';
 import { composeTRS, invert } from './mat4.js';
 import { faceValue, Blinker, BS, BS_FIRST } from './face-drive.js';
 import { LiveEyes } from './eyes.js';
@@ -141,8 +142,14 @@ export const DANCES = [
   { id: 'lib_dancing_silly', label: 'dancing: silly (Rocketbox)', short: 'silly' },
   { id: 'lib_dancing_aggressive', label: 'dancing: wild (Rocketbox)', short: 'wild' },
   { id: 'dance_cmu_charleston', label: 'dancing: Charleston (CMU mocap)', short: 'Charleston' },
-  { id: 'dance_cmu_salsa', label: 'dancing: salsa steps (CMU mocap)', short: 'salsa steps' }
+  { id: 'dance_cmu_salsa', label: 'dancing: salsa steps (CMU mocap)', short: 'salsa steps' },
+  { id: 'dance_cmu_macarena', label: 'dancing: the Macarena (CMU mocap)', short: 'the Macarena' },
+  { id: 'dance_cmu_chicken', label: 'dancing: chicken dance (CMU mocap)', short: 'chicken dance' },
+  { id: 'dance_cmu_twist', label: 'dancing: the Twist (CMU mocap)', short: 'the Twist' },
+  { id: 'dance_cmu_cabbage', label: 'dancing: Cabbage Patch (CMU mocap)', short: 'Cabbage Patch' }
 ];
+/** Danced by two together, each with a clip of their own (<id>_a leads, <id>_b follows; where each begins is in data/clips/dances.json): Dave, 31 Dec. */
+export const COUPLE_DANCES = [{ id: 'dance_cmu_couple', label: 'dancing: salsa in couples (CMU mocap)', short: 'salsa, in couples' }];
 export const CLIPS = [
   ['style_neutral', 'standing (100STYLE)'], ['gestic_listen_neutral_01', 'listening (Rocketbox)'],
   ['gestic_talk_neutral_01', 'talking (Rocketbox)'], ['style_waving', 'waving (100STYLE)'],
@@ -1200,7 +1207,7 @@ export class Avatar {
     }
     if (this.mouth) this.rig.jaw(this.mouth * 0.22);      // speaking: the jaw opens up to ~12°
     if (this.hauling) this.#haul();
-    this.restK = resting > 0 ? resting * (1 - (move?.w ?? 0)) * (1 - (wait?.u ?? 0)) : 0; this.lapDt = dt; if (this.restK > 0) this.#lapHands(this.restK);
+    this.restK = resting > 0 ? resting * (1 - (move?.w ?? 0)) * (1 - (wait?.u ?? 0)) : 0; this.lapDt = dt; if (this.restK > 0) this.#lapHands(this.restK); if (this.fan || this.pick) cardArms(this, S && sw >= 1, dt, (P) => this.#toLocal(P));
     if (this.holding || this.holdW > 0) this.#hold(dt);
     this.poser?.(this, dt);                               // (someone who plays an instrument: scenes/castle/parts/minstrels.js)
     // (sitting in a gown: the hands lie on its cloth, not on the legs under it; js/skirt.js handsOn says which way that is, and how far)
@@ -1313,10 +1320,18 @@ export class Avatar {
   get lapped() { return !this.waiting || this.waiting.u === 0; }
   /**
    * One finger put to something on the table. o: { hand, total (s), up (s, by when the finger is there), down (s, from when it
-   * comes away), tip(t) → where its tip is to be (world), toward: the way it points (world) }. Begins once the hands are in the lap
+   * comes away), tip(t) → where its tip is to be (world), toward: the way it points (world), low: the elbow let hang }. Begins once the hands are in the lap
    * and no clip is playing. Returns { t: seconds since it began, or null, over: true once done or given up }.
    */
   fingerTo(o) { const F = this.finger = { ...o, t: null, over: false, asked: performance.now() / 1000 }; return F; }
+  /** Seated at a table (its top at height `top`), cards held in a fan in the right hand, P (world) the point they turn about (js/card-hands.js), asked for each frame. Returns how far up the hand is (0 to 1). */
+  fanHand(P, top) { const f = this.fan ??= { u: 0 }; f.P = P; f.top = top; f.on = performance.now(); return f.u; }
+  /**
+   * The left hand to a card, first finger behind it and thumb on its face, and wherever the card goes. o: { up (s: from the lap to it), down (s: back again), total (s), top (the table's height), edge (a point on
+   * its edge before me), at(t) → { P, R, T, N: the card's middle, its right, its top and the way it faces (world), del: which way the fingers point on it, back: how far off it they are (m), open: how far (0 to 1) } }.
+   * Returns it, with t: how long since it began, as last drawn, and over; or null when the hand has something else to do.
+   */
+  pickCard(o) { if (!this.lapped || this.action || this.pick || (this.finger && !this.finger.over)) return null; return (this.pick = { ...o, t0: performance.now() / 1000, t: 0, over: false }); }
   /** Look at a point (world) while seated, asked for each frame, when nothing else has my attention. */
   gazeAt(P) { const g = this.gaze ??= { w: 0 }; g.at = P; g.on = performance.now(); }
   #toLocal(P) { const x = P[0] - this.pos[0], z = P[2] - this.pos[2], c = Math.cos(this.yaw), s = Math.sin(this.yaw); return [c * x - s * z, P[1] - this.pos[1], s * x + c * z]; }
@@ -1405,7 +1420,7 @@ export class Avatar {
     const part = (a, b) => { const v = Math.max(0, Math.min(1, (u - a) / (b - a))); return v * v * (3 - 2 * v); };
     if (u < 0.6) { TA.over(r, T, hands, false); copyPose(Pb, this.pose); copyPose(this.pose, P0); }
     if (u < 1) { TA.over(r, T, hands, true); copyPose(P1, this.pose); copyPose(this.pose, P0); }
-    if (name === 'finger') { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), d = F.toward; TA.point(r, F.hand, this.#toLocal(F.tip(F.t)), [c * d[0] - s * d[2], d[1], s * d[0] + c * d[2]]); }
+    if (name === 'finger') { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), d = F.toward; TA.point(r, F.hand, this.#toLocal(F.tip(F.t)), [c * d[0] - s * d[2], d[1], s * d[0] + c * d[2]], F.low ? T.top : null); }
     else if (name === 'clasp') TA.clasp(r, T, part(0.6, 0.88), part(0.82, 1)); else TA.solve(r, name, T);   // (the fingers go between each other last)
     copyPose(P2, this.pose);
     if (u >= 1) return;                                    // (there)

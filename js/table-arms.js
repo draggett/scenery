@@ -166,10 +166,17 @@ export function over(rig, T, hands, up) {
     rig.orientHand(s, up ? [-SIDE[s] * 0.35, 1, 0.3] : [-SIDE[s] * 0.7, 0.1, 0.45], up ? [-SIDE[s] * 0.5, 0, -1] : [0, -1, 0]);   // (the fingers clear of the edge too)
   }
 }
-/** A hand pointing with its first finger, that finger's tip at P; toward: the way it points. */
-export function point(rig, s, P, toward) {
+/** The elbow let hang below the line from the shoulder to the hand, and out a little, but not into a table whose top is at `top`. */
+function hang(rig, s, top) {
+  const { S, H, L1, L2 } = arm(rig, s), v = sub(H, S), l = len(v), u = mul(v, 1 / (l || 1)), d = Math.min(l, (L1 + L2) * 0.999), a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), r = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const flat = (w) => norm(sub(w, mul(u, dot(w, u)))), C = add(S, mul(u, a)); let E = null;
+  for (let out = 0.35; out <= 3; out += 0.15) { E = add(C, mul(flat([SIDE[s] * out, -1, 0]), r)); if (E[1] > top + 0.06) break; }
+  putArm(rig, s, E, H);
+}
+/** A hand pointing with its first finger, that finger's tip at P; toward: the way it points; top: the table's, for the elbow to hang above it (else it is as the reach leaves it). */
+export function point(rig, s, P, toward, top = null) {
   const { S } = arm(rig, s);
-  rig.handsAt({ [s]: add(P, mul(norm(sub(S, P)), 0.17)) });
+  rig.handsAt({ [s]: add(P, mul(norm(sub(S, P)), 0.17)) }); if (top !== null) hang(rig, s, top);
   const u = norm(toward); rig.orientHand(s, u, [-SIDE[s] * 0.35, -1, 0]);
   const c = rig.fingerChain(s, 1), q = rig.av.pose.quat, was = c && c.bones.map((i) => q.slice(i * 4, i * 4 + 4));
   rig.grip(s, 0.75);

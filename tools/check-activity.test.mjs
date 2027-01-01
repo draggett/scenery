@@ -9,7 +9,7 @@ import { wanted } from '../js/activities.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let pass = 0, fail = 0; const ok = (c, t) => { if (c) pass++; else { fail++; console.log('FAILED:', t); } };
-for (const id of ['lantern', 'supper-bell', 'chapel-bell', 'serving-ale', 'chess', 'candles-script', 'horses-script', 'candles', 'horses']) { const r = await checkActivity(join(ROOT, 'js/activities', id)); ok(!r.wrong.length, `${id} is ready: ${r.wrong.join(' | ')}`); }
+for (const id of ['lantern', 'supper-bell', 'chapel-bell', 'serving-ale', 'chess', 'patience', 'gin-rummy', 'candles-script', 'horses-script', 'candles', 'horses']) { const r = await checkActivity(join(ROOT, 'js/activities', id)); ok(!r.wrong.length, `${id} is ready: ${r.wrong.join(' | ')}`); }
 
 const tmp = mkdtempSync(join(tmpdir(), 'activity-')); let n = 0;
 /** A copy of the starter with one file changed: refused, for this reason. */

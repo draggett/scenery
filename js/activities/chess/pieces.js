@@ -22,7 +22,7 @@ export const PALETTES = {
 };
 
 /** A turned shape about y with smooth shading: profile [[r, y], …] from the foot (r > 0) up to the top (r = 0). */
-function lathe(m, prof, col, n = 28, x0 = 0, z0 = 0) {
+export function lathe(m, prof, col, n = 28, x0 = 0, z0 = 0) {
   const rows = prof.map(([r, y], i) => {
     const a = prof[Math.max(0, i - 1)], b = prof[Math.min(prof.length - 1, i + 1)];
     const dr = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dr, dy) || 1;
@@ -255,5 +255,19 @@ export function tableMesh(w = 0.8, d = 0.7, h = 0.74) {
   m.box([-w / 2, h - 0.04, -d / 2], [w / 2, h, d / 2], oak);
   m.box([-0.05, 0.05, -0.05], [0.05, h - 0.04, 0.05], dark);
   m.box([-w / 2 + 0.06, 0, -0.04], [w / 2 - 0.06, 0.06, 0.04], dark); m.box([-0.04, 0, -d / 2 + 0.06], [0.04, 0.06, d / 2 - 0.06], dark);
+  return m;
+}
+/** The same for a cafe (the park's; Dave, 31 Dec): a white top on two black posts with round feet, as the round tables there. */
+export function cafeTableMesh(w = 1.2, d = 0.6, h = 0.74) {
+  const m = new Mesh(), white = hex('#f2f0ea'), black = hex('#1c1c1e');
+  m.box([-w / 2, h - 0.03, -d / 2], [w / 2, h, d / 2], white);
+  for (const x of [-w / 2 + 0.25, w / 2 - 0.25]) { lathe(m, [[0.17, 0], [0.17, 0.02], [0.05, 0.045], [0.028, 0.07], [0.028, h - 0.05], [0.09, h - 0.03]], black, 20, x, 0); }
+  return m;
+}
+/** The cafe's chair, its front toward +z, its seat at h (js/buildings.js chairAt, in its colours). */
+export function cafeChairMesh(h = 0.45) {
+  const m = new Mesh(), black = hex('#1c1c1e'), teal = hex('#2f6f73');
+  m.box([-0.22, h - 0.04, -0.22], [0.22, h, 0.22], teal); m.box([-0.22, h, -0.24], [0.22, h + 0.45, -0.2], black);
+  for (const x of [-0.19, 0.19]) for (const z of [-0.19, 0.19]) m.box([x - 0.02, 0, z - 0.02], [x + 0.02, h - 0.04, z + 0.02], black);
   return m;
 }

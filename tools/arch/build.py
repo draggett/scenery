@@ -30,7 +30,24 @@ for k in range(4):
     c = Image.fromarray(np.dstack([C, al]).astype('uint8')).crop((x0 - 4, y0 - 4, x1 + 5, y1 + 5)); shape.append((x1 - x0) / (y1 - y0)); Z.paste(c.resize((250, 250), Image.LANCZOS), ((k % 2) * 256 + 3, (k // 2) * 256 + 3))
 a = np.asarray(Z).copy(); o = a[:, :, 3] > 100; a[:, :, :3] = bleed(a[:, :, :3], o); Image.fromarray(a).save(OUT + 'ivy.webp', quality=86, exact=True); print('sprays wide to high', np.round(shape, 2))
 
-d = np.load(NPZ); V, T = d['v'].astype(float), d['f']; tri = V[T]; N = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); area = np.linalg.norm(N, axis=1) / 2; ok = area > 1e-9; T, N, area, tri = T[ok], N[ok], area[ok], tri[ok]; n = N / (2 * area[:, None]); mid = tri.mean(1)
+d = np.load(NPZ); V, T = d['v'].astype(float), d['f']
+# a face the shape lacks (Dave, 1 Jan: "From the back at the left side, it seems to be unexpectedly hollowed out"): TripoSG had only the corner view, which
+# doesn't show the back of the low wall, and left it open there. The other side's face is put in, mirrored, wherever one would look through to its inside.
+def reach(V, T, s, n=3000000):                            # how far out the surface comes on side s (1 front, -1 back), in squares of 1 cm
+    r = np.random.default_rng(1); t = V[T]; a = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1); k = r.choice(len(T), n, p=a / a.sum()); u = r.random((n, 2)); f = u.sum(1) > 1; u[f] = 1 - u[f]
+    p = t[k, 0] + u[:, :1] * (t[k, 1] - t[k, 0]) + u[:, 1:] * (t[k, 2] - t[k, 0]); Z = np.full((400, 600), -9.); np.maximum.at(Z, ((p[:, 1] * 100 + 10).astype(int), (p[:, 0] * 100 + 300).astype(int)), p[:, 2] * s); return Z
+def open_(V, T): return [(Z > -5) & (Z < 0.1) for Z in (reach(V, T, 1), reach(V, T, -1))]
+was = open_(V, T); more = []; W0, T0 = V, T
+for s_, gap in ((1, was[0]), (-1, was[1])):
+    gap = ndimage.binary_dilation(ndimage.binary_opening(gap, iterations=1), iterations=2); t = W0[T0]; c = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); c /= np.linalg.norm(c, axis=1)[:, None] + 1e-12
+    w = np.array([(i / 8, j / 8, 1 - (i + j) / 8) for i in range(9) for j in range(9 - i)]); q = np.einsum('wk,tkj->twj', w, t); hit = gap[(q[:, :, 1] * 100 + 10).astype(int), (q[:, :, 0] * 100 + 300).astype(int)].any(1)
+    use = T0[hit & (-s_ * c[:, 2] > 0.3) & ((-s_ * t[:, :, 2]).min(1) > 0.1)]
+    if not len(use): continue
+    ids, k = np.unique(use, return_inverse=True); M = W0[ids].copy(); M[:, 2] = -M[:, 2]
+    if s_ < 0: M[:, 2] -= np.interp(M[:, 0], [1.6, 2.5], [0.015, -0.005])           # (flush with the back beside it)
+    T = np.vstack([T, k.reshape(-1, 3)[:, ::-1] + len(V)]); V = np.vstack([V, M])
+print('open, square metres, front and back:', [g.sum() / 1e4 for g in was], 'now', [g.sum() / 1e4 for g in open_(V, T)])
+tri = V[T]; N = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); area = np.linalg.norm(N, axis=1) / 2; ok = area > 1e-9; T, N, area, tri = T[ok], N[ok], area[ok], tri[ok]; n = N / (2 * area[:, None]); mid = tri.mean(1)
 # the opening's line, and how far along it (from a foot, over the point is the other's) a point of the doorway's inside is
 HALF, SPRING, TOP = 0.75, 1.775, 2.775
 R = ((TOP - SPRING) ** 2 + HALF ** 2) / (2 * HALF); CX = HALF - R

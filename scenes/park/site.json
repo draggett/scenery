@@ -896,14 +896,6 @@
        "type": "cafeSet",
        "at": [
         1.4,
-        4.3
-       ],
-       "chairs": 2
-      },
-      {
-       "type": "cafeSet",
-       "at": [
-        1.4,
         7.0
        ],
        "chairs": 3
@@ -919,26 +911,10 @@
       {
        "type": "cafeSet",
        "at": [
-        3.9,
-        5.8
-       ],
-       "chairs": 2
-      },
-      {
-       "type": "cafeSet",
-       "at": [
         6.6,
         2.4
        ],
        "chairs": 3
-      },
-      {
-       "type": "cafeSet",
-       "at": [
-        6.6,
-        5.2
-       ],
-       "chairs": 2
       },
       {
        "type": "pendant",

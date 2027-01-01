@@ -28,7 +28,7 @@
   <h1>The medieval chess set and the rules scroll</h1>
   <p class="hint">Drag to look round, the wheel to come nearer. The Lewis-style figures (after the 12th-century Lewis chessmen, as Gemini pictured them; shapes by TripoSG: <code>lewis.js</code>), or abstract pieces, as most of Europe played with before the 13th century (<code>pieces.js</code>).</p>
   <fieldset><legend>the pieces</legend>
-    <label>pieces: <select id="kind"><option value="lewis">Lewis figures</option><option value="abstract">abstract</option></select></label>
+    <label>pieces: <select id="kind"><option value="lewis">Lewis figures</option><option value="staunton">Staunton (the café’s)</option><option value="abstract">abstract</option></select></label>
     <label>sides: <select id="pal"><option value="red">bone and red</option><option value="black">bone and black</option></select></label>
     <label>show: <select id="show"><option value="start">the start</option><option value="line">each kind in a row, named</option></select></label>
     <div id="names" class="hint"></div>
@@ -51,6 +51,7 @@ import { primitive, place, PATTERN } from '../props.js';
 import * as P from './pieces.js';
 import * as C from './chess-rules.js';
 import { lewisMesh, lewisAtlas, LEWIS_ATLAS } from './lewis.js';
+import { stauntonMesh } from './staunton.js';
 const $ = (i) => document.getElementById(i);
 const gpu = $('gpu');
 const renderer = await MeshRenderer.create(gpu);
@@ -74,14 +75,14 @@ function build() {
   layout = [];
   if ($('show').value === 'start') st.board.forEach((p, s) => { if (p) layout.push({ p, s }); });
   else ['K', 'Q', 'B', 'N', 'R', 'P'].forEach((t, i) => { layout.push({ p: 'w' + t, s: 8 + i + 1 }); layout.push({ p: 'b' + t, s: 48 + i + 1 }); });
-  const lewis = $('kind').value === 'lewis' && LEWIS_ATLAS, make = lewis ? lewisMesh : P.pieceMesh;
+  const lewis = $('kind').value === 'lewis' && LEWIS_ATLAS, make = lewis ? lewisMesh : $('kind').value === 'staunton' ? stauntonMesh : P.pieceMesh;
   const meshes = {}; for (const { p } of layout) meshes[p] ??= make(p[1], p[0], pal);
   layout.forEach(({ p, s }, k) => { const q = P.squareAt(s); prims.push(primitive(`pc:${k}`, meshes[p], { matrix: place([BOARD_AT[0] + q[0], BOARD_AT[1] + q[1], BOARD_AT[2] + q[2]], p[0] === 'w' ? Math.PI : 0), pattern: PATTERN.plain, twoSided: !lewis, image: lewis ? lewisAtlas(p[0]) : null })); });
   // the scroll
   parts.strips.forEach((m, i) => prims.push(primitive(`strip:${i}`, m, { image: sheet, pattern: PATTERN.plain })));
   for (const [k, m] of [['top', parts.roller], ['bottom', parts.roller], ['topKnobs', parts.knobs], ['bottomKnobs', parts.knobs]]) prims.push(primitive(`scroll:${k}`, m, { pattern: PATTERN.wood, twoSided: true }));
   renderer.setScene({ primitives: [], materials: [] }, prims);
-  $('names').textContent = $('show').value === 'line' && lewis ? 'From the left: the king on his throne with a sword across his knees, the queen (the fers) with her hand to her cheek, the bishop (the aufin) with crozier and book, the knight on his horse, the rook a warder with sword and shield, the pawn a foot soldier. After the Lewis chessmen (12th century), as Gemini pictured them; shapes by TripoSG.' : $('show').value === 'line' ? 'From the left: the king (a raised back, like a seat), the fers (a knob), the aufin (two tusks: the elephant, later the bishop’s mitre), the knight (a horse’s head), the rook (split into two horns), the pawn.' : '';
+  $('names').textContent = $('show').value === 'line' && $('kind').value === 'staunton' ? 'From the left: the king, queen, bishop, knight, rook and pawn.' : $('show').value === 'line' && lewis ? 'From the left: the king on his throne with a sword across his knees, the queen (the fers) with her hand to her cheek, the bishop (the aufin) with crozier and book, the knight on his horse, the rook a warder with sword and shield, the pawn a foot soldier. After the Lewis chessmen (12th century), as Gemini pictured them; shapes by TripoSG.' : $('show').value === 'line' ? 'From the left: the king (a raised back, like a seat), the fers (a knob), the aufin (two tusks: the elephant, later the bishop’s mitre), the knight (a horse’s head), the rook (split into two horns), the pawn.' : '';
   const T = P.scrollText(opts());
   $('text').innerHTML = `<h2>${T.title}</h2><div class="by">${T.by}</div>${T.lines.map((L) => `<p><b>${L.head}</b> ${L.text}</p>`).join('')}<div class="src">${T.source}</div>`;
   placeScroll();

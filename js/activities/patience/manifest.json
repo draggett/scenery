@@ -1,0 +1,20 @@
+{
+  "id": "patience",
+  "api": "1.2",
+  "version": "0.1.0",
+  "title": "Patience",
+  "describe": "A game of cards for one, at a table in the café: Klondike patience, turning one card at a time or three. Tap a card, then where it goes; tap it twice to send it home. Others can sit across the table, or stand by, and watch.",
+  "where": "place:café",
+  "reach": 6,
+  "roles": { "visitor": { "count": [0, 16], "cast": ["visitor"], "skills": ["walkTo", "face", "step", "play"] } },
+  "script": "patience.act",
+  "objects": "objects.js",
+  "precedence": {
+    "priority": 10, "channels": { "visitor": ["legs", "hands"] }, "yieldsTo": ["safety", "visitor-command"], "preempts": ["ambient"], "onVacate": { "visitor": "release" }
+  },
+  "licence": "Code, table and mat: this project's own.",
+  "credits": [
+    { "file": "cards.png", "by": "Dmitry Fomin: English pattern playing cards deck PLUS, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:English_pattern_playing_cards_deck_PLUS.svg); set out as one picture, its red made deeper, by py/cards_atlas.py", "licence": "CC0-1.0" }
+  ],
+  "scenery": { "table": { "in": "cafe", "at": [3.9, 5.8], "top": 0.74, "own": [0.9, 0.6], "yaw": 0, "solid": true } }
+}

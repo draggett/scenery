@@ -45,7 +45,7 @@ export class Presence {
         this.bestRtt *= 1.02;
         return;
       }
-      if (m.type === 'door' || m.type === 'figures' || m.type === 'figures-refused' || m.type === 'act' || m.type === 'act-refused') { this.cb.onWorld?.(m); return; }
+      if (m.type === 'door' || m.type === 'figures' || m.type === 'figures-refused' || m.type === 'act' || m.type === 'act-refused' || m.type === 'cards' || m.type === 'cards-refused') { this.cb.onWorld?.(m); return; }
       if (m.type === 'screen') { this.cb.onScreen?.(m); return; }                        // (a screen shared on a room's display: js/wall-screen.js)
       if (m.type === 'looks') { this.cb.onLooks?.(m.id, m.hello); return; }                 // (someone changed how they look)
       if (m.type === 'looks-ok') { this.name = m.name; this.cb.onStatus?.(this.joinedAs); return; }
@@ -107,6 +107,12 @@ export class Presence {
   sendAct(scene, act, key, val, lease = false, check = null) {
     if (!this.connected || this.id === null) return false;
     this.ws.send(JSON.stringify({ type: 'act', scene, act, key, val, ...(lease ? { lease: true } : {}), ...(check || {}) }));
+    return true;
+  }
+  /** Something asked of the dealer (py/cards.py; js/activities.js ctx.cards): what: { op, … }; ref: a number given back with the answer. */
+  sendCards(scene, act, what, ref) {
+    if (!this.connected || this.id === null) return false;
+    this.ws.send(JSON.stringify({ type: 'cards', scene, act, do: what, ref }));
     return true;
   }
   /** A change to the figures (admins only): { walkers?, groups?: { id: {n} | null }, dance? }, null removing a part. */

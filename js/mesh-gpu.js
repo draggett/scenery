@@ -1733,7 +1733,7 @@ export class MeshRenderer {
         refs: 0,
         buffers: [m.position, m.normal, m.uv, m.boneIdx, m.weights].map((a) => mk(a, GPUBufferUsage.VERTEX)),
         index: mk(m.index, GPUBufferUsage.INDEX), under: ((I) => I && mk(I, GPUBufferUsage.INDEX))(av.outfit?.skirt?.feet ? underGown(m) : null),   // (under: under a gown to the ground)
-        textures: ((made) => m.materials.map((mt, i) => (av.images[i] ? made.get(av.images[i]) ?? made.set(av.images[i], this.#texture(av.images[i])).get(av.images[i]) : null)))(new Map())   // (a sheer material shares its source's)
+        textures: m.materials.map(() => null)   // (made below, when one is drawn with it)
       };
       this.bodyCache.set(bodyKey, shared);
     }
@@ -1757,7 +1757,8 @@ export class MeshRenderer {
       // (a part of it, over the body's: { crop, rect }, js/face-crop.js)
       const mine = av.ownImages?.[i], own = mine ? this.#texture(mine.crop ?? mine) : null, face = mine?.crop ? own : null;
       if (own) (h.ownTex ||= []).push(own);
-      const img = (!face && own) || shared.textures[i];
+      // (the body's own picture only if it shows: under a painted head it never does, and was 22 MB on the chip for each; 1 Jan. A sheer material shares its source's)
+      const img = (!face && own) || (shared.textures[i] ??= av.images[i] ? shared.textures[av.images.findIndex((x, j) => x === av.images[i] && shared.textures[j])] ?? this.#texture(av.images[i]) : null);
       const tex = img || this.white;
       const a2c = !!(mt.flags & 2);
       const bind = () => device.createBindGroup({
@@ -2231,12 +2232,14 @@ export class MeshRenderer {
       sp.setPipeline(this.skyLowPipeline); sp.setBindGroup(0, this.frameBindGroup); sp.setBindGroup(1, V.skyPrevGroups[skyNow]); sp.draw(3); sp.end();
       V.prevVP = f.slice(0, 16);
     } else V.prevVP = null;
+    // the depth is kept only for a frame that asks who is in sight (askSight, below): written out each time, it is some 8 MB a frame on an iPad (Dave, 1 Jan)
+    const keep = V === this.main && this.sightAsk;
     const pass = enc.beginRenderPass({
       colorAttachments: [V.msaaTex ? {
         view: viewOf(V.msaaTex), resolveTarget: V.color(),
         clearValue: this.clearColor, loadOp: 'clear', storeOp: 'discard'
       } : { view: V.color(), clearValue: this.clearColor, loadOp: 'clear', storeOp: 'store' }],
-      depthStencilAttachment: { view: viewOf(V.depthTex), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
+      depthStencilAttachment: { view: viewOf(V.depthTex), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: keep ? 'store' : 'discard' },
       ...(timing ? { timestampWrites: sky && !skyHidden ? { querySet: this.querySet, endOfPassWriteIndex: 1 } : { querySet: this.querySet, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {})
     });
     pass.setBindGroup(0, this.frameBindGroup);
@@ -2307,7 +2310,7 @@ export class MeshRenderer {
     }
     for (const x of this.extras || []) x.drawLast?.(pass, V === this.main);   // (see-through too: js/portal.js)
     pass.end();
-    const sight = V === this.main && this.sightAsk ? this.#sightPass(enc, f, V) : null;
+    const sight = keep ? this.#sightPass(enc, f, V) : null;
     if (timing) {
       enc.resolveQuerySet(this.querySet, 0, 6, this.queryBuf, 0);
       enc.copyBufferToBuffer(this.queryBuf, 0, this.queryRead, 0, 48);

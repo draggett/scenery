@@ -87,6 +87,8 @@ export class Portal {
   outside(ok) { return places(this.world(0, -2.7 * this.out), (x, z) => { const q = this.local([x, 0, z]), d = -q[2] * this.out; return d > 1.8 && d < 5 && Math.abs(q[0]) < 2.6 && ok(x, z); }); }
   /** Far enough from it for people coming in by the lobby: neither in its stones and doorway nor asked at once where to go (Dave, 31 Dec: "they must avoid the location of the portal"). */
   clearOf(x, z) { if (!this.spec) return true; const q = this.local([x, 0, z]); return Math.hypot(q[0], q[2]) > NEAR + 0.3; }
+  /** How squarely I face its front: 1 straight at it, 0 side on, below 0 with my back to it (or coming through from behind). */
+  facing() { return -this.out * Math.cos(this.page.yaw() - this.yaw); }
   /** Each frame; able: I am walking about (not in the lobby, nor on my way through). */
   update(now, dt, able) {
     const F = this.film; if (!this.spec) return;
@@ -96,7 +98,7 @@ export class Portal {
     const w = able && this.was && this.local(this.was);
     const across = w && Math.abs(q[0]) < OPENING.half && Math.abs(q[2] - w[2]) < 1;
     if (across && w[2] * this.out <= 0 && front > 0 && performance.now() > this.meant) this.asleep = true;          // (back through it; meant: on the way round to go in, after Step through or Go back)
-    if (across && w[2] * this.out > 0 && front <= 0 && !this.asleep) {
+    if (across && w[2] * this.out > 0 && front <= 0 && !this.asleep && (this.to || this.facing() > 0)) {   // (backing through with nowhere chosen: only an arch)
       if (this.to) { this.was = null; this.#card(false); this.page.go(this.to.name); return; }
       this.page.stay(this.was); this.hushed = this.arriving = false; this.#card(true); return;
     }
@@ -108,7 +110,8 @@ export class Portal {
       if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.6) { this.asleep = this.arriving = this.hushed = false; F.open = 0; }
     }
     F.asleep = this.asleep;
-    this.#card(near && !this.hushed && !this.arriving && !this.asleep);
+    // the card only before its front and facing it (Dave, 1 Jan: "They shouldn't show unless the avatar is facing the front side"); once there, until one is side on
+    this.#card(near && front > 0 && this.facing() > (this.key ? 0 : 0.3) && !this.hushed && !this.arriving && !this.asleep);
   }
   /** A tap: { t, act } if on the arch before `behind` (m), else null. */
   pick(eye, dir, behind) {

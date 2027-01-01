@@ -27,7 +27,8 @@ import { loadObjects } from './plain-objects.js';
 import { Script, VerbFail, Cancelled } from './run.js';
 
 export async function makePackage(manifest, base) {
-  const objects = await loadObjects(manifest, base);
+  let objects = await loadObjects(manifest, base);
+  if (objects.configure) objects = { ...objects, ...await objects.configure(manifest) };   // (as the world has set it up: js/activities.js settled)
   const text = await (await fetch(new URL(manifest.script, base))).text();
   await libraryEvents(objects.clips || {}, manifest.id);
   const decls = declsOf(manifest, objects), roles = decls.roles;
@@ -83,6 +84,7 @@ export async function makePackage(manifest, base) {
         const Q = /^[\w-]+$/.test(p) && box(thing)?.asks?.[p];
         if (Q) return Q.of(view(thing, run), {});
         const d = decl(thing, p);
+        if (d?.dealt) return ctx.cards?.view() ?? null;                     // (the dealer's table, as I may see it: py/cards.py)
         if (d?.fixed || (thing.fixed && p in thing.fixed)) return thaw(thing.fixed?.[p] ?? null);
         if (roles[thing.kind] || !shared(thing.kind, p)) { const k = `${thing.id}.${p}`; return local.has(k) ? local.get(k) : start(thing, p); }
         const e = entry(thing, p);
@@ -134,6 +136,8 @@ export async function makePackage(manifest, base) {
     async function rulesVerb(V, who, args, run) {
       const changes = V.run(view(who, run), args);
       if (typeof changes === 'string') throw new VerbFail(changes);
+      // (asked of the dealer, one after another: { dealer: [{ op, … }] })
+      if (changes?.dealer) { for (const m of changes.dealer) { const no = await ctx.cards.do(m); if (no) throw new VerbFail(no); } return; }
       for (const [p, v] of Object.entries(changes || {})) {
         const why = await host.setProp(who, p, v, { run });
         if (why) throw new VerbFail(V.refused || 'Someone else moved first');
@@ -160,6 +164,7 @@ export async function makePackage(manifest, base) {
     playing: () => ctx.playing ?? null
   });
 
+  const L_ = (ctx, id) => objects.layout(ctx)?.things.find((t) => t.id === id) ?? null;
   const stage = {
     props(ctx) { setup(ctx); const Lx = objects.layout(ctx); return Lx ? objects.props(ctx, Lx) : []; },
     targets(ctx) {
@@ -208,7 +213,9 @@ export async function makePackage(manifest, base) {
       if (c === null) return alone();
       const text = c && typeof c === 'object' ? c.text : c, verb = c && typeof c === 'object' && 'verb' in c ? c.verb && far ? near.thing.d.held.asks : c.verb : near.verb;   // (the objects may leave the button out)
       // (or several buttons, each one of the thing's events, by me: "when board resigned by visitor")
-      if (c && typeof c === 'object' && Array.isArray(c.buttons)) return more({ text: text || near.label, buttons: c.buttons.map((b) => ({ label: b.label, run: () => { const sc = setup(ctx); ctx.engage(); sc.fire({ k: 'event', thing: near.thing, name: b.event, by: ctx.meFig() }); } })) });
+      if (c && typeof c === 'object' && Array.isArray(c.buttons)) return more({ text: text || near.label, buttons: c.buttons.map((b) => ({ label: b.label, run: () => { const sc = setup(ctx); ctx.engage(); sc.fire({ k: 'event', thing: near.thing, name: b.event, by: ctx.meFig() }); } })),
+        // (my own cards, shown large on it: a tap on one is a tap on that thing)
+        ...(c.hand ? { hand: { ...c.hand, tap: (id) => { const t = L_(ctx, id); if (t) stage.use(ctx, { thing: t }); } } } : {}) });
       return more({ text: text || near.label, buttons: verb ? [{ label: verb, run: () => stage.use(ctx, near) }] : [] });
     },
     /** The things that are seats of the world's (their `sit`: { at, yaw, h, front, table, label }), for the page to add. */

@@ -55,6 +55,7 @@ docs/shared-scene.md). Per scene (its name in the page's ?scene=), the server ke
     4.1; it needs no knowledge of the rules, only the stamps, which rise for each key). ref (optional, a number):
     given back in the refusal and in the change sent to everyone, so the sender knows which of theirs it was.
   v: a count of the changes.
+Cards are apart from this: {"type": "cards"}, each hand told only to its holder, and not kept over a restart (py/cards.py).
 Each change goes to everyone in that world (a door to the others, figures to all, the sender too) and is kept in
 world.json beside chat.jsonl (never served), so it outlasts restarts. The welcome brings the whole world,
 the server's time ("time", ms) and my role ("role"). {"type": "ping", "c"} → {"type": "pong", "c", "t"}:

@@ -1359,9 +1359,10 @@ refreshRole();
 function onWorld(m) {
   if (m.type === 'welcome') {
     world = m.world || {};
-    applyDoors(); applyFigures(); lockFigures(); activities.setShared(worldOf().acts);
+    applyDoors(); applyFigures(); lockFigures(); activities.clearCards(); activities.setShared(worldOf().acts);
     return;
   }
+  if (m.type === 'cards' || m.type === 'cards-refused') { activities.onCards(m); return; }
   if (m.type === 'figures-refused') { setStatus(m.why || 'Refused'); return; }
   if (m.type === 'act-refused') { if (!activities.onRefused(m)) setStatus(`Not done: ${m.why || 'refused'}`); return; }
   const w = worldOf(m.scene), here = m.scene === sceneKey();
@@ -1401,7 +1402,7 @@ const activities = new ActivityHost({
   ray: (x, y) => clickRay(x, y),
   whereOf: (to) => (model ? tourTarget(to) : null),
   now: () => presence.serverNow(),
-  presence: { get id() { return presence.id; }, get name() { return presence.name; }, get connected() { return presence.connected && presence.id !== null; }, sendAct: (...a) => presence.sendAct(...a) },
+  presence: { get id() { return presence.id; }, get name() { return presence.name; }, get connected() { return presence.connected && presence.id !== null; }, sendCards: (...a) => presence.sendCards(...a), sendAct: (...a) => presence.sendAct(...a) },
   sceneKey: () => sceneKey(),
   animals: () => parts.animals(),
   setStatus: (t) => setStatus(t),
@@ -3541,7 +3542,13 @@ function updateSelfView(now) {
   alsoSeenAt = now;
   if (now - (selfView.last || 0) < 30) return;
   selfView.last = now;
-  const h = me.headWorld(), f = [Math.sin(me.yaw), 0, Math.cos(me.yaw)];
+  const h = me.headWorld();
+  // (from one side when someone is close before me, as across the chess board: it had been inside their head)
+  const heads = [...[...peers.values()].map((q) => q.av), ...[...actFigures.values()].map((g) => g.av)].filter((av) => av && Math.hypot(av.pos[0] - h[0], av.pos[2] - h[2]) < 2.2).map((av) => av.headWorld());
+  const clear = (a, m) => heads.every((q) => Math.hypot(h[0] + 0.85 * Math.sin(me.yaw + a) - q[0], h[2] + 0.85 * Math.cos(me.yaw + a) - q[2]) > m);
+  const want = clear(0, selfView.aside ? 0.6 : 0.45) ? 0 : [selfView.aside || 0.75, 0.75, -0.75].find((a) => clear(a, 0.4)) ?? 0.75;
+  selfView.aside = want; selfView.turn = (selfView.turn ?? 0) + (want - (selfView.turn ?? 0)) * 0.12;
+  const f = [Math.sin(me.yaw + selfView.turn), 0, Math.cos(me.yaw + selfView.turn)];
   // 0.85 m in front of the face, or nearer where a wall is closer (a WC: it was behind the wall)
   // (inside a building its outer walls are its outline, not obstacles: stay 0.3 m inside it)
   const nav = model.nav, zoneOf = (q, m = 0) => nav.zones.find((z) => { const [lx, lz] = nav.toLocal(z, q[0], q[2]); return lx > m && lz > m && lx < z.size[0] - m && lz < z.size[1] - m; });
@@ -3723,6 +3730,7 @@ async function dressPeer(id, peer, hello) {
     const ph = hello.photo3 ? await photos3FromStore(hello.photo3).then((v3) => v3 && { views3: Object.assign(v3, { fixes: isFixes(hello.photoFix, 3) ? hello.photoFix : [] }) }).catch(() => null) : hello.photo ? await photoFromStore(hello.photo).catch(() => null) : null;
     const hl = shapeFromHello(hello.shape)?.hl;
     if (ph || hello.hair || hello.hairStyle || hello.skin) await bakeOnto(av, ph, hello.skin, hello.hair || null, hl, hello.hairStyle || null, isPack(hello.photoExpr) ? hello.photoExpr : null);
+    if (SMALL_CHIP && params.get('heads') !== 'full') await (await import('./js/dress.js')).halfFace(av);   // (an iPad's memory; Dave, 1 Jan: "start with halving visitors' pictures on the iPad"; ?heads=full: to compare)
     if (peers.get(id) !== peer || peer.dressing !== ticket) return;      // (left, or changed again, while loading)
     const old = peer.av;
     if (old) { av.pos = [...old.pos]; av.yaw = old.yaw; av.seat = old.seat; av.k = old.k; av.kTarget = old.kTarget; strandHair?.remove(old); }
@@ -3735,6 +3743,7 @@ async function dressPeer(id, peer, hello) {
     if (hello.glasses && GLASSES_STYLES[hello.glasses.style]) attachGlasses(av, peer.gpu, hello.glasses);   // and glasses
     if (HATS[hello.hat]) attachHat(av, peer.gpu, hello.hat, hello.hairStyle, hello.hair || null, hl);
     drawnOnly(av);                                                     // (a change of looks makes them anew)
+    av.ownImages = av._faceBake = av._faceBakes = undefined;           // (on the chip now: the painted pictures' pixels, 17 MB and more each, can go too)
   } catch (err) { console.error(err); }
 }
 /**

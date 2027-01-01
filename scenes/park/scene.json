@@ -7,8 +7,13 @@
   "noun": "park",
   "title": "Park",
   "wear": "modern",
-  "portal": { "at": [11.5, -31], "yaw": -117, "out": 1, "look": [17, -25] },
+  "portal": { "at": [-11.5, -31], "yaw": 117, "out": 1, "look": [-22, -21] },
   "lobby": { "at": [0, 0, -35.2], "yaw": 0 },
+  "activities": [{ "id": "chess", "settings": { "where": "place:café", "describe": "A game of chess in the café, at a table for two, by modern rules. Two visitors take a side each (or one plays both), or Walter, a regular, plays the other side.",
+    "scenery": {
+      "table": { "in": "cafe", "at": [1.4, 4.3], "pieces": "staunton", "rules": ["modern"], "scroll": false, "style": "cafe", "solid": true },
+      "partner": { "name": "Walter", "is": "Walter", "body": "male_adult_03", "farewell": "thanks you for the game" }
+    } } }, "patience", "gin-rummy"],
   "parts": [{ "part": "dancing" }]
  },
  "lights": {

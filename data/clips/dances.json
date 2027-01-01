@@ -17,6 +17,66 @@
    "travel": 1.05
   },
   {
+   "id": "dance_cmu_macarena",
+   "label": "dance: the Macarena (CMU 143/35)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 143, trial 35",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=143",
+   "duration": 9.533,
+   "travel": 0.13
+  },
+  {
+   "id": "dance_cmu_chicken",
+   "label": "dance: chicken dance (CMU 18/15)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 18, trial 15",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=18",
+   "duration": 6.533,
+   "travel": 0.1
+  },
+  {
+   "id": "dance_cmu_twist",
+   "label": "dance: the Twist (CMU 15/04)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 15, trial 04",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=15",
+   "duration": 3.167,
+   "travel": 0.12
+  },
+  {
+   "id": "dance_cmu_cabbage",
+   "label": "dance: Cabbage Patch (CMU 15/05)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 15, trial 05",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=15",
+   "duration": 5.633,
+   "travel": 0.22
+  },
+  {
+   "id": "dance_cmu_couple_a",
+   "label": "dance: salsa in a couple, leading (CMU 60/08)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 60, trial 08",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=60",
+   "duration": 32.833,
+   "travel": 0.77,
+   "place": {
+    "x": -0.068,
+    "z": -0.135,
+    "yaw": 0.535
+   },
+   "reach": 1.13
+  },
+  {
+   "id": "dance_cmu_couple_b",
+   "label": "dance: salsa in a couple, following (CMU 61/08)",
+   "credit": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): subject 61, trial 08",
+   "url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=61",
+   "duration": 32.833,
+   "travel": 1.94,
+   "place": {
+    "x": 0.496,
+    "z": 0.655,
+    "yaw": -2.363
+   },
+   "reach": 1.13
+  },
+  {
    "id": "lib_dancing_cool",
    "label": "dance: cool (Rocketbox)",
    "credit": "Microsoft Rocketbox Avatar Library (MIT)",

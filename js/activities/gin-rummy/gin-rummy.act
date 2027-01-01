@@ -1,0 +1,104 @@
+# Gin rummy (notes/cafe-games-plan.md; Dave, 31 Dec: "card games for one or more people"), for two, at a table in the cafe. The cards are
+# the server's to deal (py/cards.py), so that nobody's page is told another's hand; the rules are the table's rules box (box.js). My own
+# cards are shown large on the table's card: tap one to choose it, and again to throw it.
+
+uses
+  table: one
+  card: many
+  spot: many
+  seat: many
+
+to sit at a seat
+  if table.my-place is not seat.side
+    table: give me seat
+  visitor: sit on seat
+  if table is waits-for-another
+    say "Gin rummy, for two: wait for someone to sit across from you, or ask {table.partner} to play"
+
+when visitor taps a seat
+  sit at seat
+
+when table place taken by visitor
+  if table free side is "a"
+    sit at first seat where side is "a"
+  else
+    sit at first seat where side is "b"
+
+when table partner wanted by visitor
+  table: give table.partner the other place
+  say "{table.partner} comes to play"
+
+when table partner sent away by visitor
+  table: send the partner away
+  say "{table.partner} thanks you for the game"
+
+when table cards dealt by visitor
+  set visitor.chosen = nothing
+  table: deal the cards
+
+when visitor taps table
+  visitor: look down on table
+
+when table rules asked for by visitor
+  say "Collect sets of three or four alike (7 7 7) and runs of three or more in one suit (4 5 6), ace low. Take a card, throw a card. With 10 points or fewer left over you may knock; with none, it is gin. First to 100 wins"
+
+when table seen from above by visitor
+  visitor: look down on table
+
+to draw one more
+  set visitor.chosen = nothing
+  table: draw from the pack
+
+to take the thrown card
+  set visitor.chosen = nothing
+  table: take the card turned up
+
+to throw the chosen card
+  need visitor.chosen is not nothing else say "Choose a card of yours to throw"
+  table: throw visitor.chosen
+  set visitor.chosen = nothing
+
+when visitor taps a spot
+  if table.my-place is ""
+    visitor: look down on table
+    stop
+  if spot.place is "stock"
+    draw one more
+    stop
+  if table.phase is "throw" and visitor.chosen is not nothing
+    throw the chosen card
+  else
+    take the thrown card
+
+when table pack drawn from by visitor
+  draw one more
+
+when table thrown card taken by visitor
+  take the thrown card
+
+when table first card passed by visitor
+  table: pass
+
+when visitor taps a card
+  need table lets me choose card else say "That is not one of your cards"
+  if visitor.chosen is card
+    if table.phase is "throw"
+      need table lets me throw card
+      throw the chosen card
+    else
+      set visitor.chosen = nothing
+    stop
+  set visitor.chosen = card
+
+when table chosen card thrown by visitor
+  throw the chosen card
+
+when table knocked by visitor
+  need visitor.chosen is not nothing else say "Choose the card to throw as you knock"
+  table: knock with visitor.chosen
+  set visitor.chosen = nothing
+
+when table left by visitor
+  set visitor.chosen = nothing
+  table: let me go
+  say "You leave the game"

@@ -156,6 +156,9 @@ A question of one word reads like a property that no script can set. A question 
 thing, its slots typed as a verb's are. A rules verb changes shared properties, so it can't be in a handler that runs in
 every page.
 
+**Cards that only their holder may see** can't be shared properties, which go to every page. They are asked of the server's dealer: a property with `dealt: true` is the table as this page may see it, and a verb
+returns `{ dealer: [{ op, … }] }` in place of changes (`py/cards.py`; `js/activities/gin-rummy/` is the example).
+
 ## 5. Handlers and how names are bound
 
 ```

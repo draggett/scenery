@@ -13,13 +13,14 @@ Only this loop's thread touches the people; the page server's threads read `look
 """
 import asyncio, json, re, secrets, socket, struct, threading, time
 
+from cards import Dealer
 from screens import Screens
 
 MAX_CLIENTS = 100
 MAX_SOUND = 32                  # of whom this many with sound (py/audio_hub.py mixes for each; its ports are 50)
 CHAT_RATE = 10
 DOOR_RATE = 20                  # door changes in 10 s from anyone
-ACT_RATE, ACT_KEYS, ACT_VAL = 20, 300, 512   # activity changes in 10 s from anyone; keys per activity; value bytes
+ACT_RATE, ACT_KEYS, ACT_VAL = 20, 300, 4096  # activity changes in 10 s from anyone; keys per activity; value bytes (a game of chess is one list of its moves, 8 bytes each: 512 stopped it at White's 33rd)
 TICK = 1 / 30
 NEAR, FAR, FACE, CLOSE = 25.0, 60.0, 12.0, 30
 MID_TICKS, FAR_TICKS = 6, 30
@@ -178,7 +179,7 @@ class Person(asyncio.Protocol):
         self.id = self.hello = self.state = self.tr = None
         self.world = None                       # which world they are in (their hello's "scene"): they meet those in the same one
         self.buf, self.parts, self.size = bytearray(), [], 0
-        self.chat, self.doors, self.acts, self.looks_at, self.key = [], [], [], 0, None
+        self.chat, self.doors, self.acts, self.cards, self.looks_at, self.key = [], [], [], [], 0, None
         self.fresh = False                      # a state not sent on yet
         self.whole = self.plain = None          # its frame with the face, and without
         self.near, self.mid, self.face = set(), set(), set()     # whose states come to me often, and with the face
@@ -239,6 +240,7 @@ class Relay:
         self.looks = {}                         # key -> the heavy part of someone's looks (JSON bytes), while they are here
         self.next_id, self.tick, self.stats = 1, 0, {'late': 0}
         self.screens = Screens(self)            # (a screen shared on a room's display: py/screens.py)
+        self.dealer = Dealer(self)              # (packs of cards, each hand told only to its holder: py/cards.py)
         self.loop = asyncio.new_event_loop()
         threading.Thread(target=self._run, daemon=True, name='meeting').start()
 
@@ -266,7 +268,7 @@ class Relay:
     def left(self, c):
         if self.people.get(c.id) is not c: return
         del self.people[c.id]; self.looks.pop(c.key, None)
-        self.screens.out(c)
+        self.screens.out(c); self.dealer.left(c)
         if self.hub: self.hub.leave(c.id)
         gone = self.world.release(c.id) if self.world else []      # (the activity roles they held)
         if c.hello: self.tell({'type': 'leave', 'id': c.id}, self.beside(c))
@@ -374,6 +376,7 @@ class Relay:
         hello = self.dress(c, m)
         peers = [{'id': o.id, 'hello': o.hello, 'state': o.state} for o in self.beside(c)]
         c.send({'type': 'welcome', 'id': c.id, 'name': hello['name'], 'peers': peers, 'role': c.role, 'signedIn': c.signed, 'time': now_ms(), 'world': self.world.scenes if self.world else {}})
+        self.dealer.welcome(c)
         self.tell({'type': 'join', 'id': c.id, 'hello': hello}, self.beside(c))
         if self.chat_log: c.send({'type': 'chat-history', 'messages': self.chat_log.history(hello['name'])})
 
@@ -444,6 +447,8 @@ class Relay:
     def word(x, n): return isinstance(x, str) and 0 < len(x) <= n
 
     def on_screen(self, c, m): self.screens.message(c, m)
+
+    def on_cards(self, c, m): self.dealer.message(c, m)
 
     def on_door(self, c, m):
         # a door opened or shut: anyone here may (it is part of moving about)

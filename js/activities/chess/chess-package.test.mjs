@@ -170,5 +170,24 @@ ok(prop(A, 'black') === '' && card(Cc).buttons.some((b) => b.label === 'Play bla
   const h = position('e2e3 d7d5 h2h4 c8g4 h4h5 g8f6 h5h6 a7a6 h6g7 a6a5 g7h8q'.split(' '), 'modern');
   ok(h.at[63] === 'h2', 'with no queen taken, the pawn stands as one');
 }
+// set up another way by the world (the park's cafe): modern rules only, no scroll, another opponent, and what a pawn becomes is asked
+{
+  const { listed } = await import('../../activities.js'), park = JSON.parse(readFileSync(new URL('../../../scenes/park/scene.json', import.meta.url), 'utf8')).world.activities;
+  SITE.objects.push(JSON.parse(readFileSync(new URL('../../../scenes/park/site.json', import.meta.url), 'utf8')).objects.find((o) => o.id === 'cafe'));
+  const D = page('d', 'Dee'); server.acts = {}; await D.host.load([...listed(park).keys()], park); act(D).stage.props(act(D).ctx);
+  ok(card(D).buttons.map((b) => b.label).join(',') === 'Play white,Play black' && /by modern rules/.test(card(D).text), `the cafe's card: ${card(D).text} [${card(D).buttons.map((b) => b.label)}]`);
+  ok(!act(D).ctx.host.objects('scroll').length && act(D).stage.targets(act(D).ctx).length === 67, 'no scroll there');
+  press(D, 'Play white'); await sleep(400);
+  ok(card(D).buttons.some((b) => b.label === 'Walter plays black: gently'), `Walter offers: ${card(D).buttons.map((b) => b.label)}`);
+  press(D, 'Play black'); await sleep(400);
+  for (const m of 'e2e4 d7d5 e4d5 c7c6 d5c6 a7a6 c6b7 a6a5'.split(' ')) await play(D, m.slice(0, 2), m.slice(2));
+  await play(D, 'b7', 'a8');
+  ok(moves(D).length === 8 && card(D).buttons.map((b) => b.label).join(',') === 'A queen,A rook,A bishop,A knight', `asked: ${card(D).buttons.map((b) => b.label)}`);
+  press(D, 'A knight'); await sleep(40);
+  ok(moves(D).at(-1) === 'b7a8n' && !card(D).buttons.some((b) => b.label === 'A knight'), `a knight: ${moves(D).at(-1)}`);
+  // a second table in one world, by a name of its own
+  const E2 = page('e', 'Eve'); await E2.host.load(['chess', 'chess-2'], ['chess', { id: 'chess', as: 'chess-2', settings: { scenery: { table: { rules: ['modern'] } } } }]);
+  ok(E2.host.acts.map((a) => a.id).join() === 'chess,chess-2' && E2.host.acts.every((a) => a.manifest.scenery.partner.name === 'Brother Anselm') && E2.host.acts[1].manifest.scenery.table.in === 'west-range', 'two tables, each with its own name');
+}
 console.log(`${pass} of ${pass + fail} checks pass`);
 process.exit(fail ? 1 : 0);

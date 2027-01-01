@@ -11,11 +11,17 @@ import { primitive, place, PATTERN, HIDDEN, Mesh, hex, multiply } from '../props
 import { box, position } from './box.js';
 import * as C from './chess-rules.js';
 import * as P from './pieces.js';
-import { lewisMesh, lewisHeight, lewisAtlas, LEWIS_ATLAS } from './lewis.js';
+import { stauntonMesh, stauntonHeight } from './staunton.js';
 import { think, bestMove } from './engine.js';
 import { poseAt, eyesUp, boardSpot, tipWay } from './players.js';
 
-export const MONK = 'Brother Anselm';   // (the castle's monk, who plays when asked: chess.act, engine.js)
+let LW = null;                          // (lewis.js, with its picture: fetched only where that set is used)
+/** The package as a world has set it up (js/activities.js settled): which rules may be chosen, the first of them to begin with. */
+export async function configure(manifest) {
+  const T = manifest.scenery?.table || {}, first = T.rules?.[0] ?? 'medieval';
+  if (!T.pieces || T.pieces === 'lewis') LW ??= await import('./lewis.js');
+  return { kinds: { ...kinds, board: { ...kinds.board, props: { ...kinds.board.props, rules: { ...kinds.board.props.rules, start: first } } } } };
+}
 
 export const kinds = {
   board: {
@@ -28,12 +34,16 @@ export const kinds = {
       draw: { type: 'text', start: '', seen: 'everyone' },                  // (who offers a draw)
       result: { type: 'text', start: '', seen: 'everyone' },                // (a resignation or an agreed draw)
       monk: { type: 'text', start: '', seen: 'everyone', held: true },      // (Brother Anselm's strength when he plays: gentle or strong)
+      partner: { type: 'text', fixed: true },                               // (who plays when asked: the manifest's scenery.partner; chess.act, engine.js)
+      partnerIs: { type: 'text', fixed: true },
+      farewell: { type: 'text', fixed: true },
+      choice: { type: 'yes/no', fixed: true },                              // (may the rules be chosen?)
       patron: { type: 'text', start: '', seen: 'everyone', held: true },    // (who asked him to play: his moves are worked out in their page)
       whiteLook: { type: 'number', start: 0, seen: 'everyone' },            // (when white last looked up at black in their own view, by the
       blackLook: { type: 'number', start: 0, seen: 'everyone' }             // server's clock, ms; and black at white: players.js eyesUp)
     },
     points: ['middle'],
-    events: ['white taken', 'black taken', 'modern chosen', 'medieval chosen', 'resigned', 'draw offered', 'draw accepted', 'new game wanted', 'left',
+    events: ['white taken', 'black taken', 'modern chosen', 'medieval chosen', 'queen made', 'rook made', 'bishop made', 'knight made', 'resigned', 'draw offered', 'draw accepted', 'new game wanted', 'left',
       'gentle monk wanted', 'strong monk wanted', 'monk sent away'],
     rules: box
   },
@@ -44,8 +54,8 @@ export const kinds = {
   scroll: { count: 'one', props: { open: { type: 'yes/no', start: false, seen: 'page' } }, points: [] },
   seat: { count: 'many', plural: 'seats', props: { side: { type: 'text', fixed: true } }, points: ['stand', 'look'] }
 };
-/** What each visitor has in hand: the piece they chose, seen only by them. */
-export const figure = { props: { chosen: { type: 'piece', start: null, seen: 'holder' } }, points: [] };
+/** What each visitor has in hand: the piece they chose, and the far square a pawn of theirs waits to be changed on; seen only by them. */
+export const figure = { props: { chosen: { type: 'piece', start: null, seen: 'holder' }, onto: { type: 'square', start: null, seen: 'holder' } }, points: [] };
 /**
  * The chess player's clips, made in the pose tool (its library's group "Playing chess", CC0; docs/pose-steps.md): each a move
  * from white's stool, or a look over the board. Dave, 21 Dec: "The pose tool has created a suite of clips for chess players,
@@ -91,10 +101,10 @@ const MARKS = { w: '#f2c14e', b: '#4db8ff' };   // the ring and dots of a chosen
 export const STOOL = 0.47, STAND = 0.95;
 // the pieces: the Lewis-style figures (Dave, 20 Dec), or the abstract set (the manifest's scenery.table.pieces: 'abstract',
 // and where the figures' picture can't be had, as in the tests)
-const LEWIS_ON = (ctx) => !!LEWIS_ATLAS && ctx.manifest.scenery?.table?.pieces !== 'abstract';
+const setOf = (ctx) => ctx.manifest.scenery?.table?.pieces || 'lewis', LEWIS_ON = (ctx) => !!LW?.LEWIS_ATLAS && setOf(ctx) === 'lewis';
 const ABSTRACT_H = { P: 0.018, Q: 0.04, K: 0.05, B: 0.04, N: 0.038, R: 0.035 };
 let H = ABSTRACT_H;   // (each piece's height, for where a tap on it lands and a dot sits on it)
-const heights = (ctx) => { H = LEWIS_ON(ctx) ? Object.fromEntries([...'PQKBNR'].map((t) => [t, lewisHeight(t)])) : ABSTRACT_H; };
+const heights = (ctx) => { const by = LEWIS_ON(ctx) ? LW.lewisHeight : setOf(ctx) === 'staunton' ? stauntonHeight : null; H = by ? Object.fromEntries([...'PQKBNR'].map((t) => [t, by(t)])) : ABSTRACT_H; };
 
 /** The things where the manifest puts them; without the building (another world), no board. */
 export function layout(ctx) {
@@ -105,16 +115,18 @@ export function layout(ctx) {
     const top = b.at([T.at[0], T.top, T.at[1]]), yaw = b.yaw + ((T.whiteYaw ?? 0) * Math.PI) / 180;
     ctx.cacheF = frameAt(top, yaw, top[1] - T.top);
   }
-  const F = ctx.cacheF, down = -T.top;
-  const board = ctx.cacheBoard ??= { id: 'board', kind: 'board', name: 'the chess board', frame: F, pos: F.toW([0, 0.02, 0]), points: { middle: [0, 0.02, 0] },
+  const F = ctx.cacheF, down = -T.top, who = ctx.manifest.scenery.partner || {};
+  // (nobody walks through the table, where the world says so)
+  if (T.solid && !ctx.walled && ctx.model?.nav?.walls) { const [w, d] = T.own.map((v) => v / 2), end = (x) => { const p = F.toW([x, 0, 0]); return [p[0], p[2]]; }; ctx.walled = true; ctx.model.nav.walls.push({ a: end(-w + d), b: end(w - d), r: d, y0: F.floor + 0.05, y1: F.floor + T.top }); }
+  const board = ctx.cacheBoard ??= { id: 'board', kind: 'board', name: 'the chess board', frame: F, fixed: { partner: who.name || '', partnerIs: who.is || who.name || '', farewell: who.farewell || 'thanks you for the game', choice: (T.rules?.length ?? 2) > 1 }, pos: F.toW([0, 0.02, 0]), points: { middle: [0, 0.02, 0] },
     target: { pos: F.toW([0, 0.03, 0]), r: 0.26, near: 2.2, label: 'A chess board on a small table' } };
-  const seats = ctx.cacheSeats ??= ['white', 'black'].map((side) => {
+  const chair = T.style === 'cafe' ? 'chair' : 'stool', seats = ctx.cacheSeats ??= ['white', 'black'].map((side) => {
     const sz = side === 'white' ? 1 : -1, at = F.toW([0, down + 0.45, sz * STOOL]);
     // sit: the stool as a seat of the world's (Dave, 21 Dec: "Tapping on an empty stool should make the avatar seat on that
     // stool facing the table"): its middle on the floor, facing the board, the seat 45 cm up, the table's edge 17 cm ahead
-    return { id: `seat-${side}`, kind: 'seat', side, name: `the ${side} stool`, frame: F, fixed: { side }, pos: at, points: { stand: [0, down, sz * STAND], look: [0, 0, sz * 0.17] },
-      sit: { at: F.toW([0, down, sz * STOOL]), yaw: F.yaw + (sz > 0 ? Math.PI : 0), h: 0.45, front: 0.16, table: STOOL - (T.own ? T.own[1] / 2 : 0.3), look: F.toW([0, 0, sz * 0.16]), wide: [-0.22, 0.22].map((x) => F.toW([x, 0.02, sz * 0.21])), label: `the ${side} stool at the chess board` },
-      target: { pos: at, r: 0.22, near: 0, label: `The stool on ${side}'s side`, verb: `Play ${side}` } };
+    return { id: `seat-${side}`, kind: 'seat', side, name: `the ${side} ${chair}`, frame: F, fixed: { side }, pos: at, points: { stand: [0, down, sz * STAND], look: [0, 0, sz * 0.17] },
+      sit: { at: F.toW([0, down, sz * STOOL]), yaw: F.yaw + (sz > 0 ? Math.PI : 0), h: 0.45, front: 0.16, table: STOOL - (T.own ? T.own[1] / 2 : 0.3), look: F.toW([0, 0, sz * 0.16]), wide: [-0.22, 0.22].map((x) => F.toW([x, 0.02, sz * 0.21])), label: `the ${side} ${chair} at the chess board` },
+      target: { pos: at, r: 0.22, near: 0, label: `The ${chair} on ${side}'s side`, verb: `Play ${side}` } };
   });
   const pieces = ctx.cachePieces ??= START.flatMap((p, s) => (p ? [{ id: `pc-${C.sqName(s)}`, kind: 'piece', name: p, frame: F, fixed: { home: C.sqName(s) }, pos: F.toW(P.squareAt(s)) }] : []));
   // the squares: a tap lands on a piece's middle where one stands, so the piece is what is aimed at
@@ -127,9 +139,9 @@ export function layout(ctx) {
         target: { pos: F.toW([q[0], q[1] + h, q[2]]), r: 0.027, fine: true, near: 0, label: p ? `the ${C.nameOf(p[1], g.st.opts)} on ${C.sqName(s)}` : C.sqName(s) } };
     });
   }
-  const scroll = ctx.cacheScroll ??= { id: 'scroll', kind: 'scroll', name: 'the rules scroll', frame: F, pos: F.toW(SCROLL_MID),
+  const scroll = T.scroll === false ? null : ctx.cacheScroll ??= { id: 'scroll', kind: 'scroll', name: 'the rules scroll', frame: F, pos: F.toW(SCROLL_MID),
     target: { pos: F.toW(SCROLL_MID), r: 0.17, near: 0, label: 'The rules, written on a scroll', verb: 'Read the rules' } };
-  return { things: [board, ...seats, scroll, ...ctx.cacheSquares, ...pieces], board, scroll, F };
+  return { things: [board, ...seats, ...(scroll ? [scroll] : []), ...ctx.cacheSquares, ...pieces], board, scroll, F };
 }
 /** The game now, from the board's shared moves and rules. */
 function game(ctx) {
@@ -144,15 +156,18 @@ export function props(ctx, L) {
   const F = L.F, lights = ctx.lights(F.toW([0, 0, 0])), pal = ctx.manifest.scenery.table.palette || 'red', out = [];
   out.push(primitive(ctx.propId('board'), P.boardMesh(), { matrix: place(F.toW([0, 0, 0]), F.yaw), pattern: PATTERN.plain, lights }));
   const T = ctx.manifest.scenery.table;
-  if (T.own) out.push(primitive(ctx.propId('table'), P.tableMesh(T.own[0], T.own[1], T.top), { matrix: place(F.toW([0, -T.top, 0]), F.yaw), pattern: PATTERN.wood, lights }));
-  for (const [k, z, turn] of [['stool', STOOL, 0.4], ['stool2', -STOOL, -0.5]]) out.push(primitive(ctx.propId(k), P.stoolMesh(), { matrix: place(F.toW([0, -T.top, z]), F.yaw + turn), pattern: PATTERN.wood, lights }));
-  const mesh = {}, lewis = LEWIS_ON(ctx), make = lewis ? lewisMesh : P.pieceMesh, image = (side) => (lewis ? lewisAtlas(side) : null);
+  if (T.own) out.push(primitive(ctx.propId('table'), (T.style === 'cafe' ? P.cafeTableMesh : P.tableMesh)(T.own[0], T.own[1], T.top), { matrix: place(F.toW([0, -T.top, 0]), F.yaw), pattern: T.style === 'cafe' ? PATTERN.plain : PATTERN.wood, lights }));
+  if (T.style === 'cafe') for (const [k, z, turn] of [['stool', STOOL + 0.06, Math.PI], ['stool2', -STOOL - 0.06, 0]]) out.push(primitive(ctx.propId(k), P.cafeChairMesh(), { matrix: place(F.toW([0, -T.top, z]), F.yaw + turn), pattern: PATTERN.plain, lights }));
+  else for (const [k, z, turn] of [['stool', STOOL, 0.4], ['stool2', -STOOL, -0.5]]) out.push(primitive(ctx.propId(k), P.stoolMesh(), { matrix: place(F.toW([0, -T.top, z]), F.yaw + turn), pattern: PATTERN.wood, lights }));
+  const mesh = {}, lewis = LEWIS_ON(ctx), make = lewis ? LW.lewisMesh : setOf(ctx) === 'staunton' ? stauntonMesh : P.pieceMesh, image = (side) => (lewis ? LW.lewisAtlas(side) : null);
   for (const { p } of PIECES) mesh[p] ??= make(p[1], p[0], pal);
   for (const c of ['w', 'b']) mesh[`${c}Q`] ??= make('Q', c, pal);
   PIECES.forEach(({ p, s }) => {
     out.push(primitive(ctx.propId(`pc-${C.sqName(s)}`), mesh[p], { matrix: HIDDEN, pattern: PATTERN.plain, lights, twoSided: !lewis, image: image(p[0]) }));
     if (p[1] === 'P') out.push(primitive(ctx.propId(`pq-${C.sqName(s)}`), mesh[`${p[0]}Q`], { matrix: HIDDEN, pattern: PATTERN.plain, lights, twoSided: !lewis, image: image(p[0]) }));   // (a pawn made a fers, or a queen)
   });
+  // (one rook, bishop and knight a side to spare, for a pawn made one with none of them taken)
+  if (T.rules?.includes('modern')) for (const c of ['w', 'b']) for (const t of ['R', 'B', 'N']) out.push(primitive(ctx.propId(`spare-${c}${t}`), mesh[c + t], { matrix: HIDDEN, pattern: PATTERN.plain, lights, twoSided: !lewis, image: image(c) }));
   // where the chosen piece may go: a ring round it and a dot on each square
   // (gold for white's pieces, blue for black's; Dave, 21 Dec: "perhaps use different colour for each side")
   for (const [side, tint] of Object.entries(MARKS)) {
@@ -166,10 +181,10 @@ export function props(ctx, L) {
     for (let i = 0; i < 28; i++) out.push(primitive(ctx.propId(`dot-${side}${i}`), dot, { matrix: HIDDEN, pattern: PATTERN.plain, twoSided: true }));
   }
   // the rules scroll, lying half open on the table beside the board (the medieval rules; rolled up for the modern)
+  ctx.drawn = ''; ctx.spares = {}; if (!L.scroll) return out;
   const parts = P.scrollParts(), sheet = P.paintScroll(document.createElement('canvas'), 'medieval');
   parts.strips.forEach((m, i) => out.push(primitive(ctx.propId(`strip:${i}`), m, { matrix: HIDDEN, image: sheet, pattern: PATTERN.plain, lights })));
   for (const [k, m] of [['top', parts.roller], ['bottom', parts.roller], ['topKnobs', parts.knobs], ['bottomKnobs', parts.knobs]]) out.push(primitive(ctx.propId(`scroll:${k}`), m, { matrix: HIDDEN, pattern: PATTERN.wood, lights, twoSided: true }));
-  ctx.drawn = '';
   return out;
 }
 
@@ -181,7 +196,7 @@ export function draw(ctx, L, view, dt = 0.016) {
   if (!moving) study(ctx, L, view, g);
   players(ctx, L, view, moving);
   resigned(ctx, L, view, g, moving);
-  drawScroll(ctx, L, view, g, dt);
+  if (L.scroll) drawScroll(ctx, L, view, g, dt);
   monkPlays(ctx, L, view, g);
   monkFigure(ctx, L, view);
   // the chosen piece: a ring, and a dot where it may go
@@ -204,10 +219,10 @@ function places(g) {
   const out = new Map(), takenBy = { w: 0, b: 0 };
   for (const { p, s } of PIECES) {
     const home = C.sqName(s), where = g.at.indexOf(home), turn = p[0] === 'w' ? Math.PI : 0;
-    if (where >= 0) { out.set(home, { p: P.squareAt(where), turn, q: p[1] === 'P' && g.st.board[where]?.[1] === 'Q' }); continue; }
+    if (where >= 0) { out.set(home, { p: P.squareAt(where), turn, q: p[1] === 'P' && g.st.board[where]?.[1] !== 'P' ? g.st.board[where]?.[1] ?? '' : '' }); continue; }
     // taken: in a row beside the board, on the side of the player who took it
     const i = takenBy[p[0]]++, side = p[0] === 'w' ? -1 : 1;
-    out.set(home, { p: [4 * P.SQUARE + P.BORDER + 0.04 + (i % 4) * 0.04, 0, side * (0.04 + Math.floor(i / 4) * 0.045)], turn, q: false });
+    out.set(home, { p: [4 * P.SQUARE + P.BORDER + 0.04 + (i % 4) * 0.04, 0, side * (0.04 + Math.floor(i / 4) * 0.045)], turn, q: '' });
   }
   return out;
 }
@@ -223,7 +238,12 @@ const GLIDE = 0.8, ASIDE = 0.5;          // (s: a piece moved by nobody's hand; 
  */
 function pieces(ctx, L, view, g) {
   const now = performance.now() / 1000, put = (home, q) => {
-    const m = place(L.F.toW(q.p), L.F.yaw + q.turn); ctx.draw(`pc-${home}`, q.q ? HIDDEN : m); if (home[1] === '2' || home[1] === '7') ctx.draw(`pq-${home}`, q.q ? m : HIDDEN);
+    const m = place(L.F.toW(q.p), L.F.yaw + q.turn); if (home[1] !== '2' && home[1] !== '7') { ctx.draw(`pc-${home}`, m); return; }
+    // (a pawn: itself, a queen or fers, or the spare rook, bishop or knight of its side)
+    const S = (ctx.spares ??= {}), want = 'RBN'.includes(q.q || '-') ? `spare-${home[1] === '2' ? 'w' : 'b'}${q.q}` : '', mine = want && (S[want] ?? home) === home;
+    for (const k in S) if (S[k] === home && k !== want) { ctx.draw(k, HIDDEN); delete S[k]; }
+    if (mine) { S[want] = home; ctx.draw(want, m); }
+    ctx.draw(`pq-${home}`, q.q === 'Q' ? m : HIDDEN); ctx.draw(`pc-${home}`, q.q === 'Q' || mine ? HIDDEN : m);
   };
   let A = ctx.moving;
   if (!A) {
@@ -429,17 +449,17 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** The monk himself, on the stool at his side of the table (standing behind it if someone sits there) and looking down at the
  * board, in every page while he plays. */
 function monkFigure(ctx, L, view) {
-  const B = L.board, side = view.prop(B, 'white') === MONK ? 'white' : view.prop(B, 'black') === MONK ? 'black' : '';
+  const B = L.board, MONK = view.prop(B, 'partner'), side = !MONK ? '' : view.prop(B, 'white') === MONK ? 'white' : view.prop(B, 'black') === MONK ? 'black' : '';
   const seat = side && L.things.find((t) => t.kind === 'seat' && t.fixed.side === side);
   const sits = !!seat?.sit && ((ctx.monkFig || '') === `${side} sitting` || !ctx.sitter?.(seat)), key = side && `${side} ${sits ? 'sitting' : 'standing'}`;   // (he sits once whoever was there has got up)
   if (ctx.monkFig === key) return;
   ctx.monkFig = key;
   if (!side) { ctx.figure?.('monk', null); return; }
   const pos = L.F.toW(seat.points.stand), at = B.pos;
-  ctx.figure?.('monk', { body: 'monk', pos, yaw: Math.atan2(at[0] - pos[0], at[2] - pos[2]), look: sits ? null : at, seat: sits ? seat : null });
+  ctx.figure?.('monk', { body: ctx.manifest.scenery.partner.body, pos, yaw: Math.atan2(at[0] - pos[0], at[2] - pos[2]), look: sits ? null : at, seat: sits ? seat : null });
 }
 function monkPlays(ctx, L, view, g) {
-  const B = L.board, H = ctx.host, me = view.me().name;
+  const B = L.board, H = ctx.host, me = view.me().name, MONK = view.prop(B, 'partner');
   if (!view.prop(B, 'monk') || view.prop(B, 'patron') !== me) return;
   const side = view.prop(B, 'white') === MONK ? 'w' : view.prop(B, 'black') === MONK ? 'b' : null;
   if (!side || view.prop(B, 'outcome')) return;
@@ -472,23 +492,24 @@ function monkPlays(ctx, L, view, g) {
 
 export function card(view, thing) {
   if (thing.kind !== 'board') return null;
-  const B = thing, me = view.me().name, w = view.prop(B, 'white'), b = view.prop(B, 'black'), rules = view.prop(B, 'rules');
+  const B = thing, MONK = view.prop(B, 'partner'), isA = view.prop(B, 'partnerIs'), me = view.me().name, w = view.prop(B, 'white'), b = view.prop(B, 'black'), rules = view.prop(B, 'rules');
   const out = view.prop(B, 'outcome'), moves = view.prop(B, 'moves') || [], draw = view.prop(B, 'draw'), mine = w === me || b === me;
+  if (view.prop(view.me(), 'onto') && !view.prop(B, 'outcome')) return { text: 'Your pawn has reached the far end. What does it become?', buttons: ['queen', 'rook', 'bishop', 'knight'].map((k) => ({ label: `A ${k}`, event: `${k} made` })) };
   const rulesName = rules === 'medieval' ? 'Alfonso\'s medieval rules' : 'modern rules';
-  const monk = view.prop(B, 'monk'), monkSide = w === MONK ? 'white' : b === MONK ? 'black' : '', thinking = monkSide && !out && view.prop(B, 'turn') === monkSide;
-  const who = (n) => (n === MONK ? `${MONK} (the monk, ${monk === 'strong' ? 'at his best' : 'gently'})` : n || 'nobody');
+  const monk = view.prop(B, 'monk'), monkSide = !MONK ? '' : w === MONK ? 'white' : b === MONK ? 'black' : '', thinking = monkSide && !out && view.prop(B, 'turn') === monkSide;
+  const who = (n) => (n === MONK ? `${MONK} (${isA === MONK ? '' : `${isA}, `}${monk === 'strong' ? 'at his best' : 'gently'})` : n || 'nobody');
   const text = `Chess, by ${rulesName}. White: ${who(w)}; black: ${who(b)}. ${out ? `${cap(out)}.` : `${moves.length ? cap(view.prop(B, 'turn')) : `Not begun: ${view.prop(B, 'turn')}`} to move.`}${thinking ? ` ${MONK} is thinking.` : ''}${draw && !out ? ` ${draw === me ? 'You offer' : `${draw} offers`} a draw.` : ''}`;
   const buttons = [];
   // the monk, to play the free side for a visitor who plays the other
   const free = !w ? 'white' : !b ? 'black' : '';
-  if (free && mine && !monkSide) {
-    buttons.push({ label: `The monk plays ${free}: gently`, event: 'gentle monk wanted' });
+  if (free && mine && !monkSide && MONK) {
+    buttons.push({ label: `${cap(isA)} plays ${free}: gently`, event: 'gentle monk wanted' });
     buttons.push({ label: 'At his best', event: 'strong monk wanted' });
   }
-  if (monkSide && (mine || view.prop(B, 'patron') === me)) buttons.push({ label: 'Thank the monk', event: 'monk sent away' });
+  if (monkSide && (mine || view.prop(B, 'patron') === me)) buttons.push({ label: `Thank ${isA}`, event: 'monk sent away' });
   if (!w) buttons.push({ label: 'Play white', event: 'white taken' });
   if (!b) buttons.push({ label: 'Play black', event: 'black taken' });
-  if (!moves.length && !out) buttons.push(rules === 'medieval' ? { label: 'Modern rules instead', event: 'modern chosen' } : { label: 'Medieval rules instead', event: 'medieval chosen' });
+  if (!moves.length && !out && view.prop(B, 'choice')) buttons.push(rules === 'medieval' ? { label: 'Modern rules instead', event: 'modern chosen' } : { label: 'Medieval rules instead', event: 'medieval chosen' });
   if (mine && moves.length && !out) {
     buttons.push({ label: 'Resign', event: 'resigned' });
     buttons.push(draw && draw !== me ? { label: 'Accept the draw', event: 'draw accepted' } : draw ? null : { label: 'Offer a draw', event: 'draw offered' });

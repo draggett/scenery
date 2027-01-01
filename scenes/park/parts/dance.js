@@ -14,7 +14,7 @@
 // a route every page finds alike. Each frame shows the timeline at the shared time, so a page that comes
 // late sees them where everyone else does. Only what nobody else could check is each page's own: the
 // fades between clips, the skirts' swing.
-import { BODIES, DANCES } from '../../../js/avatar.js';
+import { BODIES, COUPLE_DANCES, DANCES } from '../../../js/avatar.js';
 import { drawnBody } from '../../../js/figure-blocks.js';
 
 const clipOf = (av) => ({ clip: av.clip, map: av.map, foot: av.foot, clip2: av.clip2, map2: av.map2, foot2: av.foot2, armMean: undefined, armDamp: undefined });
@@ -102,6 +102,29 @@ export function danceSpots(floor, n, layout, stray = 0.3, rand = Math.random) {
     const pos = [cx + rr * Math.sin(a), 0, cz + rr * Math.cos(a)];
     out.push({ pos, yaw: n === 1 ? 0 : Math.atan2(cx - pos[0], cz - pos[2]) + (rand() - 0.5) * 0.2 });
   }
+  return out;
+}
+
+/** A dance for couples (js/avatar.js COUPLE_DANCES)? */
+export const inCouples = (dance) => COUPLE_DANCES.some((d) => d.id === dance);
+/** How many dance: nobody is left without a partner in a couples' dance, so an odd number has one more. */
+export const dancersIn = (e) => { const n = Math.max(1, Math.min(MAX_N, e.n)); return inCouples(e.dance) ? n + (n % 2) : n; };
+
+/**
+ * Places for couples: the floor's places for as many couples, each with room to turn (reach: how far either goes from their middle), and in each the two
+ * where their clips begin, one before the other. men[i]: the i-th dancer is a man; of each two in turn, one is, and he leads.
+ * → by dancer: { pos, yaw, part: 'a' or 'b' }.
+ */
+export function coupleSpots(floor, n, layout, info, dance, men, rand = Math.random) {
+  const at = (part) => info.get(`${dance}_${part}`)?.place || { x: part === 'a' ? -0.5 : 0.5, z: 0, yaw: part === 'a' ? Math.PI / 2 : -Math.PI / 2 };
+  const reach = info.get(`${dance}_a`)?.reach ?? 1.1, out = [];
+  danceSpots(floor, n / 2, layout, reach, rand).forEach((c, k) => {
+    const co = Math.cos(c.yaw), si = Math.sin(c.yaw);
+    for (const i of [2 * k, 2 * k + 1]) {
+      const part = men[i] ? 'a' : 'b', p = at(part);
+      out[i] = { pos: [c.pos[0] + p.x * co + p.z * si, 0, c.pos[2] - p.x * si + p.z * co], yaw: wrap(c.yaw + p.yaw), part };
+    }
+  });
   return out;
 }
 
@@ -197,11 +220,11 @@ export function buildTimeline(rec, floor, info, ctx) {
   };
   const shuffles = [];
   rec.events.forEach((e, j) => {
-    const T = e.t / 1000, n = Math.max(1, Math.min(MAX_N, e.n)), rand = rngOf(rec.seed, `event${j}`);
+    const T = e.t / 1000, n = dancersIn(e), couples = inCouples(e.dance), rand = rngOf(rec.seed, `event${j}`);
     const ids = Array.from({ length: n }, (_, p) => (e.dance === 'mixed' ? DANCES[p % DANCES.length].id : e.dance));
     const all = e.dance === 'shuffle' || e.dance === 'mixed' ? DANCES.map((d) => d.id) : ids;
     const stray = Math.min(0.5, Math.max(...all.map((id) => info.get(id)?.travel ?? 0.3)));
-    const spots = danceSpots(floor, n, e.layout, stray, rand);
+    const spots = couples ? coupleSpots(floor, n, e.layout, info, e.dance, slots.map((sl) => isMan(sl.body)), rand) : danceSpots(floor, n, e.layout, stray, rand);
     // who is there at T (on the floor, coming in or going): they carry on from where they are
     const pose = new Map(slots.map((sl) => [sl, stateAt(sl.segs, T)]));
     const stay = slots.filter((sl) => sl.i < n && pose.get(sl));
@@ -215,7 +238,7 @@ export function buildTimeline(rec, floor, info, ctx) {
     const dist = (sl, s) => { const q = pose.get(sl).pos; return Math.hypot(q[0] - s.pos[0], q[2] - s.pos[2]); };
     const nearest = (sl) => Math.min(...free.map((f) => dist(sl, f.s)));
     for (const sl of [...stay].sort((a, b) => nearest(b) - nearest(a) || a.i - b.i)) {
-      let best = 0; free.forEach((f, k) => { if (dist(sl, f.s) < dist(sl, free[best].s)) best = k; });
+      let best = 0; free.forEach((f, k) => { if (couples ? f.p === sl.i : dist(sl, f.s) < dist(sl, free[best].s)) best = k; });   // (in couples: with one's own partner)
       const [f] = free.splice(best, 1), p = pose.get(sl);
       sl.place = f.p;
       cut(sl.segs, T);
@@ -224,7 +247,7 @@ export function buildTimeline(rec, floor, info, ctx) {
     }
     // more come in from the way in: at the start, those going furthest first
     const t0 = stay.length ? T + PAUSE : T;
-    const order = join.map((sl, k) => [sl, free[k]]);
+    const order = join.map((sl, k) => [sl, couples ? free.find((f) => f.p === sl.i) : free[k]]);
     if (!stay.length && exit) order.sort((a, b) => (pathOf(exit.pos, b[1].s.pos, b[0].speed)?.n ?? 0) - (pathOf(exit.pos, a[1].s.pos, a[0].speed)?.n ?? 0));
     order.forEach(([sl, f], k) => { sl.place = f.p; ready.push(walkIn(sl, t0 + (exit ? k * 1.2 : k * 0.3) + rand() * 0.3, f.s)); });
     // nobody dances until the last is in place (Dave, 5 Dec); then all start together
@@ -232,9 +255,9 @@ export function buildTimeline(rec, floor, info, ctx) {
     const sh = e.dance === 'shuffle' ? (shuffles[j] = { rand: rngOf(rec.seed, `shuffle${j}`), segs: [], bag: [] }) : null;
     for (const sl of slots.slice(0, n)) {
       const at = sl.segs[sl.segs.length - 1].to;
-      const id = ids[sl.place], dur = info.get(id)?.duration || 8;
+      const id = couples ? `${e.dance}_${spots[sl.place].part}` : ids[sl.place], dur = info.get(id)?.duration || 8;
       sl.segs.push({ k: 'stand', t0: endOf(sl), t1: begin, pos: at.pos, yaw: at.yaw });
-      const beat = begin - (e.timing === 'offset' && !sh ? (sl.place * dur) / Math.max(2, n) : 0);
+      const beat = begin - (e.timing === 'offset' && !sh ? ((couples ? sl.place >> 1 : sl.place) * dur) / Math.max(2, n) : 0);   // (partners always together)
       sl.segs.push({ k: 'dance', t0: begin, t1: Infinity, pos: at.pos, yaw: at.yaw, id, beat, shuffle: sh, delay: sh && e.timing === 'offset' ? 2 * sl.place : 0 });
     }
   });

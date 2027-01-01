@@ -21,7 +21,7 @@ const outs = P.outside(() => true); assert.ok(outs.length >= 8, `${outs.length} 
 assert.ok(!P.clearOf(10, 5) && !P.clearOf(12, 7) && P.clearOf(10, 10) && P.clearOf(20, 5));
 // walking in by the front, through the opening: away if a world is chosen, else stopped and asked; from behind, nothing (Dave, 31 Dec)
 globalThis.document = { createElement: () => ({ append() {} }) }; P.out = 1; P.card = { querySelector: () => ({ append() {} }), classList: { add() {}, remove() {} } };
-const step = (a, b, able = true) => { P.was = null; P.asleep = false; page.at = a; P.update(0, 0.02, able); page.at = b; P.update(0, 0.02, able); };
+const step = (a, b, able = true) => { page.facing = Math.sign(b[0] - a[0]) * Math.PI / 2; P.was = null; P.asleep = false; page.at = a; P.update(0, 0.02, able); page.at = b; P.update(0, 0.02, able); };
 step([9.9, 0, 5], [10.2, 0, 5]); assert.deepEqual([went, stays], [[], []]); step([10.2, 0, 5], [9.9, 0, 5]); assert.deepEqual([went, stays], [[], [[10.2, 0, 5]]]); P.to = { name: 'park' };
 step([10.2, 0, 7], [9.9, 0, 7]); assert.deepEqual(went, []); step([10.2, 0, 5], [9.9, 0, 5], false); assert.deepEqual(went, []); step([9.9, 0, 5], [10.2, 0, 5]); assert.deepEqual(went, []); step([10.2, 0, 5], [9.9, 0, 5]); assert.deepEqual(went, ['park']);
 // back through it from behind: asleep, until one is 2 m before it and facing it
@@ -29,6 +29,12 @@ const be = (x, facing) => { page.at = [x, 0, 5]; page.facing = facing; P.update(
 be(9.8, OFF); be(10.3, OFF); assert.ok(P.asleep); be(10.3, TO); assert.ok(P.asleep, 'too near'); be(9.8, TO); assert.deepEqual(went, [], 'asleep, it leads nowhere');
 be(10.3, OFF); be(11, OFF); be(12.2, OFF); assert.ok(P.asleep, 'not turned to it'); be(12.2, TO); assert.ok(!P.asleep); be(11.3, TO); be(10.4, TO); be(9.9, TO); assert.deepEqual(went, ['park']);
 P.was = null; be(9.8, OFF); P.through(); be(10.3, OFF); assert.ok(!P.asleep, 'on the way round to go in');
+// the card: only before the front and facing it, never on the way through from behind or round the side with one's back to it (Dave, 1 Jan)
+const shown = []; P.card.classList = { add: () => shown.push(page.at[0]), remove() {} }; const fresh = () => { P.was = P.to = null; P.key = ''; P.asleep = P.arriving = P.hushed = false; P.meant = 0; shown.length = 0; };
+fresh(); for (let x = 8; x < 13.5; x += 0.03) be(x, OFF); assert.deepEqual(shown, [], 'from behind, right through');
+fresh(); for (let x = 8; x < 13.5; x += 0.03) { page.at = [x, 0, 8]; P.update(1, 0.02, true); } assert.deepEqual(shown, [], 'from behind, round the side');
+be(9.85, TO); be(8, TO); assert.deepEqual(shown, [], 'behind it, looking either way'); fresh(); be(13, OFF); assert.deepEqual(shown, []); be(13, TO); assert.deepEqual(shown, [13], 'turned to its front'); assert.ok(P.key); be(13, TO + 1.4); assert.ok(P.key); be(13, TO + 1.7); assert.equal(P.key, '', 'turned away');
+P.to = { name: 'park' };
 // taps: the opening with a world in it is stepping through; its stones ask; the ground before it is the ground
 page.at = [16, 0, 5]; const eye = [16, 1.6, 5], tap = (y, z, behind = 40) => P.pick(eye, ((d) => d.map((v) => v / Math.hypot(...d)))([-6, y - 1.6, z - 5]), behind);
 walks.length = 0; tap(1.5, 5).act(); near(walks[0][0][0], 11.3); walks[0][1](); near(walks[1][0][0], 8.6);

@@ -16,16 +16,30 @@
 // A scene accepts activities in scene.json world.activities, and the page loads them all (Dave, 31 Dec: "so I don't need
 // to set all the flags"); ?activities=candles,horses: some of them; ?activities=0: none.
 
+import { CardTable } from './card-dealer.js';
 import { composeTRS, multiply, transformPoint } from './mat4.js';
 
 export const API = '1.2';
 /** The skills the host offers (ctx.skills, and the manifest's roles' skills): 1.1 added face, reach and shot. */
 export const SKILLS = new Set(['walkTo', 'carry', 'face', 'reach', 'shot', 'step', 'play']);   // (1.2: play)
 
+/**
+ * A world's list of activities (scene.json world.activities): an id, or { id, as, settings } where the world sets one up its own way (Dave, 31 Dec: chess in the park's cafe, by modern
+ * rules only). settings: fields of the manifest to put in place of its own (title, describe, where, reach), and scenery, merged thing by thing. as: a name of its own, for a second
+ * one in the same world (its state is kept apart). Map: name -> { id, settings }.
+ */
+export const listed = (list = []) => new Map(list.map((e) => (typeof e === 'string' ? [e, { id: e }] : [e.as || e.id, e])));
+/** The manifest as a world has it. */
+export function settled(m, name, { settings } = {}) {
+  if (!settings && name === m.id) return m;
+  const { title = m.title, describe = m.describe, where = m.where, reach = m.reach, scenery = {} } = settings || {}, S = { ...m.scenery };
+  for (const [k, v] of Object.entries(scenery)) S[k] = { ...S[k], ...v };
+  return { ...m, id: name, title, describe, where, reach, scenery: S };
+}
 /** The activities to load in this scene: those it accepts and the page asks for. */
 /** `drafts`: on this machine only (the page says so), "draft:<id>" loads a package being made, which no world has accepted yet. */
 export function wanted(scene, params, { drafts = false } = {}) {
-  const accepted = scene?.world?.activities || [], ask = params.get('activities') || '1';
+  const accepted = [...listed(scene?.world?.activities).keys()], ask = params.get('activities') || '1';
   const mine = drafts ? ask.split(',').map((s) => /^\s*draft:([a-z0-9][a-z0-9-]*)\s*$/.exec(s)?.[1]).filter(Boolean) : [];
   if (mine.length) return [...new Set([...mine, ...accepted.filter((id) => ask.split(',').includes(id))])];
   if (!accepted.length || ask === '0') return [];
@@ -65,22 +79,24 @@ export class ActivityHost {
    * candle stand is missing in the chapel. Please restore it": a world's furniture stays in it with its activities off),
    * shown as everyone's shared state leaves them, with nothing to tap, no card and no row in the panel. */
   async load(ids, scenery = []) {
-    this.clear();
+    this.clear(); const world = listed(scenery); scenery = [...world.keys()];
     // an activity on trial as a script stands in for the one it rewrites, which isn't loaded even to be seen
     const trial = new Set(ids.filter((id) => id.endsWith('-script')).map((id) => id.slice(0, -7)));
     ids = ids.filter((id) => !trial.has(id));
     const all = [...ids, ...scenery.filter((id) => !ids.includes(id) && !trial.has(id))];
-    const out = await Promise.all(all.map(async (id) => {
+    const out = await Promise.all(all.map(async (name) => {
+      const id = world.get(name)?.id ?? name;
       try {
         const base = this.page.baseOf?.(id) ?? new URL(`./activities/${id}/`, import.meta.url);   // (baseOf: the checker's, for a package kept elsewhere)
         const r = await fetch(new URL('manifest.json', base));
         if (!r.ok) throw new Error(`manifest: HTTP ${r.status}`);
-        const manifest = await r.json(), why = checkManifest(manifest, id);
+        const own = await r.json(), why = checkManifest(own, id);
         if (why) throw new Error(why);
+        const manifest = settled(own, name, world.get(name));
         const mod = manifest.script ? await (await import('./ascript/package.js')).makePackage(manifest, base) : (await import(new URL(manifest.scripts, base).href)).default;
         if (!mod?.rules || !mod?.stage) throw new Error('its scripts give no rules and stage');
-        const a = this.#make(manifest, mod); a.still = !ids.includes(id); return a;
-      } catch (e) { console.warn(`activity ${id}:`, e); if (ids.includes(id)) this.page.setStatus(`Activity ${id} not loaded: ${e.message}`); return null; }
+        const a = this.#make(manifest, mod); a.still = !ids.includes(name); return a;
+      } catch (e) { console.warn(`activity ${name}:`, e); if (ids.includes(name)) this.page.setStatus(`Activity ${name} not loaded: ${e.message}`); return null; }
     }));
     this.all = out.filter(Boolean); this.acts = this.all.filter((a) => !a.still);
     this.#panel();
@@ -187,6 +203,12 @@ export class ActivityHost {
           page.presence.sendAct(page.sceneKey(), a.id, key, val, lease, { if: seen, ref });
         });
       },
+      /** The dealer (py/cards.py): cards whose faces only their holder is told. view(): the table as I may see it, or null; do({ op, … }):
+       * asked of it, resolves to null (done) or why not. My key for the places I hold is added here, so they are mine again after a lost connection. */
+      cards: {
+        view: () => host.tables.get(`${page.sceneKey()}|${a.id}`) ?? null,
+        do: (what) => host.#askDealer(a, what)
+      },
       /** Claim something shared between activities (a horse, a seat): true if it is mine now (free, or held by a
        * lower priority, which is told by its stage.preempted). */
       claim(what) {
@@ -214,6 +236,40 @@ export class ActivityHost {
       catch (e) { console.warn(`activity ${a.id}: props`, e); }
     }
     return out;
+  }
+
+  // ---- the dealer's tables, each as I may see it
+  tables = new Map();
+  /** (a new connection: the tables there are now are told next) */
+  clearCards() { this.tables.clear(); this.askedBack = new Set(); }
+  #cardKey(id) {
+    const at = `scenery.cards.${this.page.sceneKey()}.${id}`; let k = null;
+    try { k = sessionStorage.getItem(at); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem(at, k); } } catch { k = this.ownKey ??= `k${Math.random()}`; }
+    return k;
+  }
+  onCards(m) {
+    const p = m.ref != null && this.pending.get(m.ref), at = `${m.scene}|${m.act}`;
+    if (m.type === 'cards') {
+      if (m.table) this.tables.set(at, { ...m.table, me: this.page.presence.id ?? 'me' }); else this.tables.delete(at);
+      // (a place kept for me since my connection was lost: asked for once)
+      const a = this.all.find((x) => x.id === m.act), kept = m.table && Object.values(m.table.seats).some((q) => q.away);
+      if (a && kept && m.scene === this.page.sceneKey() && !(this.askedBack ??= new Set()).has(at)) { this.askedBack.add(at); this.#askDealer(a, { op: 'back' }); }
+    }
+    p?.done?.(m.type === 'cards' ? null : m.why || 'refused');
+  }
+  #askDealer(a, what) {
+    const page = this.page, m = what.op === 'sit' || what.op === 'back' ? { ...what, key: this.#cardKey(a.id) } : what, scene = page.sceneKey(), at = `${scene}|${a.id}`;
+    if (!page.presence.connected) {   // (no meeting: a dealer of this page's own)
+      const T = (this.ownTables ??= new Map()).get(at) ?? new CardTable(), why = T.do(page.presence.id ?? 'me', page.presence.name || 'You', m);
+      if (!why) { this.ownTables.set(at, T); this.onCards({ type: 'cards', scene, act: a.id, table: Object.keys(T.seats).length ? T.view(page.presence.id ?? 'me') : null }); if (!Object.keys(T.seats).length) this.ownTables.delete(at); }
+      return Promise.resolve(why);
+    }
+    const ref = ++this.refs;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => { this.pending.delete(ref); resolve('No answer from the server'); }, 5000);
+      this.pending.set(ref, { done: (why) => { clearTimeout(timer); this.pending.delete(ref); resolve(why); } });
+      page.presence.sendCards(scene, a.id, m, ref);
+    });
   }
 
   /** The shared state of this scene's activities (the welcome: world.acts { act: { key: entry } }). */
@@ -359,7 +415,7 @@ export class ActivityHost {
       }
       if (!spec && near) spec = { a: near.a, text: near.t.label, buttons: [{ label: near.t.verb || 'Do it', run: () => this.go(near.a, near.t) }] };
     }
-    const key = spec ? `${spec.a.id}|${spec.text}|${(spec.buttons || []).map((b) => b.label).join(',')}` : '';
+    const key = spec ? `${spec.a.id}|${spec.text}|${(spec.buttons || []).map((b) => b.label).join(',')}|${(spec.hand?.cards || []).map((c) => `${c.id}${c.apart ? '+' : ''}${c.on ? '*' : ''}`).join()}` : '';
     if (key === this.cardKey) { this.cardRuns = spec?.buttons; return; }
     this.cardKey = key; this.cardRuns = spec?.buttons;
     const el = this.#cardEl();
@@ -368,12 +424,22 @@ export class ActivityHost {
     this.#cardSize();
     el.querySelector('.t').textContent = spec.text;
     el.querySelector('.n').textContent = spec.a.manifest.title;
+    this.#hand(el.querySelector('.h'), spec);
     const bs = el.querySelector('.b'); bs.innerHTML = '';
     (spec.buttons || []).forEach((b, i) => {
       const btn = document.createElement('button'); btn.textContent = b.label;
       btn.onclick = (e) => { e.stopPropagation(); try { this.cardRuns?.[i]?.run(); } catch (err) { console.warn('activity card', err); } this.cardKey = null; };   // (null: drawn again next frame, card or none)
       bs.append(btn);
     });
+  }
+  /** My own cards, large, over the words (a card game's: { picture, cards: [{ id, n, label, apart, on }], tap(id) }). */
+  #hand(el, spec) {
+    const h = spec.hand; el.innerHTML = ''; el.classList.toggle('on', !!h?.cards.length); this.card.classList.toggle('hand', !!h?.cards.length); if (!h) return;
+    for (const c of h.cards) {
+      const b = document.createElement('button'); b.setAttribute('aria-label', c.label); b.title = c.label; b.className = `${c.on ? 'on' : ''} ${c.apart ? 'apart' : ''}`;
+      b.style.backgroundImage = `url("${h.picture}")`; b.style.setProperty('--x', c.n % 9); b.style.setProperty('--y', Math.floor(c.n / 9));
+      b.onclick = (e) => { e.stopPropagation(); try { h.tap(c.id); } catch (err) { console.warn('activity card', err); } }; el.append(b);
+    }
   }
   /** Small (its title alone) or whole; a dot if it has something new to say since it was made small. */
   #cardSize() {
@@ -389,7 +455,8 @@ export class ActivityHost {
   }
   /** A tap on the card away from its buttons (Dave, 21 Dec): small, so as to see past it; on the small one: whole again. Kept for that activity while in the scene. */
   #cardTap(e) {
-    if (!this.cardAct || e.target.closest('.b')) return;   // (between two buttons: a near miss)
+    // (anywhere but on a button; Dave, 31 Dec: "should minimise it if you don't tap on a button". A finger that just missed one, in the gap between two, does nothing)
+    if (!this.cardAct || e.target.closest?.('button') || [...this.card.querySelectorAll('button')].some((b) => { const r = b.getBoundingClientRect(); return r.width && e.clientX > r.left - 4 && e.clientX < r.right + 4 && e.clientY > r.top - 4 && e.clientY < r.bottom + 4; })) return;
     const id = this.cardAct.id; if (!this.small.delete(id)) this.small.set(id, this.cardText);
     this.#cardSize();
   }
@@ -398,7 +465,7 @@ export class ActivityHost {
     this.#style();
     const el = this.card = document.createElement('div');
     el.id = 'act-card'; el.setAttribute('role', 'status');
-    el.innerHTML = '<span class="n"></span><span class="t"></span><span class="b"></span><span class="m" aria-hidden="true"></span>'; el.tabIndex = 0;
+    el.innerHTML = '<span class="h"></span><span class="n"></span><span class="t"></span><span class="b"></span><span class="m" aria-hidden="true"></span>'; el.tabIndex = 0;
     for (const ev of ['pointerdown', 'pointerup', 'click']) el.addEventListener(ev, (e) => e.stopPropagation());
     el.addEventListener('click', (e) => this.#cardTap(e));
     el.addEventListener('keydown', (e) => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); this.#cardTap(e); } });
@@ -422,12 +489,19 @@ export class ActivityHost {
         #act-card .b { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 62%; }   /* (many buttons wrap onto a second row: the chess board's card) */
         #act-card button { background: #b45309; color: #fff; border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; white-space: nowrap; font-size: 13px; }
         #act-card button:hover { background: #d97706; }
+        /* (a hand of cards: py/cards_atlas.py's picture, nine across, each 227 by 341 of its 2048) */
+        #act-card .h { display: none; } #act-card.hand:not(.small) { flex-wrap: wrap; max-width: min(640px, 92vw); } #act-card:not(.small) .h.on { display: flex; order: 0; flex: 1 0 100%; justify-content: center; padding-top: 12px; --w: 62px; --s: 40px; }
+        #act-card .h button { flex: none; box-sizing: border-box; width: var(--w); height: calc(var(--w) * 1.502); margin-right: calc(var(--s) - var(--w)); padding: 0; border-radius: 5px; background-color: #fff; background-size: calc(var(--w) * 9.022) auto;
+          background-position: calc(var(--x) * var(--w) * -1) calc(var(--y) * var(--w) * -1.502); box-shadow: -1px 0 3px rgba(0,0,0,0.45); touch-action: manipulation; }
+        #act-card .h button:last-child { margin-right: 0; } #act-card .h button.apart { margin-left: 12px; } #act-card .h button.on { transform: translateY(-12px); outline: 3px solid #fcd34d; }
         /* phones: low down, clear of the chess board, the words above their buttons (Dave, 24 Dec: "on a phone, it gets in the way of the chess board, and needs to be positioned near the bottom of the window") */
         @media (max-width: 600px), (max-height: 500px) {
           #act-card { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; padding: 7px 10px; gap: 6px 10px; font-size: 13px; line-height: 1.3; }
           #act-card button { padding: 8px 10px; }
           body:has(#act-card.on) :is(#selfview, #selfview-show) { top: 68px; bottom: auto; }   /* (the card has their place) */
         }
+        @media (max-width: 600px) { #act-card:not(.small) .h.on { --w: 50px; --s: calc((100vw - 126px) / 10); } #act-card .h button.apart { margin-left: 6px; } }
+        @media (max-height: 500px) and (min-width: 601px) { #act-card:not(.small) .h.on { --w: 40px; --s: 15px; } #act-card .h button.apart { margin-left: 5px; } }
         /* held sideways: down the right-hand side, beside the board */
         @media (max-height: 500px) and (min-width: 601px) {
           #act-card { left: auto; right: 8px; transform: none; }

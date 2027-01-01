@@ -16,7 +16,7 @@ export const DANCE_TRACKS = {
   own: { file: 'whiteman-charleston-1925.mp3', title: 'Charleston', by: 'Paul Whiteman and his Orchestra, 1925' }
 };
 /** The track for a dance (an id from DANCES, or 'mixed'). */
-export const trackFor = (dance) => (dance === 'dance_cmu_charleston' ? 'swing' : dance === 'dance_cmu_salsa' ? 'salsa' : dance === 'mixed' ? 'own' : 'funk');
+export const trackFor = (dance) => (dance === 'dance_cmu_charleston' ? 'swing' : /^dance_cmu_(salsa|couple)/.test(dance) ? 'salsa' : dance === 'mixed' ? 'own' : 'funk');
 
 const LEVEL = 0.32, DUCKED = 0.45, REACH = 40;
 

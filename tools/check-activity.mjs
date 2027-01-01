@@ -11,6 +11,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, basename, extname, join, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { CardTable } from '../js/card-dealer.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const LIMITS = { files: 40, total: 12e6, model: 5e6, triangles: 20000, picture: 2e6, sound: 3e6 };
@@ -78,11 +79,16 @@ class World {
     if (m.val === null) delete a[m.key]; else a[m.key] = { val: m.val, t, by: from.id, name: from.name };
     for (const p of this.pages) p.host.onAct({ ...m, t, by: from.id, name: from.name });
   }
+  cards(from, act, what, ref) {                          // (py/cards.py)
+    const T = this.table ?? new CardTable(), why = T.do(from.id, from.name, structuredClone(what)); if (why) { from.host.onCards({ type: 'cards-refused', scene: 'check', act, why, ref }); return; }
+    this.table = Object.keys(T.seats).length ? T : null; for (const p of this.pages) p.host.onCards({ type: 'cards', scene: 'check', act, table: this.table?.view(p.id) ?? null, ...(p === from ? { ref } : {}) });
+  }
   async join(name) {
     const w = this, P = { id: name.toLowerCase(), name, said: [], heard: [], at: [0, 0, 0] };
     const nav = { support: () => 0, isFree: () => true, zones: [], circles: [] }, done = async () => true;
     P.host = new this.Host({
-      presence: { id: P.id, name, connected: true, sendAct: (scene, act, key, val, lease, check) => { setTimeout(() => w.receive(P, { act, key, val, ...(check || {}) }), 1); return true; } },
+      presence: { id: P.id, name, connected: true, sendAct: (scene, act, key, val, lease, check) => { setTimeout(() => w.receive(P, { act, key, val, ...(check || {}) }), 1); return true; },
+        sendCards: (scene, act, what, ref) => { setTimeout(() => w.cards(P, act, what, ref), 1); return true; } },
       renderer: { setDrawMatrix() { w.drawn++; } }, model: () => ({ nav, places: [], spawns: [] }), site: () => w.site, scene: () => null, sceneKey: () => 'check', animals: () => null,
       sound: (s) => P.heard.push(s), others: () => w.pages.filter((o) => o !== P).map((o) => o.at), about: () => w.pages.filter((o) => o !== P).map((o) => ({ id: o.id, name: o.name, pos: o.at, seated: !!o.sat })), seated: () => !!P.sat, me: () => P.at, now: () => w.now(), whereOf: (to) => (Array.isArray(to) ? to : [0, 0, 0]), ray: () => null, busy: () => true, panel: null, setStatus: (t) => P.said.push(t), hand: () => null,
       walkTo: (p, then) => { P.sat = false; P.at = [...p]; (typeof then === 'function' ? then : then?.act)?.(); }, walking: () => false, baseOf: () => pathToFileURL(`${w.dir}/`),

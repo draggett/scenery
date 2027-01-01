@@ -1,0 +1,108 @@
+# Patience (notes/cafe-games-plan.md; Dave, 31 Dec: "card games for one or more people", "Yes, start patience"): Klondike, for one, at
+# a table in the cafe. The deal's number and the moves made since are shared, so everyone sees the same cards; the rules are the
+# table's rules box (box.js). Tap a card and then where it goes; tapped twice it goes home, if it can.
+
+uses
+  table: one
+  card: many
+  spot: many
+  seat: many
+
+to sit at a seat
+  if seat.side is "player"
+    need table.player is "" or table.player is visitor.name else say "{table.player} is playing"
+    set table.player = visitor.name
+  visitor: sit on seat
+  if seat.side is "player"
+    if table is dealt
+      say "Tap a card, then where it goes; tap it twice to send it home. Tap the pack to turn cards up"
+    else
+      say "Tap the pack, or Deal the cards, to begin"
+  else
+    say "You sit down to watch"
+
+when visitor taps a seat
+  sit at seat
+
+when table place taken by visitor
+  sit at first seat where side is "player"
+
+when visitor taps table
+  visitor: look down on table
+
+when visitor taps a spot
+  # not playing: whoever is, plays; with nobody there, one sits down to it
+  if table.player is not visitor.name
+    need table.player is "" else say "{table.player} is playing"
+    sit at first seat where side is "player"
+    stop
+  if table is not dealt
+    table: deal the cards
+    stop
+  need table.outcome is "" else say "It has come out: deal again for another"
+  if spot.place is "stock"
+    set visitor.chosen = nothing
+    table: turn the pack
+    stop
+  let there = table card on spot
+  if visitor.chosen is not nothing
+    # tapped again: home it goes, or it is let go of
+    if there is visitor.chosen
+      if table sends visitor.chosen home
+        table: send visitor.chosen home
+      set visitor.chosen = nothing
+      stop
+    if table allows visitor.chosen to spot
+      table: move visitor.chosen to spot
+      set visitor.chosen = nothing
+      stop
+    if there is nothing
+      need table allows visitor.chosen to spot
+    set visitor.chosen = there
+    stop
+  if there is nothing
+    if spot.place is "waste"
+      say "Tap the pack to turn cards up"
+    else
+      visitor: look down on table
+    stop
+  set visitor.chosen = there
+
+when table cards dealt by visitor
+  need table.player is visitor.name else say "Sit down to play first"
+  set visitor.chosen = nothing
+  table: deal the cards
+
+when table one wanted by visitor
+  need table.player is visitor.name else say "Sit down to play first"
+  set visitor.chosen = nothing
+  table: change to "one"
+  say "One card at a time, as often through the pack as you like"
+
+when table three wanted by visitor
+  need table.player is visitor.name else say "Sit down to play first"
+  set visitor.chosen = nothing
+  table: change to "three"
+  say "Three cards at a time: harder. Only the last of them can be played"
+
+when table move taken back by visitor
+  need table.player is visitor.name else say "Only {table.player} can take a move back"
+  set visitor.chosen = nothing
+  table: take back a move
+
+when table rest sent home by visitor
+  need table.player is visitor.name else say "Only {table.player} can do that"
+  set visitor.chosen = nothing
+  table: send the rest home
+
+when table seen from above by visitor
+  visitor: look down on table
+
+when table left by visitor
+  set visitor.chosen = nothing
+  if table.player is visitor.name
+    set table.player = ""
+  say "You leave the cards as they are"
+
+when table.outcome becomes "out"
+  announce "The patience has come out: all four suits are home"

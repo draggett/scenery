@@ -108,7 +108,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "the dancing: its panel and records",
-      "sha256": "c5251d65b0e62847760b5026c4db45a4af41faa39e6778a5a3e177d535afcef4"
+      "sha256": "eb808b40f98ae71b64431e96291344e75178317d22b4181500783eb8e50fe1fa"
     },
     {
       "id": "part-dance",
@@ -117,7 +117,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "dancers on the floor",
-      "sha256": "d5dca226f3262b6b6f5614310c7b6c2e6ea5411e1fc9221b93b0ec4d10c3a877"
+      "sha256": "fef521fe6f0a4c724bb42ffc9da6125fd0a29107b235acaec99a84c0133bf684"
     },
     {
       "id": "part-dance-music",
@@ -126,7 +126,7 @@
       "author": "this project",
       "licence": "ours",
       "title": "its music",
-      "sha256": "3cb4d18be3a4f90bf094c27ce3112eeb934871aec4876e27623ae4b936b63659"
+      "sha256": "cae9685d6f5ebe885fe23a432d8e85ca3441f4798e01854bcf4a5f3c4f1086db"
     },
     {
       "id": "portal-picture",

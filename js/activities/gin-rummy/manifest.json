@@ -1,0 +1,21 @@
+{
+  "id": "gin-rummy",
+  "api": "1.2",
+  "version": "0.1.0",
+  "title": "Gin rummy",
+  "describe": "A game of cards for two, at a table in the café. Take a card from the pack or the pile, then throw one, till your cards make sets and runs; the first to 100 points wins. Your own cards are shown to you alone. With nobody across from you, a regular will play.",
+  "where": "place:café",
+  "reach": 9,
+  "roles": { "visitor": { "count": [0, 16], "cast": ["visitor"], "skills": ["walkTo", "face", "step", "play"] } },
+  "script": "gin-rummy.act",
+  "objects": "objects.js",
+  "precedence": {
+    "priority": 10, "channels": { "visitor": ["legs", "hands"] }, "yieldsTo": ["safety", "visitor-command"], "preempts": ["ambient"], "onVacate": { "visitor": "release" }
+  },
+  "licence": "Code, table and mat: this project's own. The cards are those of the patience activity (js/activities/patience/cards.png, CC0).",
+  "credits": [],
+  "scenery": {
+    "table": { "in": "cafe", "at": [6.6, 5.2], "top": 0.74, "own": [0.9, 0.6], "yaw": 0, "solid": true },
+    "partner": { "name": "Rose", "body": "female_adult_09" }
+  }
+}

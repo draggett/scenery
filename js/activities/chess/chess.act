@@ -42,6 +42,7 @@ when visitor taps board
     say "The game is over: {board.outcome}"
 
 when visitor taps a square
+  set visitor.onto = nothing
   # a blank square, no piece chosen (so not a move): the view from above the board, and back again (Dave, 20 Dec)
   if board piece on square is nothing and visitor.chosen is nothing
     visitor: look down on board
@@ -52,6 +53,11 @@ when visitor taps a square
     if board lets visitor.name move visitor.chosen
       if board allows visitor.chosen to square or board piece on square is nothing
         need board allows visitor.chosen to square
+        # a pawn at the far end: which piece it becomes is asked on the card (Dave, 31 Dec: modern chess in the cafe)
+        if board crowns visitor.chosen on square
+          set visitor.onto = square
+          say "Your pawn is at the far end: choose what it becomes"
+          stop
         board: move visitor.chosen to square
         set visitor.chosen = nothing
         if board.outcome is not ""
@@ -69,6 +75,35 @@ when visitor taps a square
   let mine = board side of player visitor.name
   if board.mover is not visitor.name and board side on square is mine
     say "It is {board.mover}'s move"
+
+when board queen made by visitor
+  need visitor.onto is not nothing and visitor.chosen is not nothing else say "No pawn is waiting to be changed"
+  board: promote visitor.chosen to visitor.onto as "queen"
+  end the move
+
+when board rook made by visitor
+  need visitor.onto is not nothing and visitor.chosen is not nothing else say "No pawn is waiting to be changed"
+  board: promote visitor.chosen to visitor.onto as "rook"
+  end the move
+
+when board bishop made by visitor
+  need visitor.onto is not nothing and visitor.chosen is not nothing else say "No pawn is waiting to be changed"
+  board: promote visitor.chosen to visitor.onto as "bishop"
+  end the move
+
+when board knight made by visitor
+  need visitor.onto is not nothing and visitor.chosen is not nothing else say "No pawn is waiting to be changed"
+  board: promote visitor.chosen to visitor.onto as "knight"
+  end the move
+
+to end the move
+  set visitor.chosen = nothing
+  set visitor.onto = nothing
+  if board.outcome is not ""
+    say "{board.outcome}"
+  else
+    if board is in-check
+      say "Check: {board.turn} to move"
 
 when board modern chosen by visitor
   need count of board.moves is 0 else say "The rules are chosen before the first move"
@@ -107,36 +142,36 @@ when board left by visitor
     send the monk away
   say "You leave the game"
 
-# Brother Anselm, the castle's monk, plays the free side for a visitor who plays the other: his moves are worked out in that
+# Whoever the world names for it (the castle's monk, Brother Anselm; a regular in the park's cafe) plays the free side for a visitor who plays the other: his moves are worked out in that
 # visitor's page (objects.js, engine.js) and shared as a player's are. His side, strength and patron are held: if the
 # visitor who asked leaves, he goes too.
 to bring the monk
-  need board side of player visitor.name is not "" else say "Take a side first: Brother Anselm plays the other"
+  need board side of player visitor.name is not "" else say "Take a side first: {board.partner} plays the other"
   need board.white is "" or board.black is "" else say "Both sides are taken"
   if board.white is ""
-    set board.white = "Brother Anselm"
+    set board.white = board.partner
   else
-    set board.black = "Brother Anselm"
+    set board.black = board.partner
   set board.patron = visitor.name
 
 when board gentle monk wanted by visitor
   bring the monk
   set board.monk = "gentle"
-  say "Brother Anselm comes to the board, to play gently"
+  say "{board.partner} comes to the board, to play gently"
 
 when board strong monk wanted by visitor
   bring the monk
   set board.monk = "strong"
-  say "Brother Anselm comes to the board, to play his best"
+  say "{board.partner} comes to the board, to play his best"
 
 to send the monk away
-  if board.white is "Brother Anselm"
+  if board.white is board.partner
     set board.white = ""
-  if board.black is "Brother Anselm"
+  if board.black is board.partner
     set board.black = ""
   set board.monk = ""
   set board.patron = ""
 
 when board monk sent away by visitor
   send the monk away
-  say "Brother Anselm thanks you, and goes back to his prayers"
+  say "{board.partner} {board.farewell}"

@@ -116,6 +116,12 @@ try:
     a.send(A('x.y', {'v': 1}, **{'if': 'soon', 'ref': 10}))
     check('an "if" that isn\'t a number is refused', (a.wait(lambda m: m.get('ref') == 10) or {}).get('why') == 'not understood')
 
+    # a long game: 120 moves a side are one value, and it goes on being taken; something far too long is not
+    a.send(A('long.moves', {'v': ['e2e4'] * 240}, ref=11)); m = a.wait(lambda m: m.get('ref') == 11)
+    check('a game of 240 half-moves is kept', m and m['type'] == 'act' and len(m['val']['v']) == 240)
+    a.send(A('long.moves', {'v': ['e2e4'] * 900}, ref=12)); m = a.wait(lambda m: m.get('ref') == 12)
+    check('a value far too long is refused', m and m['type'] == 'act-refused' and m['why'] == 'too large')
+
     # a late joiner sees the latest value
     c = Page(port, 'Cat')
     e = c.welcome['world']['castle']['acts']['chess']['board.moves']

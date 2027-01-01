@@ -41,8 +41,9 @@ function replayed(moves, rules) {
       // a pawn made a fers (or a queen): the side's own taken fers comes back from beside the board to stand on the
       // square, and the pawn is set aside in its place, as players do with a set that has one fers a side (Dave, 20
       // Dec: "take the captured fers back from the row"); with none taken, the pawn's own fers figure stands there
-      const fers = st.turn === 'w' ? 'd1' : 'd8', i = taken.indexOf(fers);
-      if (i >= 0) { taken.splice(i, 1); taken.push(at[m.to]); at[m.to] = fers; }
+      // (a rook, bishop or knight made of it, by the modern rules: likewise one taken of that kind)
+      const rank = st.turn === 'w' ? '1' : '8', i = taken.findIndex((h) => h[1] === rank && { q: 'd', r: 'ah', b: 'cf', n: 'bg' }[m.promo].includes(h[0]));
+      if (i >= 0) { const [back] = taken.splice(i, 1); taken.push(at[m.to]); at[m.to] = back; }
     }
     st = C.apply(st, m);
   }
@@ -77,6 +78,8 @@ export const box = {
     'allows {piece: piece} to {square: square}': { type: 'yes/no', of: (B, a) => !!moveOf(B, a).m, why: (B, a) => moveOf(B, a).why || null },
     /** Whether a player may move a piece now: it is on the board, of the side to move, and that side is theirs. */
     'lets {name: text} move {piece: piece}': { type: 'yes/no', of: (B, a) => { const g = game(B), s = squareOf(B, g, a.piece); return s >= 0 && !ended(B) && g.st.board[s][0] === g.st.turn && !!a.name && B.get(SIDES[g.st.turn]) === a.name; } },
+    /** Would this move bring a pawn to the far end, with a choice of what it becomes? (Alfonso's makes a fers, always.) */
+    'crowns {piece: piece} on {square: square}': { type: 'yes/no', of: (B, a) => { const { g, m } = moveOf(B, a); return !!m?.promo && g.st.opts.set === 'modern'; } },
     'has {piece: piece} on {square: square}': { type: 'yes/no', of: (B, a) => { const g = game(B); return squareOf(B, g, a.piece) === sq(B, a.square); } },
     'colour of {piece: piece}': { type: 'text', of: (B, a) => (B.prop(a.piece, 'home')[1] <= '2' ? 'white' : 'black') }
   },
@@ -87,6 +90,16 @@ export const box = {
         if (!m) return why;
         if (ended(B)) return `The game is over: ${ended(B)}`;
         return { moves: [...g.moves, C.text(m)], draw: '' };      // (a move declines a draw offered)
+      },
+      refused: 'Someone else moved first'
+    },
+    'promote {piece: piece} to {square: square} as {kind: text}': {
+      run(B, a) {
+        const { g, m, why } = moveOf(B, a), to = { queen: 'q', rook: 'r', bishop: 'b', knight: 'n' }[a.kind];
+        if (!m) return why;
+        if (!m.promo || !to) return 'A pawn at the far end becomes a queen, a rook, a bishop or a knight';
+        if (ended(B)) return `The game is over: ${ended(B)}`;
+        return { moves: [...g.moves, C.text({ ...m, promo: to })], draw: '' };
       },
       refused: 'Someone else moved first'
     },

@@ -1,8 +1,8 @@
 // The park's dancing (Dave, 4 and 5 Dec): a group dances on the dance floor, chosen in a section of the panel, the same in every view. Its records are among
 // the world's shared figures (dance, danceGone: py/serve.py, docs/shared-scene.md); dance.js plays them, dance-music.js gives the music.
-import { DanceFloor, mergeDance } from './dance.js';
+import { DanceFloor, dancersIn, mergeDance } from './dance.js';
 import { danceMusic, trackFor } from './dance-music.js';
-import { DANCES } from '../../../js/avatar.js';
+import { DANCES, COUPLE_DANCES } from '../../../js/avatar.js';
 
 const PANEL = `<h1 style="margin-top:14px">Dancing</h1>
     <div class="subtitle">A group dances on the park's dance floor (off the north avenue): they walk in, take their places and dance to openly licensed motion capture (Rocketbox, CMU). Nobody is seated.</div>
@@ -33,6 +33,7 @@ export default async function dancing(settings, page) {
   for (let n = 1; n <= 6; n++) $('dance-n').add(new Option(`${n}`, n));
   $('dance-n').value = 6;
   DANCES.forEach((d) => $('dance-clip').add(new Option(d.short, d.id)));
+  COUPLE_DANCES.forEach((d) => $('dance-clip').add(new Option(d.short, d.id)));
   $('dance-clip').add(new Option('a different dance each', 'mixed'));
   $('dance-clip').add(new Option('shuffled: one dance after another, without end', 'shuffle'));
   for (const f of floors()) $('dance-floor').add(new Option(f.label, f.id));
@@ -50,8 +51,8 @@ export default async function dancing(settings, page) {
   function info() {
     const gs = danceFloor.groups, g = gs.find((x) => !x.leaving);
     if (!g) { $('dance-info').textContent = gs.length ? 'Leaving…' : ''; return; }
-    const what = g.dance === 'mixed' ? 'each their own dance' : g.dance === 'shuffle' ? 'all the dances, shuffled' : DANCES.find((d) => d.id === g.dance)?.short ?? g.dance;
-    $('dance-info').textContent = `${g.n} dancing on ${g.floor.label}: ${what}, ${g.timing === 'sync' ? 'in step' : 'offset'}. Motion: Rocketbox (MIT) and the CMU mocap database; see Credits.`;
+    const what = g.dance === 'mixed' ? 'each their own dance' : g.dance === 'shuffle' ? 'all the dances, shuffled' : [...DANCES, ...COUPLE_DANCES].find((d) => d.id === g.dance)?.short ?? g.dance;
+    $('dance-info').textContent = `${dancersIn(g)} dancing on ${g.floor.label}: ${what}, ${g.timing === 'sync' ? 'in step' : 'offset'}. Motion: Rocketbox (MIT) and the CMU mocap database; see Credits.`;
   }
   // a change while they dance takes effect at once: they pause, then start the new routine (Dave, 5 Dec)
   // (in every view: the change goes to the world, and each page restyles its dancers from it)

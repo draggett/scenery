@@ -186,14 +186,21 @@ export async function putHead(av, donor, { collar = 0, painted = false } = {}) {
 export const halfClothes = (av) => halfPicture(av, (m) => /body/i.test(m.name), 'half');
 /** The head's too, for one only ever drawn (an activity's own figures on an iPad): no face is painted on it afterwards. */
 export const halfHead = (av) => halfPicture(av, (m) => /head/i.test(m.name) && !(m.flags & 2), 'head');
+/** The head as it is drawn at half the size, after all painting: the painted one if there is one (a visitor's, on an iPad: Dave, 1 Jan). Nothing can be painted on it again. */
+export async function halfFace(av) {
+  const i = av.mesh.materials.findIndex((m) => /head/i.test(m.name) && !(m.flags & 2)), own = av.ownImages?.[i];
+  if (!((own ?? av.images[i])?.width >= 2048) || own?.crop) return av; if (!own) return halfHead(av);   // (never under 1024: most figures' heads are that already, the dressed ones' twice)
+  av.ownImages = { ...av.ownImages, [i]: await halved(own) }; return av;   // (a new list: the old one may still be on its way to this browser's store)
+}
+async function halved(was) {
+  const s = sourceOf(was); if (!s) return createImageBitmap(was, { resizeWidth: was.width >> 1, resizeHeight: was.height >> 1, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const W = s.width >> 1, H = s.height >> 1, o = new ImageData(W, H), a = s.data, d = o.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = 4 * (2 * y * s.width + 2 * x), j = i + 4 * s.width, k = 4 * (y * W + x); for (let c = 0; c < 4; c++) d[k + c] = (a[i + c] + a[i + 4 + c] + a[j + c] + a[j + 4 + c] + 2) >> 2; }
+  return bitmapOf(o);
+}
 async function halfPicture(av, which, name) {
   const mi = av.mesh.materials.findIndex(which), was = av.images[mi]; if (!was || was.width < 1024) return av;
-  const s = sourceOf(was), px = av.skinPixels?.[mi]; let im;
-  if (s) {
-    const W = s.width >> 1, H = s.height >> 1, o = new ImageData(W, H), a = s.data, d = o.data;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = 4 * (2 * y * s.width + 2 * x), j = i + 4 * s.width, k = 4 * (y * W + x); for (let c = 0; c < 4; c++) d[k + c] = (a[i + c] + a[i + 4 + c] + a[j + c] + a[j + 4 + c] + 2) >> 2; }
-    im = await bitmapOf(o);
-  } else im = await createImageBitmap(was, { resizeWidth: was.width >> 1, resizeHeight: was.height >> 1, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const px = av.skinPixels?.[mi], im = await halved(was);
   av.images = av.images.map((x) => (x === was ? im : x)); if (px) av.skinPixels = av.skinPixels.map((x) => (x === px ? null : x)); av.cacheKey = `${av.cacheKey || av.body}~${name}`;   // (a sheer part shares it)
   return av;
 }

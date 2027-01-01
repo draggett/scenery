@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Is a world whole, before anyone opens it: its files, words, places, furniture, packages, parts and activities (docs/world-guide.md).
 //   node tools/check-world.mjs starter [castle ...]     (no name: every world here)
+import { listed as activitiesOf } from '../js/activities.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +64,7 @@ export async function checkWorld(name, root = ROOT) {
     try { if (typeof (await import(f)).default !== 'function') bad(`parts/${s.part}.js: "export default" the function that makes it`); } catch (e) { bad(`parts/${s.part}.js: ${e.message}`); }
     if (!PARTS.some((h) => new RegExp(`\\b${h}\\b`).test(readFileSync(f, 'utf8')))) notes.push(`parts/${s.part}.js has none of ${PARTS.join(', ')}: it does nothing`);
   }
-  for (const id of W.activities || []) if (!existsSync(join(root, 'js/activities', id, 'manifest.json'))) bad(`scene.json world.activities: there is no activity "${id}"`);
+  for (const { id } of activitiesOf(W.activities).values()) if (!existsSync(join(root, 'js/activities', id, 'manifest.json'))) bad(`scene.json world.activities: there is no activity "${id}"`);
   // listed, for others to find
   const L = JSON.parse(readFileSync(join(root, 'scenes/index.json'), 'utf8')).scenes || []; if (!L.some((s) => s.name === name)) notes.push('not listed in scenes/index.json: it opens on this machine only');
   // a sample, where nobody meets: right for the starter, and easily left in a copy of it
